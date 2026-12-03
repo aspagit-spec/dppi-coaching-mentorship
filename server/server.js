@@ -373,7 +373,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
 
   route('POST', '/api/login', async (req) => {
     const { username, password } = await readBody(req);
-    const u = db.prepare('SELECT * FROM users WHERE username=?').get(String(username || '').toLowerCase());
+    const u = db.prepare('SELECT * FROM users WHERE username=?').get(String(username || '').trim().toLowerCase());
     if (!u || hashPassword(String(password || ''), u.pw_salt).hash !== u.pw_hash) { audit(null, 'auth', String(username), 'login_failed'); throw new HttpError(401, 'Wrong username or password'); }
     const token = crypto.randomBytes(32).toString('base64url');
     db.prepare('INSERT INTO auth_tokens(token,user_id,expires_at) VALUES(?,?,?)').run(crypto.createHash('sha256').update(token).digest('hex'), u.id, new Date(Date.now() + 30 * 864e5).toISOString());

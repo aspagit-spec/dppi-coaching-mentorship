@@ -3,6 +3,7 @@
 //   node server/admin.js add-user --username jkamara --name "J. Kamara" --role mentor --level District --districts Bo [--facilities fac-001,fac-002] [--phone 076...] [--password ...]
 //   node server/admin.js set-password --username jkamara [--password ...]
 //   node server/admin.js disable-user --username jkamara
+//   node server/admin.js check-login --username jkamara --password ...
 //   node server/admin.js list-users
 //   node server/admin.js import-facilities [facilities.csv]   (default: the bundled DHIS2 list, deploy/facilities-dhis2.csv)
 //   node server/admin.js list-facilities
@@ -12,6 +13,7 @@
 // Uses DB_FILE (default data/hmis.db), the same database as the server.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { createApp, hashPassword, ROLE_LABELS } from './server.js';
 import { DISTRICTS, DEFAULT_FACILITY_CSV, importFacilitiesCsv } from './facilities.js';
 const [cmd, ...rest] = process.argv.slice(2);
@@ -24,7 +26,15 @@ const fail = (m) => { console.error(`Error: ${m}`); process.exit(1); };
 const list = (s) => (s ? String(s).split(',').map((x) => x.trim()).filter(Boolean) : []);
 const genPassword = () => crypto.randomBytes(12).toString('base64url');
 
-const { db } = createApp();
+const DB_PATH = process.env.DB_FILE || fileURLToPath(new URL('../data/hmis.db', import.meta.url));
+const { db } = createApp({ dbFile: DB_PATH });
+if (cmd) console.log(`Database: ${DB_PATH}`);
+
+// Windows Command Prompt keeps quotes as part of the value: --password 'Abc@123' would store the quotes too.
+if (args.password && /^(['"]).*\1$/.test(args.password) && args.password.length > 2) {
+  args.password = args.password.slice(1, -1);
+  console.log('Note: removed the quotes around the password (they are not part of it).');
+}
 
 switch (cmd) {
   case 'add-user': {
@@ -68,6 +78,13 @@ switch (cmd) {
     console.log(`Disabled ${u.username}: password scrambled and sign-ins ended. Their visits and history are kept.`);
     break;
   }
+  case 'check-login': {
+    const u = db.prepare('SELECT * FROM users WHERE username=?').get(String(args.username || '').trim().toLowerCase());
+    if (!u) fail(`no user "${args.username}" in this database. Existing users: ${db.prepare('SELECT username FROM users').all().map((x) => x.username).join(', ') || 'none'}`);
+    if (hashPassword(String(args.password || ''), u.pw_salt).hash !== u.pw_hash) fail(`user "${u.username}" exists (${u.role}) but that password does not match. Reset it with set-password.`);
+    console.log(`OK: "${u.username}" (${u.role}) can sign in with that password.`);
+    break;
+  }
   case 'list-users': {
     for (const u of db.prepare('SELECT username,name,role,districts,facilities FROM users ORDER BY role, username').all())
       console.log(`${u.username.padEnd(20)} ${u.role.padEnd(18)} ${u.name}  districts=${JSON.parse(u.districts).join('|') || '-'} facilities=${JSON.parse(u.facilities).join('|') || '-'}`);
@@ -87,6 +104,6 @@ switch (cmd) {
     break;
   }
   default:
-    console.log('Commands: add-user, set-password, disable-user, list-users, import-facilities [file.csv], list-facilities');
+    console.log('Commands: add-user, set-password, check-login, disable-user, list-users, import-facilities [file.csv], list-facilities');
     console.log('See the comment at the top of server/admin.js for options.');
 }
