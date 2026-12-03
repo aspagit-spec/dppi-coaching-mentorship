@@ -2,6 +2,7 @@
 // Usage: npm run seed            (creates data/hmis.db)
 //        DB_FILE=/path npm run seed
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { createApp, hashPassword } from './server.js';
 
 export const DEMO_PASSWORD = 'demo1234';
@@ -46,7 +47,7 @@ export function seed(db) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { db } = createApp();
   seed(db);
   console.log(`Seeded ${FACILITIES.length} synthetic facilities and ${USERS.length} demo users (password: ${DEMO_PASSWORD}).`);
