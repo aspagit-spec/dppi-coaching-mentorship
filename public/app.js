@@ -151,7 +151,7 @@ async function renderHome() {
       const h = b.history[f.id] || { visits: [], openActions: [] };
       const last = h.visits.find((v) => v.status !== 'draft');
       const overdue = h.openActions.filter((a) => E.effectiveStatus(a, todayIso()) === 'Overdue').length;
-      return `<tr><td><b>${esc(f.name)}</b><div class="small muted">${esc(f.chiefdom)}, ${esc(f.district)} · ${esc(f.type)} · MFL ${esc(f.mflCode)}</div></td><td class="hide-sm">${esc(f.district)} / ${esc(f.chiefdom)}</td>
+      return `<tr><td><b>${esc(f.name)}</b><div class="small muted">${esc(f.chiefdom)}, ${esc(f.district)} · ${esc(f.type)}${f.mflCode ? ` · MFL ${esc(f.mflCode)}` : ""}</div></td><td class="hide-sm">${esc(f.district)} / ${esc(f.chiefdom)}</td>
         <td>${last ? esc(last.visitDate) : '—'}</td><td>${last ? `<span class="r-${(last.overallRating || 'none').toLowerCase()}">${E.fmtPct(last.overallPct)}</span>` : '—'}</td>
         <td>${h.openActions.length}${overdue ? ` <span class="badge warn">${overdue} overdue</span>` : ''}</td>
         <td>${canMentor() ? `<a href="#/new?facility=${f.id}">Start visit</a>` : ''}</td></tr>`;
@@ -178,7 +178,7 @@ function renderNew(q) {
   const tpl = b.templates[b.activeTemplateKey];
   app.innerHTML = `<section class="card narrow"><h2>New mentorship visit</h2>
     <label>Facility<input id="nf-search" type="search" placeholder="Type to search…" list="nf-list" value="${esc(b.facilities.find((f) => f.id === q.facility)?.name || '')}">
-    <datalist id="nf-list">${b.facilities.map((f) => `<option value="${esc(f.name)}">${esc(f.district)} · ${esc(f.chiefdom)} · ${esc(f.mflCode)}</option>`).join('')}</datalist></label>
+    <datalist id="nf-list">${b.facilities.map((f) => `<option value="${esc(f.name)}">${esc(f.district)} · ${esc(f.chiefdom)}${f.mflCode ? ` · ${esc(f.mflCode)}` : ""}</option>`).join('')}</datalist></label>
     <label>Visit type<select id="nf-type">${opts(list(tpl, 'VisitType'), '')}</select></label>
     <label>Visit date<input id="nf-date" type="date" value="${todayIso()}" max="${todayIso()}"></label>
     <p id="nf-info" class="muted"></p><p class="err" id="nf-err"></p>

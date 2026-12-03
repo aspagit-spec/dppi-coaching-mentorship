@@ -129,6 +129,10 @@ elif ! $ADMIN list-users | grep -q national_admin; then
   echo "==> Creating the first DPPI administrator account"
   $ADMIN add-user --username admin --name "DPPI HMIS Administrator" --role national_admin --level National
 fi
+if [[ $DEMO -eq 0 && -f "$APP/deploy/facilities-dhis2.csv" && "$($ADMIN list-facilities | wc -l)" -eq 0 ]]; then
+  echo "==> Loading the facility list from DHIS2 (deploy/facilities-dhis2.csv)"
+  $ADMIN import-facilities "$APP/deploy/facilities-dhis2.csv"
+fi
 
 echo
 echo "Done. Open https://$DOMAIN"
