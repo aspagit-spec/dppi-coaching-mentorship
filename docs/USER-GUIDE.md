@@ -47,7 +47,7 @@ Submit within **5 working days**; the deadline is shown on the Sign-off tab. If 
 3. Choose one of:
    - **Return for correction**: write what needs fixing. The mentor sees it on their device.
    - **Approve & sign**: sign or acknowledge as the District M&E Officer. This is the final sign-off, and the visit becomes read-only.
-4. **Dashboard** shows, for your district and the selected quarter: visit coverage, repeat-visit score trends, data discrepancies by indicator (the 5 tracers, every indicator added at visits, and a combined total that is the basis of C4.5 and C7.4), coaching topics, mentees reached, submission timeliness and overdue actions. Use the export buttons for CSV files that open in Excel. Attendance export includes staff names and phone numbers: keep it within the DHMT, and note that every export is logged.
+4. **Dashboard** shows, for your district and the selected quarter: visit coverage, repeat-visit score trends, data discrepancies by indicator (the 5 tracers, every indicator added at visits, and a combined total that is the basis of C4.5 and C7.4), coaching topics, mentees reached, submission timeliness and overdue actions. Use the export buttons for CSV files that open in Excel. **Export added indicators** gives one row per month for every indicator added at visits; choose a district in the box beside it (it starts on the dashboard's district). Attendance export includes staff names and phone numbers: keep it within the DHMT, and note that every export is logged.
 
 ## Known limitations and next steps
 

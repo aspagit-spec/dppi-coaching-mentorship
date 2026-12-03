@@ -347,6 +347,29 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
         const h = actionWithHistory(a);
         rows.push([a.id, a.district, a.facility, a.origin_visit_id, a.item_code, a.gap, a.action, a.responsible, a.level, a.due_date, a.status, h.effectiveStatus, h.history.map((x) => `${x.at.slice(0, 10)} ${x.status}${x.comment ? ' (' + x.comment + ')' : ''}`).join(' | ')]);
       }
+    } else if (kind === 'added-indicators') {
+      // One row per indicator-month for indicators added at visits; filter with ?district=
+      if (q.district) {
+        const known = getTemplate('HMIS-CM@1.0').lists.Districts.values;
+        if (!known.includes(q.district)) throw new HttpError(400, `Unknown district "${q.district}"`);
+        if (!facilitiesInScope(user).some((f) => f.district === q.district)) throw new HttpError(403, `${q.district} is outside your assigned districts`);
+      }
+      rows.push(['visit_id', 'visit_status', 'district', 'chiefdom', 'facility', 'dhis2_org_unit', 'visit_date', 'indicator_code', 'indicator_name', 'dhis2_data_element', 'source_register', 'group_key',
+        'month', 'A_recount', 'B_summary', 'C_dhis2', 'C_source', 'vf_a_b', 'vf_a_c', 'b_equals_c', 'status', 'review_flags', 'notes', 'reason', 'counts_in_C4.5_C7.4']);
+      for (const v of visits) {
+        const d = JSON.parse(v.data);
+        if (!d.extraIndicators?.length) continue;
+        const xv = computeExtraVerification(d.extraIndicators, getTemplate(v.template_key));
+        d.extraIndicators.forEach((ind, i) => {
+          const name = String(ind.name || '').trim().replace(/\s+/g, ' '), de = String(ind.dataElement || '').trim();
+          const key = de ? `de:${de}` : `name:${name.toLowerCase()}`;
+          xv.indicators[i].rows.forEach((r, j) => {
+            const raw = ind.rows?.[j] || {};
+            rows.push([v.id, v.status, v.district, v.chiefdom, v.facility_name, d.header?.dhis2OrgUnit, v.visit_date, r.code.split('.')[0], name, de, ind.source, key,
+              raw.month, r.a, r.b, r.c, raw.cSource?.type || (r.c !== null ? 'manual' : ''), r.vfAB, r.vfAC, r.bEqualsC, r.status, r.flags.join(' '), r.notes.join('; '), raw.reason, 'yes']);
+          });
+        });
+      }
     } else if (kind === 'coaching') {
       rows.push(['visit_id', 'district', 'facility', 'visit_date', 'session', 'topic', 'method', 'male', 'female', 'total', 'demonstrated', 'key_issues']);
       for (const v of visits) { const d = JSON.parse(v.data); (d.sessions || []).forEach((s, i) => { const t = sessionTotals(s, d.attendance); rows.push([v.id, v.district, v.facility_name, v.visit_date, i + 1, s.topic === 'Other (specify)' ? `Other: ${s.topicOther || ''}` : s.topic, s.method, t.male, t.female, t.total, s.demonstrated, s.keyIssues]); }); }
@@ -363,7 +386,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       if (!allowed && visits.length) throw new HttpError(403, 'Attendance registers contain staff contact details and are restricted to the visit team, the district M&E Officer and DPPI administrators');
       audit(user, 'export', 'attendance', 'exported', { rows: rows.length - 1, district: q.district || null });
     } else throw new HttpError(404, 'Unknown export');
-    audit(user, 'export', kind, 'exported', { rows: rows.length - 1 });
+    audit(user, 'export', kind, 'exported', { rows: rows.length - 1, district: q.district || null });
     return toCsv(rows);
   }
 

@@ -12,7 +12,7 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.4.0';
 const canReview = () => ['district_reviewer', 'national_admin'].includes(S.session?.user.role);
 
 // ---------------------------------------------------------------------------
@@ -788,7 +788,17 @@ async function renderDashboard(q) {
       ${d.overdueActions.map((a) => `<tr><td>${esc(a.facility)}</td><td>${esc(a.district)}</td><td>${esc(a.itemCode)}</td><td>${esc(a.action)}</td><td>${esc(a.level)}</td><td>${esc(a.dueDate)}</td><td>${a.daysOverdue}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">None</td></tr>'}</tbody></table></div>
       <h3>Exports (CSV, opens in Excel)</h3><p>${['visits', 'items', 'verification', 'coaching', 'actions'].map((k) => `<button type="button" class="secondary" data-exp="${k}">${k}</button>`).join(' ')}
       ${S.session.user.role !== 'national_viewer' ? '<button type="button" class="secondary" data-exp="attendance">attendance (restricted)</button>' : ''}</p>
+      <div class="inline export-added"><label>Added indicators — district<select id="x-dist">${opts(districts, q.district || '', 'All in my scope')}</select></label>
+      <button type="button" class="secondary" id="x-added">Export added indicators</button></div>
+      <p class="small muted">One row per indicator-month for indicators added at visits (completed visits), with the group used on the dashboard.</p>
       <p class="small muted">Aggregates contain no staff names or contact details. Attendance export is limited to visits you are authorised to see in full, and is logged.</p>`;
+    $('#x-added').onclick = async () => {
+      const dist = $('#x-dist').value;
+      try {
+        const r = await api(`/api/export/added-indicators.csv?district=${encodeURIComponent(dist)}`, { raw: true });
+        download(`hmis-added-indicators-${(dist || 'all').replace(/\W+/g, '-').toLowerCase()}-${todayIso()}.csv`, await r.blob());
+      } catch (e) { toast(e.message, 'warn'); }
+    };
     $$('[data-exp]').forEach((b) => b.onclick = async () => {
       try { const r = await api(`/api/export/${b.dataset.exp}.csv?${qs}`, { raw: true }); download(`hmis-${b.dataset.exp}-${todayIso()}.csv`, await r.blob()); } catch (e) { toast(e.message, 'warn'); }
     });

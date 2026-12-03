@@ -143,3 +143,19 @@ test('district dashboard includes indicators added at visits, grouped by DHIS2 d
   const k = (await call('dmeo.kenema', 'GET', '/api/dashboard?quarter=2026-Q4')).body;
   assert.equal(k.addedIndicators.length, 0);
 });
+
+test('added indicators export: district filter, scope and validation', async () => {
+  // uses the two Bo visits with added indicators from the dashboard test above
+  const csv = async (u, qs) => { const r = await fetch(`${BASE}/api/export/added-indicators.csv${qs}`, { headers: { Authorization: `Bearer ${tok[u]}` } }); return { status: r.status, lines: (await r.text()).replace(/^﻿/, '').trim().split(/\r\n/) }; };
+  const bo = await csv('admin', '?district=Bo');
+  assert.equal(bo.status, 200);
+  assert.ok(bo.lines[0].startsWith('visit_id,visit_status,district,'));
+  assert.equal(bo.lines.length - 1, 12); // 2 visits x 2 indicators x 3 months
+  assert.ok(bo.lines.slice(1).every((l) => l.split(',')[2] === 'Bo'));
+  assert.ok(bo.lines.some((l) => l.includes('de:fbfJHSPpUQD')) && bo.lines.some((l) => l.includes('name:anc 4th visit')));
+  assert.equal((await csv('admin', '?district=Kenema')).lines.length, 1); // header only
+  assert.equal((await csv('dmeo.bo', '')).lines.length - 1, 12);
+  assert.equal((await csv('dmeo.kenema', '?district=Bo')).status, 403);
+  assert.equal((await csv('admin', '?district=Atlantis')).status, 400);
+  assert.equal((await csv('dmeo.kenema', '')).lines.length, 1);
+});

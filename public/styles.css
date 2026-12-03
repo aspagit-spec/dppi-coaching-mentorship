@@ -95,3 +95,4 @@ button.muted-btn{opacity:.6}
 .ver{font-size:11px;opacity:.6;margin-left:6px}
 table.list tr.subhead td{background:#eef3f0}
 table.list tr.total td{border-top:2px solid #9aa;font-weight:600}
+.export-added{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
