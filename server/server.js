@@ -10,7 +10,7 @@ import { openDb, tx } from './db.js';
 import { fetchFacilityValues, dhis2Status } from './dhis2.js';
 import {
   computeScores, submissionIssues, submissionDeadline, piiFieldsOfVisit, effectiveStatus, isOpenAction,
-  attendanceTotals, sessionTotals, visitContentHash, staleSignatures,
+  attendanceTotals, sessionTotals, visitContentHash, staleSignatures, computeExtraVerification,
 } from '../shared/engine.js';
 import { renderReport } from '../shared/report.js';
 
@@ -266,16 +266,33 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     const repeat = Object.values(trends).filter((t) => t.points.length > 1).map((t) => ({ ...t, change: t.points.at(-1).pct - t.points[0].pct }));
 
     const disc = {}, topics = {};
+    // Indicators added at visits: grouped by DHIS2 data element when given, otherwise by name (case and spacing ignored).
+    const added = {};
+    const tally = (d, r) => {
+      if (r.status) { d.valid++; if (r.status === 'Accurate') d.accurate++; else if (r.status === 'Under-reported') d.underReported++; else d.overReported++; }
+      if (r.bEqualsC) { d.bcCompared++; if (r.bEqualsC === 'Yes') d.bcMatch++; }
+    };
+    const blank = () => ({ valid: 0, accurate: 0, underReported: 0, overReported: 0, bcCompared: 0, bcMatch: 0, reviewFlags: 0 });
     let mentees = { total: 0, female: 0, male: 0 };
     for (const v of visits.filter((x) => x.status !== 'draft')) {
       const s = JSON.parse(v.scores); const data = JSON.parse(v.data); const tpl = getTemplate(v.template_key);
       for (const r of Object.values(s.verification.rows)) {
         const t = tpl.tracers.find((x) => x.code === r.tracer);
-        const d = (disc[r.tracer] ||= { tracer: r.tracer, name: t.name, valid: 0, accurate: 0, underReported: 0, overReported: 0, bcCompared: 0, bcMatch: 0, reviewFlags: 0 });
-        if (r.status) { d.valid++; if (r.status === 'Accurate') d.accurate++; else if (r.status === 'Under-reported') d.underReported++; else d.overReported++; }
-        if (r.bEqualsC) { d.bcCompared++; if (r.bEqualsC === 'Yes') d.bcMatch++; }
+        const d = (disc[r.tracer] ||= { kind: 'tracer', tracer: r.tracer, name: t.name, ...blank() });
+        tally(d, r);
       }
       for (const code of new Set(s.verification.flags.map((fl) => fl.code))) disc[code.split('.')[0]].reviewFlags++;
+      // recomputed from the record, so visits saved before scores carried added indicators are included too
+      const xv = computeExtraVerification(data.extraIndicators, tpl);
+      (data.extraIndicators || []).forEach((ind, i) => {
+        const name = String(ind.name || '').trim().replace(/\s+/g, ' ');
+        const de = String(ind.dataElement || '').trim();
+        if (!name && !de) return;
+        const key = de ? `de:${de}` : `name:${name.toLowerCase()}`;
+        const d = (added[key] ||= { kind: 'added', tracer: 'Added', name, dataElement: de || null, names: {}, facilities: new Set(), visits: 0, ...blank() });
+        d.names[name] = (d.names[name] || 0) + 1; d.facilities.add(v.facility_id); d.visits++;
+        for (const r of xv.indicators[i].rows) { tally(d, r); if (r.flags.length) d.reviewFlags++; }
+      });
       for (const ses of data.sessions || []) {
         const k = ses.topic === 'Other (specify)' ? `Other: ${ses.topicOther || ''}` : ses.topic || '(blank)';
         const t = (topics[k] ||= { topic: k, sessions: 0, mentees: 0 }); t.sessions++; t.mentees += sessionTotals(ses, data.attendance).total;
@@ -292,7 +309,12 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       else if (v.submission_due) timeliness[v.submission_due < today() ? 'pendingOverdue' : 'pendingWithinDeadline']++;
     }
     const workflow = {}; for (const v of visits) workflow[v.status] = (workflow[v.status] || 0) + 1;
-    return { quarter, coverage, repeatVisitTrends: repeat, discrepancies: Object.values(disc), coachingTopics: Object.values(topics).sort((a, b) => b.sessions - a.sessions), mentees, overdueActions: overdue, submissionTimeliness: timeliness, workflow };
+    const addedRows = Object.values(added).map(({ names, facilities, ...d }) => ({
+      ...d, name: Object.entries(names).sort((a, b) => b[1] - a[1])[0][0] || d.dataElement, otherNames: Object.keys(names).length - 1, facilities: facilities.size,
+    })).sort((a, b) => b.facilities - a.facilities || a.name.localeCompare(b.name));
+    const total = blank();
+    for (const d of [...Object.values(disc), ...addedRows]) for (const k of Object.keys(total)) total[k] += d[k];
+    return { quarter, coverage, repeatVisitTrends: repeat, discrepancies: Object.values(disc), addedIndicators: addedRows, discrepancyTotal: total, coachingTopics: Object.values(topics).sort((a, b) => b.sessions - a.sessions), mentees, overdueActions: overdue, submissionTimeliness: timeliness, workflow };
   }
 
   const csvCell = (v) => { let s = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };

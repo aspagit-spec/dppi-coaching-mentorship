@@ -114,3 +114,32 @@ test('CSV exports neutralise spreadsheet formulas', async () => {
   const text = await r.text();
   assert.ok(text.includes(`"'=HYPERLINK(""http://x"")"`));
 });
+
+test('district dashboard includes indicators added at visits, grouped by DHIS2 data element or name', async () => {
+  const rows = (a, b, c) => ['2026-08', '2026-09', '2026-10'].map((month) => ({ month, a, b, c }));
+  const mk = (n, fac, extraIndicators) => ({ ...fullVisit(`22222222-0000-0000-0000-00000000000${n}`, fac), extraIndicators });
+  const visits = [
+    mk(1, 'fac-001', [{ id: 'x1', name: 'Malaria tested (RDT)', dataElement: 'fbfJHSPpUQD', rows: rows('100', '100', '100') },
+      { id: 'x2', name: 'ANC 4th visit', rows: rows('40', '50', '50') }]),
+    mk(2, 'fac-002', [{ id: 'x3', name: 'Malaria RDT tests', dataElement: 'fbfJHSPpUQD', rows: rows('10', '0', '0') },
+      { id: 'x4', name: '  anc 4TH   visit ', rows: rows('50', '50', '') }]),
+  ];
+  for (const v of visits) {
+    const r = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: `dash-${v.id}`, baseRevision: 0, visit: v });
+    assert.equal(r.status, 200);
+    db.prepare("UPDATE visits SET status='submitted' WHERE id=?").run(v.id); // dashboards count submitted visits only
+  }
+  const d = (await call('dmeo.bo', 'GET', '/api/dashboard?district=Bo&quarter=2026-Q4')).body;
+  const mal = d.addedIndicators.find((x) => x.dataElement === 'fbfJHSPpUQD');
+  assert.equal(mal.facilities, 2); assert.equal(mal.visits, 2); assert.equal(mal.otherNames, 1);
+  assert.equal(mal.valid, 3); assert.equal(mal.accurate, 3); assert.equal(mal.reviewFlags, 3);
+  assert.equal(mal.bcCompared, 6); assert.equal(mal.bcMatch, 6);
+  const anc = d.addedIndicators.find((x) => /anc 4th visit/i.test(x.name));
+  assert.equal(anc.facilities, 2); assert.equal(anc.valid, 6); assert.equal(anc.accurate, 3); assert.equal(anc.overReported + anc.underReported, 3);
+  assert.equal(d.addedIndicators.length, 2);
+  const tracerValid = d.discrepancies.reduce((n, x) => n + x.valid, 0);
+  assert.equal(d.discrepancyTotal.valid, tracerValid + mal.valid + anc.valid);
+  // Kenema reviewer does not see Bo's added indicators
+  const k = (await call('dmeo.kenema', 'GET', '/api/dashboard?quarter=2026-Q4')).body;
+  assert.equal(k.addedIndicators.length, 0);
+});

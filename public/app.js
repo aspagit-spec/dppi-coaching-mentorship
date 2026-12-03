@@ -12,7 +12,7 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 const canReview = () => ['district_reviewer', 'national_admin'].includes(S.session?.user.role);
 
 // ---------------------------------------------------------------------------
@@ -757,6 +757,7 @@ async function renderReviewOne(id) {
 // Dashboard & exports
 // ---------------------------------------------------------------------------
 function quarterNow() { const d = new Date(); return `${d.getUTCFullYear()}-Q${Math.ceil((d.getUTCMonth() + 1) / 3)}`; }
+const discRow = (label, x) => `<tr><td>${label}</td><td>${x.valid}</td><td>${x.accurate} (${E.fmtPct(x.valid ? x.accurate / x.valid : null)})</td><td>${x.underReported}</td><td>${x.overReported}</td><td>${x.bcMatch} of ${x.bcCompared} (${E.fmtPct(x.bcCompared ? x.bcMatch / x.bcCompared : null)})</td><td>${x.reviewFlags}</td></tr>`;
 async function renderDashboard(q) {
   const districts = [...new Set((S.boot?.facilities || []).map((f) => f.district))].sort();
   const quarter = q.quarter || quarterNow();
@@ -777,8 +778,11 @@ async function renderDashboard(q) {
       <div><span>Workflow</span><b>${d.workflow.approved || 0} approved</b><small>${d.workflow.submitted || 0} awaiting review · ${d.workflow.returned || 0} returned · ${d.workflow.draft || 0} draft</small></div></div>
       <h3>Repeat-visit score trends</h3>${d.repeatVisitTrends.length ? `<div class="table-wrap"><table class="list"><thead><tr><th>Facility</th><th>District</th><th>Scores over time</th><th>Change</th></tr></thead><tbody>
       ${d.repeatVisitTrends.map((t) => `<tr><td>${esc(t.facility)}</td><td>${esc(t.district)}</td><td>${t.points.map((p) => `${esc(p.date)}: <b class="r-${(p.rating || 'none').toLowerCase()}">${E.fmtPct(p.pct)}</b>`).join(' → ')}</td><td class="${t.change >= 0 ? 'ok-text' : 'err'}">${t.change >= 0 ? '▲' : '▼'} ${(Math.abs(t.change) * 100).toFixed(1)} pts</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No facility has two scored visits yet.</p>'}
-      <h3>Data discrepancies by tracer</h3><div class="table-wrap"><table class="list"><thead><tr><th>Tracer</th><th>Valid A÷B</th><th>Accurate</th><th>Under-reported</th><th>Over-reported</th><th>B = C</th><th>Review flags</th></tr></thead><tbody>
-      ${d.discrepancies.map((x) => `<tr><td>${esc(x.tracer)} ${esc(x.name)}</td><td>${x.valid}</td><td>${x.accurate} (${E.fmtPct(x.valid ? x.accurate / x.valid : null)})</td><td>${x.underReported}</td><td>${x.overReported}</td><td>${x.bcMatch} of ${x.bcCompared}</td><td>${x.reviewFlags}</td></tr>`).join('')}</tbody></table></div>
+      <h3>Data discrepancies by indicator</h3><p class="small muted">Standard tracers and indicators added at visits. Both count towards C4.5 and C7.4. Added indicators are grouped by DHIS2 data element, or by name when no UID was given.</p>
+      <div class="table-wrap"><table class="list"><thead><tr><th>Indicator</th><th>Valid A÷B</th><th>Accurate</th><th>Under-reported</th><th>Over-reported</th><th>B = C</th><th>Review flags</th></tr></thead><tbody>
+      ${d.discrepancies.map((x) => discRow(`${esc(x.tracer)} ${esc(x.name)}`, x)).join('')}
+      ${d.addedIndicators?.length ? `<tr class="subhead"><td colspan="7"><b>Added indicators</b></td></tr>${d.addedIndicators.map((x) => discRow(`${esc(x.name)}<div class="small muted">${x.facilities} facilit${x.facilities === 1 ? 'y' : 'ies'} · ${x.visits} visit${x.visits === 1 ? '' : 's'}${x.dataElement ? ` · DHIS2 ${esc(x.dataElement)}` : ''}${x.otherNames ? ` · also named ${x.otherNames} other way${x.otherNames === 1 ? '' : 's'}` : ''}</div>`, x)).join('')}` : ''}
+      ${d.discrepancyTotal ? `<tr class="total">${discRow('<b>All indicators (basis of C4.5 / C7.4)</b>', d.discrepancyTotal).slice(4)}` : ''}</tbody></table></div>
       <h3>Coaching topics</h3><div class="table-wrap"><table class="list"><thead><tr><th>Topic</th><th>Sessions</th><th>Mentee-sessions</th></tr></thead><tbody>${d.coachingTopics.map((t) => `<tr><td>${esc(t.topic)}</td><td>${t.sessions}</td><td>${t.mentees}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">None</td></tr>'}</tbody></table></div>
       <h3>Overdue actions</h3><div class="table-wrap"><table class="list"><thead><tr><th>Facility</th><th>District</th><th>Code</th><th>Action</th><th>Level</th><th>Due</th><th>Days overdue</th></tr></thead><tbody>
       ${d.overdueActions.map((a) => `<tr><td>${esc(a.facility)}</td><td>${esc(a.district)}</td><td>${esc(a.itemCode)}</td><td>${esc(a.action)}</td><td>${esc(a.level)}</td><td>${esc(a.dueDate)}</td><td>${a.daysOverdue}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">None</td></tr>'}</tbody></table></div>
