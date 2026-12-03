@@ -11,7 +11,7 @@
 | Step | Who | Rules |
 |---|---|---|
 | Draft | Mentor, on the device | Autosaved locally. Works offline. Syncs as a draft so a mentor can switch devices. |
-| Submit | Mentor | Blocked until the required Section A fields are filled, no Section C item is pending, the verification inputs are valid, attendance has at least one mentee, every action is SMART, follow-up statuses are filled, the lead mentor and facility in-charge have signed, the signatures are not out of date, and possible patient identifiers are removed or confirmed. A submission made offline keeps the time the mentor pressed **Submit**. |
+| Submit | Mentor | Blocked until the required Section A fields are filled, no Section C item is pending, the verification inputs are valid, attendance has at least one mentee, every action is SMART, follow-up statuses are filled, the lead mentor and facility in-charge have signed, the signatures are not out of date, and possible patient identifiers are removed or confirmed. A submission made offline keeps the time the mentor pressed **Complete/Submit**. Added indicators (Data verification) must have a name and valid numbers. |
 | Return for correction | District M&E Officer for that district | A reason is required. The visit becomes editable again, and the mentor sees the reason on the device. |
 | Approve (final sign-off) | District M&E Officer for that district | Adds the District M&E Officer's signature or digital acknowledgement on the server. Mentors cannot create or forge this signature. |
 

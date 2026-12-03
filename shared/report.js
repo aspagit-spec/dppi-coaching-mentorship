@@ -48,6 +48,18 @@ export function renderReport(visit, tpl, opts = {}) {
     return `<tr><td>${r.code}</td><td>${esc(t.name)}</td><td>${esc(raw.month)}</td><td>${v.a ?? ''}</td><td>${v.b ?? ''}</td><td>${v.c ?? ''}${src}</td><td>${fmtVF(v.vfAB)}</td><td>${fmtVF(v.vfAC)}</td><td>${v.bEqualsC ?? ''}</td><td>${v.status ?? ''}</td><td>${esc(raw.reason)}${v.notes.map((n) => `<div class="muted">${esc(n)}</div>`).join('')}</td></tr>`;
   })).join('');
   const sm = s.verification.summary;
+  const xs = s.extraVerification || { indicators: [], summary: {} };
+  const extraRows = xs.indicators.flatMap((x, i) => {
+    const ind = visit.extraIndicators?.[i] || {};
+    return x.rows.map((v, j) => {
+      const raw = ind.rows?.[j] || {};
+      const src = raw.cSource?.type === 'dhis2' ? `<div class="muted">C from DHIS2 ${esc(raw.cSource.fetchedAt)}</div>` : '';
+      return `<tr><td>${v.code}</td><td>${esc(ind.name)}${ind.dataElement ? `<div class="muted">DHIS2 ${esc(ind.dataElement)}</div>` : ''}${ind.source ? `<div class="muted">${esc(ind.source)}</div>` : ''}</td><td>${esc(raw.month)}</td><td>${v.a ?? ''}</td><td>${v.b ?? ''}</td><td>${v.c ?? ''}${src}</td><td>${fmtVF(v.vfAB)}</td><td>${fmtVF(v.vfAC)}</td><td>${v.bEqualsC ?? ''}</td><td>${v.status ?? ''}</td><td>${esc(raw.reason)}${v.notes.map((n) => `<div class="muted">${esc(n)}</div>`).join('')}</td></tr>`;
+    });
+  }).join('');
+  const extraSection = xs.indicators.length ? `<h3>Additional indicators / data elements (not counted in C4.5 or C7.4)</h3>
+<table><tr><th>Code</th><th>Indicator</th><th>Month</th><th>A recount</th><th>B summary</th><th>C DHIS2</th><th>VF A÷B</th><th>VF A÷C</th><th>B = C?</th><th>Accuracy (A vs B)</th><th>Reason / action</th></tr>${extraRows}</table>
+<p>Register vs summary: <b>${xs.summary.abAccurate}</b> accurate of <b>${xs.summary.abValid}</b> (${fmtPct(xs.summary.abPct)}). Summary vs DHIS2: <b>${xs.summary.bcMatch}</b> match of <b>${xs.summary.bcCompared}</b> (${fmtPct(xs.summary.bcPct)}).</p>` : '';
 
   const sessions = (visit.sessions || []).map((x, i) => {
     const t = sessionTotals(x, visit.attendance);
@@ -102,6 +114,7 @@ ${s.domains.map((d) => `<tr><td>${d.code}</td><td>${esc(d.title)}${d.pending ? `
 <h2>Data verification — tracer indicators</h2>
 <table><tr><th>Code</th><th>Tracer</th><th>Month</th><th>A recount</th><th>B summary</th><th>C DHIS2</th><th>VF A÷B</th><th>VF A÷C</th><th>B = C?</th><th>Accuracy (A vs B)</th><th>Reason / action</th></tr>${dvRows}</table>
 <p>Register vs summary: <b>${sm.abAccurate}</b> accurate of <b>${sm.abValid}</b> valid comparisons (${fmtPct(sm.abPct)}). Summary vs DHIS2: <b>${sm.bcMatch}</b> match of <b>${sm.bcCompared}</b> (${fmtPct(sm.bcPct)}). Coverage out of ${sm.totalIndicatorMonths} indicator-months.</p>
+${extraSection}
 
 <h2>E. Coaching sessions</h2><table><tr><th>#</th><th>Topic</th><th>Method</th><th>Mentees</th><th>Male</th><th>Female</th><th>Key issues addressed</th><th>Skill demonstrated</th></tr>${sessions}</table>
 <h2>Attendance register</h2><table><tr><th>#</th><th>Name</th><th>Cadre</th><th>Sex</th><th>HMIS role</th><th>Phone</th><th>Sessions</th><th>Signature</th></tr>${attendance}</table>

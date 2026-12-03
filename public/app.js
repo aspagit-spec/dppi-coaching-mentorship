@@ -12,7 +12,7 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.0.4';
+export const APP_VERSION = '1.1.0';
 const canReview = () => ['district_reviewer', 'national_admin'].includes(S.session?.user.role);
 
 // ---------------------------------------------------------------------------
@@ -226,6 +226,7 @@ function newVisit(f, type, date) {
     id: crypto.randomUUID(), ownerId: S.session.user.id, facilityId: f.id, templateKey: b.activeTemplateKey, previousVisitId: last?.id || null,
     header: { district: f.district, chiefdom: f.chiefdom, facilityName: f.name, facilityType: f.type, ownership: f.ownership, mflCode: f.mflCode, dhis2OrgUnit: f.dhis2Uid,
       visitDate: date, visitType: type, reportingMonths: months, gps: null, inChargeName: '', inChargePhone: '', mentorshipTeam: S.session.user.name, previousVisitDate: last?.visitDate || '', reportingRates: {} },
+    extraIndicators: [],
     previousActions: type === 'Initial visit' ? [] : carryActions(h.openActions),
     assessment: {}, verification, sessions: [], attendance: [],
     findings: { strengths: ['', '', ''], gaps: ['', '', ''], challengesFacility: ['', ''], challengesDistrict: ['', ''], challengesNational: ['', ''], actionsTaken: ['', '', ''] },
@@ -353,6 +354,17 @@ function liveUpdate(t) {
     $('.notes', row).innerHTML = [...r.errors.map((x) => `<div class="err">${esc(x)}</div>`), ...r.notes.map((n) => `<div class="${n.startsWith('REVIEW') ? 'warn-text' : 'muted'}">${esc(n)}</div>`)].join('');
     const sm = $('#dv-summary'); if (sm) sm.innerHTML = dvSummary(s, tpl);
   }
+  const xrow = t.closest('[data-dvx]');
+  if (xrow) {
+    const [i, j] = xrow.dataset.dvx.split('.').map(Number);
+    const r = s.extraVerification.indicators[i]?.rows[j];
+    if (r) {
+      $('.vf-ab', xrow).textContent = E.fmtVF(r.vfAB); $('.vf-ac', xrow).textContent = E.fmtVF(r.vfAC);
+      $('.bc', xrow).textContent = r.bEqualsC ?? '—';
+      const st = $('.st', xrow); st.textContent = r.status ?? '—'; st.className = `st st-${(r.status || 'none').replace(/\W/g, '')}`;
+      $('.notes', xrow).innerHTML = dvNotes(r);
+    }
+  }
   const pii = t.dataset.pii !== undefined ? E.piiScan(t.value) : [];
   const pw = t.parentElement?.querySelector('.pii'); if (pw) pw.textContent = pii.length ? `Remove patient identifiers: ${pii.join(', ')}` : '';
 }
@@ -465,7 +477,30 @@ function tabDV(rec, tpl) {
         <td data-label="VF A÷B" class="vf-ab">${E.fmtVF(c.vfAB)}</td><td data-label="VF A÷C" class="vf-ac">${E.fmtVF(c.vfAC)}</td><td data-label="B = C?" class="bc">${c.bEqualsC ?? '—'}</td>
         <td data-label="Accuracy (A vs B)" class="dv-wide"><span class="st st-${(c.status || 'none').replace(/\W/g, '')}">${c.status ?? '—'}</span><div class="notes small">${[...c.errors.map((x) => `<div class="err">${esc(x)}</div>`), ...c.notes.map((n) => `<div class="${n.startsWith('REVIEW') ? 'warn-text' : 'muted'}">${esc(n)}</div>`)].join('')}</div></td>
         <td data-label="Reason for discrepancy / action" class="dv-wide"><input data-path="verification|${r.code}|reason" data-pii value="${esc(v.reason)}" aria-label="${r.code} reason"><span class="pii err small"></span></td></tr>`; }).join('')}
-      </tbody></table></div></section>`).join('')}`;
+      </tbody></table></div></section>`).join('')}
+    ${extraIndicatorsCard(rec, tpl, s)}`;
+}
+
+const dvNotes = (c) => [...c.errors.map((x) => `<div class="err">${esc(x)}</div>`), ...c.notes.map((n) => `<div class="${n.startsWith('REVIEW') ? 'warn-text' : 'muted'}">${esc(n)}</div>`)].join('');
+function extraIndicatorsCard(rec, tpl, s) {
+  const list = rec.extraIndicators || [];
+  const xs = s.extraVerification;
+  return `<section class="card" id="dv-extra"><div class="row-between"><h3>Additional indicators / data elements</h3>${editable(rec) ? '<button type="button" data-act="addIndicator">+ Add indicator</button>' : ''}</div>
+    <p class="small muted">Add any other indicator or data element you verified at this facility. The same checks apply (VF, accuracy, B = C). Added indicators are shown in the report and exports but are <b>not</b> counted in C4.5 or C7.4, so scores stay comparable between visits. Enter the DHIS2 data element UID to let <b>Fetch from DHIS2</b> fill column C.</p>
+    ${list.length && xs.summary.totalIndicatorMonths ? `<p class="small">Added indicators: register vs summary <b>${E.fmtPct(xs.summary.abPct)}</b> (${xs.summary.abAccurate} of ${xs.summary.abValid}) · summary vs DHIS2 <b>${E.fmtPct(xs.summary.bcPct)}</b> (${xs.summary.bcMatch} of ${xs.summary.bcCompared})</p>` : ''}
+    ${list.length ? '' : '<p class="muted">No added indicators.</p>'}
+    ${list.map((ind, i) => { const x = xs.indicators[i]; return `<div class="item"><div class="row-between"><b>X${i + 1}. ${esc(ind.name || 'New indicator')}</b>${editable(rec) ? `<button type="button" class="link danger" data-act="delIndicator" data-i="${i}">Remove</button>` : ''}</div>
+      <div class="grid">${field('Indicator / data element name', `extraIndicators|${i}|name`, ind.name, 'data-rerender placeholder="e.g. Malaria cases tested (RDT)"')}
+      ${field('DHIS2 data element UID (optional)', `extraIndicators|${i}|dataElement`, ind.dataElement, 'placeholder="e.g. fbfJHSPpUQD or UID.categoryOptionComboUID" autocapitalize="off" spellcheck="false"')}
+      ${field('Source register', `extraIndicators|${i}|source`, ind.source)}</div>
+      <div class="table-wrap"><table class="dv"><thead><tr><th>Code</th><th>Month</th><th>A. Register recount</th><th>B. Summary form</th><th>C. DHIS2</th><th>VF A÷B</th><th>VF A÷C</th><th>B = C?</th><th>Accuracy</th><th>Reason for discrepancy / action</th></tr></thead><tbody>
+      ${(ind.rows || []).map((v, j) => { const c = x.rows[j]; const base = `extraIndicators|${i}|rows|${j}`; return `<tr data-dvx="${i}.${j}"><td data-label="Code" class="dv-code"><b>${c.code}</b></td>
+        <td data-label="Month" class="dv-wide"><input data-path="${base}|month" type="month" value="${esc(v.month)}" aria-label="${c.code} month"></td>
+        ${[['a', 'A. Recount'], ['b', 'B. Summary'], ['c', 'C. DHIS2']].map(([k, lab]) => `<td data-label="${lab}"><input class="num" data-path="${base}|${k}" inputmode="numeric" value="${esc(v[k])}" aria-label="${c.code} ${lab}">${k === 'c' && v.cSource?.type === 'dhis2' ? `<div class="small muted">DHIS2 ${esc(v.cSource.fetchedAt?.slice(0, 16))}</div>` : ''}</td>`).join('')}
+        <td data-label="VF A÷B" class="vf-ab">${E.fmtVF(c.vfAB)}</td><td data-label="VF A÷C" class="vf-ac">${E.fmtVF(c.vfAC)}</td><td data-label="B = C?" class="bc">${c.bEqualsC ?? '—'}</td>
+        <td data-label="Accuracy (A vs B)" class="dv-wide"><span class="st st-${(c.status || 'none').replace(/\W/g, '')}">${c.status ?? '—'}</span><div class="notes small">${dvNotes(c)}</div></td>
+        <td data-label="Reason for discrepancy / action" class="dv-wide"><input data-path="${base}|reason" data-pii value="${esc(v.reason)}" aria-label="${c.code} reason"><span class="pii err small"></span></td></tr>`; }).join('')}
+      </tbody></table></div></div>`; }).join('')}</section>`;
 }
 
 // ---- E. Coaching sessions ---------------------------------------------------------
@@ -544,11 +579,11 @@ function tabJ(rec, tpl) {
   return `<section class="card"><h3>J. Sign-off</h3>
     ${role('leadMentor', 'Lead mentor')}${role('facilityInCharge', 'Facility in-charge')}
     ${role('districtMEO', 'District M&amp;E Officer (DHMT)', so.districtMEO?.signedAt ? '' : 'Signs in the district review step after submission (can be done remotely).')}</section>
-    <section class="card"><h3>Submit to DHMT</h3>
+    <section class="card"><h3>Complete / Submit</h3>
     <p>Due within 5 working days of the visit: <b>${esc(due || '—')}</b>${rec.submittedAt ? ` · submitted ${esc(rec.submittedAt.slice(0, 10))} (${rec.submittedAt.slice(0, 10) <= due ? 'on time' : 'late'})` : rec.submitRequested ? ` · submitted on this device ${esc(rec.submitRequested.slice(0, 10))}, waiting to sync` : ''}</p>
     ${pii.length ? `<div class="banner warn">Possible patient identifiers found: ${pii.map((p) => `${esc(p.field)} (${esc(p.why)})`).join('; ')}. Remove them. <label class="check"><input type="checkbox" data-path="piiAcknowledged" ${rec.piiAcknowledged ? 'checked' : ''}> I have checked — these are not patient identifiers</label></div>` : ''}
     ${issues.length ? `<p id="submit-issues"><b>Complete these before submitting</b> (tap one to go there):</p><ul class="issues">${issues.map((i) => `<li><a href="#/visit/${esc(rec.id)}/${issueTab(i)}">${esc(i)}</a></li>`).join('')}</ul>` : '<p class="ok-text">Complete — ready to submit.</p>'}
-    ${editable(rec) && !rec.submitRequested ? `<button type="button" data-act="submit" class="${issues.length || (pii.length && !rec.piiAcknowledged) ? 'muted-btn' : ''}">Submit to DHMT</button>` : ''}
+    ${editable(rec) && !rec.submitRequested ? `<button type="button" data-act="submit" class="${issues.length || (pii.length && !rec.piiAcknowledged) ? 'muted-btn' : ''}">Complete/Submit</button>` : ''}
     <p class="small muted">Works offline: the submission is time-stamped now and uploaded when you are back online.</p></section>`;
 }
 function mountSignoff() {}
@@ -571,6 +606,14 @@ const ACTIONS = {
   resp(t, rec) { if (!editable(rec)) return; const a = rec.assessment[t.dataset.code] ||= {}; a.response = a.response === t.dataset.v ? null : t.dataset.v; rerender(); },
   addAction(t, rec) { if (!editable(rec)) return; rec.actions.push({ id: crypto.randomUUID(), itemCode: t.dataset.code || '', gap: '', action: '', responsible: '', level: '', dueDate: '', resources: '', status: 'Not started' }); if (S.tab === 'I') rerender(); else { markChanged(); location.hash = `#/visit/${rec.id}/I`; } },
   delAction(t, rec) { if (confirm('Remove this action?')) { rec.actions.splice(+t.dataset.i, 1); rerender(); } },
+  addIndicator(t, rec) {
+    if (!editable(rec)) return;
+    const months = (rec.header.reportingMonths || []).length ? rec.header.reportingMonths : ['', '', ''];
+    (rec.extraIndicators ||= []).push({ id: crypto.randomUUID(), name: '', dataElement: '', source: '', rows: [0, 1, 2].map((k) => ({ month: months[k] || '', a: '', b: '', c: '', reason: '' })) });
+    rerender();
+    setTimeout(() => { const els = $$('#dv-extra [data-path$="|name"]'); const el = els[els.length - 1]; if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 50);
+  },
+  delIndicator(t, rec) { if (!editable(rec)) return; const ind = rec.extraIndicators[+t.dataset.i]; if (confirm(`Remove ${ind.name || 'this indicator'} and its values?`)) { rec.extraIndicators.splice(+t.dataset.i, 1); rerender(); } },
   addSession(t, rec) { rec.sessions.push({ id: crypto.randomUUID(), topic: '', topicOther: '', method: '', male: '', female: '', keyIssues: '', demonstrated: '' }); rerender(); },
   delSession(t, rec) { if (!confirm('Remove this session?')) return; const [x] = rec.sessions.splice(+t.dataset.i, 1); rec.attendance.forEach((p) => { p.sessions = (p.sessions || []).filter((s) => s !== x.id); }); rerender(); },
   addPerson(t, rec) { rec.attendance.push({ id: crypto.randomUUID(), name: '', cadre: '', sex: '', hmisRole: '', phone: '', sessions: [], ack: null }); rerender(); },
@@ -602,12 +645,19 @@ const ACTIONS = {
   async dhis2(t, rec, tpl) {
     try {
       const months = [...new Set(Object.values(rec.verification).map((v) => v.month).concat(rec.header.reportingMonths || []).filter(Boolean))];
-      const r = await api(`/api/dhis2/values?facilityId=${rec.facilityId}&months=${months.join(',')}&templateKey=${encodeURIComponent(rec.templateKey)}`);
+      const extras = rec.extraIndicators || [];
+      extras.forEach((ind) => (ind.rows || []).forEach((row) => row.month && months.push(row.month)));
+      const dxs = [...new Set(extras.map((ind) => (ind.dataElement || '').trim()).filter(Boolean))];
+      const r = await api(`/api/dhis2/values?facilityId=${rec.facilityId}&months=${[...new Set(months)].join(',')}&templateKey=${encodeURIComponent(rec.templateKey)}&extra=${encodeURIComponent(dxs.join(','))}`);
       if (!r.available) return toast(r.reason, 'warn');
       let n = 0;
       for (const tr of tpl.tracers) for (const row of tr.rows) {
         const v = rec.verification[row.code]; const val = r.tracers[tr.code]?.[v.month];
         if (val !== undefined && val !== null) { v.c = String(val); v.cSource = { type: 'dhis2', source: r.source, fetchedAt: r.fetchedAt }; n++; }
+      }
+      for (const ind of extras) {
+        const byM = r.extras?.[(ind.dataElement || '').trim()];
+        if (byM) for (const row of ind.rows || []) { const val = byM[row.month]; if (val !== undefined && val !== null) { row.c = String(val); row.cSource = { type: 'dhis2', source: r.source, fetchedAt: r.fetchedAt }; n++; } }
       }
       for (const [m, val] of Object.entries(r.reportingRates)) { rec.header.reportingRates ||= {}; rec.header.reportingRates[m] = { value: String(val), source: r.source, fetchedAt: r.fetchedAt }; }
       toast(`Fetched ${n} DHIS2 value(s) and ${Object.keys(r.reportingRates).length} reporting rate(s)${r.unmapped?.length ? `; not mapped: ${r.unmapped.join(', ')}` : ''}`);
@@ -632,11 +682,11 @@ const ACTIONS = {
       ($('#submit-issues') || $('.banner.warn'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    if (!confirm('Submit this visit to the DHMT? It becomes read-only unless the district returns it for correction.')) return;
+    if (!confirm('Complete and submit this visit to the DHMT for review? It becomes read-only unless the district returns it for correction.')) return;
     rec.submitRequested = new Date().toISOString();
     markChanged(); await flushSave(); renderTab();
     if (navigator.onLine) {
-      try { await pushVisit(rec.id); S.rec = await visitGet(rec.id); toast(S.rec.status === 'submitted' ? 'Submitted to DHMT' : 'Saved; see messages'); }
+      try { await pushVisit(rec.id); S.rec = await visitGet(rec.id); toast(S.rec.status === 'submitted' ? 'Completed and submitted to the DHMT' : 'Saved; see messages'); }
       catch (e) { if (e instanceof NetworkError) toast('Offline — submission will upload when you are online', 'warn'); else toast(e.message, 'warn'); S.rec = await visitGet(rec.id); }
       renderVisitChrome(); renderTab();
     } else toast('Offline — submission saved on this device and will upload automatically', 'warn');

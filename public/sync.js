@@ -33,7 +33,7 @@ export async function api(path, { method = 'GET', body, raw } = {}) {
   return data;
 }
 
-export const CONTENT_KEYS = ['facilityId', 'templateKey', 'previousVisitId', 'header', 'previousActions', 'assessment', 'verification', 'sessions', 'attendance', 'findings', 'actions', 'signoff', 'dhis2', 'piiAcknowledged'];
+export const CONTENT_KEYS = ['facilityId', 'templateKey', 'previousVisitId', 'header', 'previousActions', 'assessment', 'verification', 'extraIndicators', 'sessions', 'attendance', 'findings', 'actions', 'signoff', 'dhis2', 'piiAcknowledged'];
 export const contentOf = (rec) => Object.fromEntries(CONTENT_KEYS.map((k) => [k, structuredClone(rec[k] ?? null)]));
 
 /** Human-readable sync state for a local visit record. */

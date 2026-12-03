@@ -116,3 +116,29 @@ test('signatures go stale when content changes after signing', () => {
   visit.assessment['C1.1'].response = 'No';
   assert.deepEqual(E.staleSignatures(visit), ['leadMentor']);
 });
+
+test('added indicators: same VF rules, reported separately, never change C4.5 / C7.4', () => {
+  const base = { header: {}, verification: { 'DV1.1': { a: '45', b: '50', c: '50' } } };
+  const withExtra = { ...base, extraIndicators: [{ id: 'x', name: 'Malaria tested', rows: [
+    { month: '2026-09', a: '100', b: '100', c: '90' }, { month: '2026-10', a: '80', b: '100', c: '' }, { month: '2026-11', a: '5', b: '0', c: '0' }] }] };
+  const s0 = E.computeScores(base, tpl), s1 = E.computeScores(withExtra, tpl);
+  assert.deepEqual(s1.auto, s0.auto);
+  assert.deepEqual(s1.verification.summary, s0.verification.summary);
+  const x = s1.extraVerification.indicators[0];
+  assert.equal(x.code, 'X1');
+  assert.equal(x.rows[0].status, tpl.verification.statusLabels.accurate);
+  assert.equal(x.rows[0].bEqualsC, 'No');
+  assert.equal(x.rows[1].status, E.computeVerification({ 'DV1.1': { a: '80', b: '100' } }, tpl).rows['DV1.1'].status);
+  assert.deepEqual(x.rows[2].flags, ['positive_vs_zero_summary', 'positive_vs_zero_dhis2']);
+  assert.equal(s1.extraVerification.summary.abValid, 2);
+});
+
+test('added indicators: a name is required, bad numbers block submission, empty list keeps old signatures valid', () => {
+  const v = { header: {}, extraIndicators: [{ id: 'x', name: '', rows: [{ month: '2026-09', a: 'abc', b: '', c: '' }] }] };
+  const issues = E.submissionIssues(v, tpl);
+  assert.ok(issues.some((i) => i.startsWith('Data verification X1: give the added indicator a name')));
+  assert.ok(issues.some((i) => i.startsWith('Data verification X1.1')));
+  const plain = { header: { facilityName: 'A' } };
+  assert.equal(E.visitContentHash({ ...plain, extraIndicators: [] }), E.visitContentHash(plain));
+  assert.notEqual(E.visitContentHash({ ...plain, extraIndicators: [{ name: 'n', rows: [] }] }), E.visitContentHash(plain));
+});

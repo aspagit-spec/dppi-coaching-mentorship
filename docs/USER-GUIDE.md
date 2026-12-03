@@ -26,19 +26,19 @@ Work through the tabs in any order. Everything saves on the phone as you type, s
 | A. Visit | Check the facility details, add the in-charge's name and phone, capture GPS, and confirm the three reporting months |
 | B. Previous actions | For each unfinished action, set the status now and give a reason if it is not completed. The original owner and due date stay as agreed. |
 | C–D. Assessment | Tap Yes, Partial, No or N/A for each item and write what you saw. The means of verification is under each question. Domain scores and the overall score update as you go. **Pending** means not answered yet. |
-| Data verification | For each tracer and month, enter A (register recount), B (summary form) and C (DHIS2). Leave a box **empty** if you could not get the value, and type **0** only if the true value is zero. VF, B = C and accuracy calculate automatically, as do C4.5 and C7.4. The "n of 15 indicator-months evaluated" line shows how much was verified. |
+| Data verification | For each tracer and month, enter A (register recount), B (summary form) and C (DHIS2). Leave a box **empty** if you could not get the value, and type **0** only if the true value is zero. VF, B = C and accuracy calculate automatically, as do C4.5 and C7.4. The "n of 15 indicator-months evaluated" line shows how much was verified. To verify other indicators too, tap **+ Add indicator** at the bottom: give it a name, optionally its DHIS2 data element UID (so **Fetch from DHIS2** fills column C), and enter A, B and C for each month. Added indicators get the same checks and appear in the report and exports, but do not change C4.5 or C7.4. |
 | E. Coaching | Add one session per topic. Tick the mentees who attended, and the male and female counts fill in automatically. |
 | Attendance | Add each mentee once, even if they attended several sessions. Each person signs on the screen or ticks the acknowledgement. |
 | F–H. Findings | Strengths, the top three gaps, challenges by level, and anything corrected on the spot |
 | I. Action plan | Use **+ Add action for C…** under any item scored No or Partial, or add actions here. Each action needs an item code, gap, action, responsible person, level and due date. |
-| J. Sign-off | You and the facility in-charge sign. If anything is edited afterwards, the tool asks you both to sign again. Then tap **Submit to DHMT**. |
+| J. Sign-off | You and the facility in-charge sign. If anything is edited afterwards, the tool asks you both to sign again. Then tap **Complete/Submit**. If anything is still missing, the list above the button shows what, and each line takes you to the right tab. |
 | Report | **Print / save as PDF**, or **Share** the report with the in-charge (for example, by WhatsApp or e-mail as an HTML file) |
 
 **Never write patient names, register numbers or patient IDs.** The tool warns you if a note looks like one.
 
 ### After the visit
 
-Submit within **5 working days**; the deadline is shown on the Sign-off tab. If you submitted offline, the time you pressed **Submit** is recorded and uploaded when you reconnect. If the district returns the visit, the reason appears at the top of the visit. Correct it, sign again with the in-charge (or use the digital acknowledgement by phone), and submit again.
+Submit within **5 working days**; the deadline is shown on the Sign-off tab. If you submitted offline, the time you pressed **Complete/Submit** is recorded and uploaded when you reconnect. If the district returns the visit, the reason appears at the top of the visit. Correct it, sign again with the in-charge (or use the digital acknowledgement by phone), and submit again.
 
 ## For District M&E Officers (reviewers)
 

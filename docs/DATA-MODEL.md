@@ -32,6 +32,7 @@ The authoritative schema is `server/db.js` (SQLite through `node:sqlite`). The s
                          "status": "Completed", "comment": "" } ],
   "assessment":   { "C1.1": { "response": "Yes|Partial|No|N/A", "findings": "" } },
   "verification": { "DV1.1": { "month": "yyyy-mm", "a": "46", "b": "50", "c": "50", "cSource": { "type": "dhis2", "fetchedAt": "" }, "reason": "" } },
+  "extraIndicators": [ { "id": "uuid", "name": "Malaria cases tested (RDT)", "dataElement": "DHIS2 UID or UID.COC (optional)", "source": "OPD register", "rows": [ { "month": "yyyy-mm", "a": "", "b": "", "c": "", "cSource": null, "reason": "" } ] } ],
   "sessions":     [ { "id": "uuid", "topic": "", "topicOther": "", "method": "", "male": "", "female": "", "keyIssues": "", "demonstrated": "Yes|Partly|No" } ],
   "attendance":   [ { "id": "uuid", "name": "", "cadre": "", "sex": "Male|Female", "hmisRole": "", "phone": "", "sessions": ["session uuid"],
                       "ack": { "method": "drawn|acknowledgement", "image": "data:image/png…", "signedAt": "iso" } } ],

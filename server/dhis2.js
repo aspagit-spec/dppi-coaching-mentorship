@@ -33,13 +33,14 @@ async function getJson(path) {
 
 /**
  * Fetch tracer values and reporting rates for one facility and set of months.
- * Returns { tracers: { DV1: { '2026-09': value } }, reportingRates: { '2026-09': pct }, source, fetchedAt, unmapped: [] }
+ * extra: additional data elements (UID or UID.categoryOptionCombo) added by the mentor; returned in `extras`.
+ * Returns { tracers: { DV1: { '2026-09': value } }, extras: { uid: { '2026-09': value } }, reportingRates: { '2026-09': pct }, source, fetchedAt, unmapped: [] }
  */
-export async function fetchFacilityValues(facility, months, tpl) {
+export async function fetchFacilityValues(facility, months, tpl, extra = []) {
   const fetchedAt = new Date().toISOString();
   if (MODE === 'off') return { available: false, reason: 'DHIS2 integration is not configured (DHIS2_MODE=off). Enter values manually.' };
   if (!facility.dhis2_uid) return { available: false, reason: 'Facility has no DHIS2 org unit UID in the facility directory.' };
-  const out = { available: true, source: MODE === 'mock' ? 'DHIS2 (synthetic demo data)' : `DHIS2 analytics ${process.env.DHIS2_URL}`, fetchedAt, tracers: {}, reportingRates: {}, unmapped: [] };
+  const out = { available: true, source: MODE === 'mock' ? 'DHIS2 (synthetic demo data)' : `DHIS2 analytics ${process.env.DHIS2_URL}`, fetchedAt, tracers: {}, extras: {}, reportingRates: {}, unmapped: [] };
 
   if (MODE === 'mock') {
     for (const t of tpl.tracers) {
@@ -47,6 +48,7 @@ export async function fetchFacilityValues(facility, months, tpl) {
       for (const m of months) out.tracers[t.code][m] = 5 + (hash(facility.dhis2_uid + t.code + m) % 60);
     }
     for (const m of months) out.reportingRates[m] = 70 + (hash(facility.dhis2_uid + m) % 31);
+    for (const dx of extra) { out.extras[dx] = {}; for (const m of months) out.extras[dx][m] = 5 + (hash(facility.dhis2_uid + dx + m) % 60); }
     return out;
   }
 
@@ -65,7 +67,13 @@ export async function fetchFacilityValues(facility, months, tpl) {
       if (t) out.tracers[t.code][m] = Number(row[iV]);
     }
   }
-  if (process.env.DHIS2_REPORTING_DATASET) {
+  if (extra.length) {
+    const a = await getJson(`api/analytics?dimension=dx:${extra.join(';')}&dimension=pe:${pe}&filter=ou:${facility.dhis2_uid}&skipMeta=true`);
+    const iDx = a.headers.findIndex((h) => h.name === 'dx'), iPe = a.headers.findIndex((h) => h.name === 'pe'), iV = a.headers.findIndex((h) => h.name === 'value');
+    for (const dx of extra) out.extras[dx] = {};
+    for (const row of a.rows) if (out.extras[row[iDx]]) out.extras[row[iDx]][`${row[iPe].slice(0, 4)}-${row[iPe].slice(4)}`] = Number(row[iV]);
+  }
+    if (process.env.DHIS2_REPORTING_DATASET) {
     const r = await getJson(`api/analytics?dimension=dx:${process.env.DHIS2_REPORTING_DATASET}.REPORTING_RATE&dimension=pe:${pe}&filter=ou:${facility.dhis2_uid}&skipMeta=true`);
     const iPe = r.headers.findIndex((h) => h.name === 'pe'), iV = r.headers.findIndex((h) => h.name === 'value');
     for (const row of r.rows) out.reportingRates[`${row[iPe].slice(0, 4)}-${row[iPe].slice(4)}`] = Number(row[iV]);

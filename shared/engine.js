@@ -61,55 +61,67 @@ function classifyVF(a, b, tpl) {
  * rows: { "DV1.1": { month, a, b, c, reason }, ... } (a/b/c: integer | null)
  * Returns per-row results plus summary counts mirroring Data Verification!K24:K29.
  */
+/** One indicator-month: A recount, B summary form, C DHIS2 (workbook Data Verification columns E–K). */
+export function verifyRow(raw, tpl, code) {
+  raw = raw || {};
+  const a = parseCount(raw.a).value, b = parseCount(raw.b).value, c = parseCount(raw.c).value;
+  const errors = ['a', 'b', 'c'].filter((k) => parseCount(raw[k]).error).map((k) => `${k.toUpperCase()}: ${parseCount(raw[k]).error}`);
+  const out = { code, a, b, c, vfAB: null, vfAC: null, bEqualsC: null, status: null, notes: [], errors, flags: [] };
+  // VF A÷B — workbook H: IF(OR(E="",F="",F=0),"",E/F)
+  if (a !== null && b !== null && b > 0) {
+    out.vfAB = a / b;
+    out.status = classifyVF(a, b, tpl);
+  } else if (a !== null && b === 0) {
+    out.notes.push(a > 0 ? 'REVIEW: register recount is positive but summary form reports zero (no VF — zero denominator)' : 'Recount and summary form both zero (no VF — zero denominator)');
+    if (a > 0) out.flags.push('positive_vs_zero_summary');
+  } else if (a === null && b !== null) {
+    out.notes.push('Register recount missing');
+  } else if (a !== null && b === null) {
+    out.notes.push('Summary form value missing');
+  }
+  // VF A÷C — workbook I
+  if (a !== null && c !== null && c > 0) out.vfAC = a / c;
+  else if (a !== null && a > 0 && c === 0) {
+    out.notes.push('REVIEW: register recount is positive but DHIS2 reports zero');
+    out.flags.push('positive_vs_zero_dhis2');
+  }
+  // B = C? — workbook J: IF(OR(F="",G=""),"",IF(F=G,"Yes","No")) — runs when both present, incl. 0 = 0
+  if (b !== null && c !== null) out.bEqualsC = b === c ? 'Yes' : 'No';
+  return out;
+}
+
+function summarise(rowList, tpl) {
+  let abValid = 0, abAccurate = 0, bcCompared = 0, bcMatch = 0;
+  for (const r of rowList) {
+    if (r.vfAB !== null) { abValid++; if (r.status === tpl.verification.statusLabels.accurate) abAccurate++; }
+    if (r.bEqualsC !== null) { bcCompared++; if (r.bEqualsC === 'Yes') bcMatch++; }
+  }
+  return { totalIndicatorMonths: rowList.length, abValid, abAccurate, abPct: abValid ? abAccurate / abValid : null,
+    bcCompared, bcMatch, bcPct: bcCompared ? bcMatch / bcCompared : null };
+}
+
+/** The template's tracer indicators — these feed C4.5 and C7.4. */
 export function computeVerification(rowsInput, tpl) {
   const rows = {};
-  let abValid = 0, abAccurate = 0, bcCompared = 0, bcMatch = 0, total = 0;
   const flags = [];
   for (const tr of tpl.tracers) {
     for (const r of tr.rows) {
-      total++;
-      const raw = (rowsInput && rowsInput[r.code]) || {};
-      const a = parseCount(raw.a).value, b = parseCount(raw.b).value, c = parseCount(raw.c).value;
-      const errors = ['a', 'b', 'c'].filter((k) => parseCount(raw[k]).error).map((k) => `${k.toUpperCase()}: ${parseCount(raw[k]).error}`);
-      const out = { code: r.code, tracer: tr.code, a, b, c, vfAB: null, vfAC: null, bEqualsC: null, status: null, notes: [], errors };
-      // VF A÷B — workbook H: IF(OR(E="",F="",F=0),"",E/F)
-      if (a !== null && b !== null && b > 0) {
-        out.vfAB = a / b;
-        out.status = classifyVF(a, b, tpl);
-        abValid++;
-        if (out.status === tpl.verification.statusLabels.accurate) abAccurate++;
-      } else if (a !== null && b === 0) {
-        out.notes.push(a > 0 ? 'REVIEW: register recount is positive but summary form reports zero (no VF — zero denominator)' : 'Recount and summary form both zero (no VF — zero denominator)');
-        if (a > 0) flags.push({ code: r.code, type: 'positive_vs_zero_summary' });
-      } else if (a === null && b !== null) {
-        out.notes.push('Register recount missing');
-      } else if (a !== null && b === null) {
-        out.notes.push('Summary form value missing');
-      }
-      // VF A÷C — workbook I
-      if (a !== null && c !== null && c > 0) out.vfAC = a / c;
-      else if (a !== null && a > 0 && c === 0) {
-        out.notes.push('REVIEW: register recount is positive but DHIS2 reports zero');
-        flags.push({ code: r.code, type: 'positive_vs_zero_dhis2' });
-      }
-      // B = C? — workbook J: IF(OR(F="",G=""),"",IF(F=G,"Yes","No")) — runs when both present, incl. 0 = 0
-      if (b !== null && c !== null) {
-        out.bEqualsC = b === c ? 'Yes' : 'No';
-        bcCompared++;
-        if (b === c) bcMatch++;
-      }
+      const { flags: f, ...out } = verifyRow(rowsInput?.[r.code], tpl, r.code);
+      out.tracer = tr.code;
+      for (const type of f) flags.push({ code: r.code, type });
       rows[r.code] = out;
     }
   }
-  return {
-    rows,
-    flags,
-    summary: {
-      totalIndicatorMonths: total,
-      abValid, abAccurate, abPct: abValid ? abAccurate / abValid : null,
-      bcCompared, bcMatch, bcPct: bcCompared ? bcMatch / bcCompared : null,
-    },
-  };
+  return { rows, flags, summary: summarise(Object.values(rows), tpl) };
+}
+
+/** Indicators / data elements added by the mentor for this visit. Reported separately; not part of C4.5 / C7.4. */
+export function computeExtraVerification(extras, tpl) {
+  const indicators = (extras || []).map((ind, i) => {
+    const rows = (ind.rows || []).map((raw, j) => verifyRow(raw, tpl, `X${i + 1}.${j + 1}`));
+    return { id: ind.id, code: `X${i + 1}`, name: ind.name || '', rows, summary: summarise(rows, tpl) };
+  });
+  return { indicators, summary: summarise(indicators.flatMap((x) => x.rows), tpl) };
 }
 
 function autoResponse(numer, denom, tpl) {
@@ -169,6 +181,7 @@ export function computeScores(visit, tpl) {
     domains,
     overall: { points: P, max: M, pct: M ? P / M : null, rating: rating(P, M, tpl), pending: pendingAll },
     verification: verif,
+    extraVerification: computeExtraVerification(visit.extraIndicators, tpl),
     auto,
   };
 }
@@ -274,6 +287,7 @@ export function piiFieldsOfVisit(v) {
   const out = [];
   for (const [code, a] of Object.entries(v.assessment || {})) if (a.findings) out.push([`Findings ${code}`, a.findings]);
   for (const [code, r] of Object.entries(v.verification || {})) if (r.reason) out.push([`Verification ${code}`, r.reason]);
+  (v.extraIndicators || []).forEach((ind, i) => (ind.rows || []).forEach((r, j) => r.reason && out.push([`Verification X${i + 1}.${j + 1}`, r.reason])));
   const f = v.findings || {};
   for (const k of ['strengths', 'gaps', 'challengesFacility', 'challengesDistrict', 'challengesNational', 'actionsTaken'])
     (f[k] || []).forEach((t, i) => t && out.push([`${k} ${i + 1}`, t]));
@@ -291,6 +305,11 @@ export function submissionIssues(visit, tpl) {
   const s = computeScores(visit, tpl);
   if (s.overall.pending) issues.push(`Section C: ${s.overall.pending} assessment item(s) still pending`);
   for (const [code, r] of Object.entries(s.verification.rows)) if (r.errors.length) issues.push(`Data verification ${code}: ${r.errors.join('; ')}`);
+  (visit.extraIndicators || []).forEach((ind, i) => {
+    const x = s.extraVerification.indicators[i];
+    if (isBlank(ind.name)) issues.push(`Data verification X${i + 1}: give the added indicator a name, or remove it`);
+    for (const r of x.rows) if (r.errors.length) issues.push(`Data verification ${r.code} (${ind.name || 'added indicator'}): ${r.errors.join('; ')}`);
+  });
   if (attendanceTotals(visit.attendance).total === 0) issues.push('Attendance: no mentees recorded');
   const so = visit.signoff || {};
   if (!so.leadMentor?.signedAt) issues.push('Section J: lead mentor has not signed');
@@ -313,11 +332,14 @@ function stable(v) {
   return JSON.stringify(v ?? null);
 }
 export function visitContentHash(visit) {
-  const { header, previousActions, assessment, verification, sessions, attendance, findings, actions } = visit;
+  const { header, previousActions, assessment, verification, sessions, attendance, findings, actions, extraIndicators } = visit;
   // attendance acknowledgements are excluded so mentee sign-in does not invalidate other signatures
   const att = (attendance || []).map(({ ack, ...p }) => p);
-  const s = stable({ header: header || {}, previousActions: previousActions || [], assessment: assessment || {}, verification: verification || {},
-    sessions: sessions || [], attendance: att, findings: findings || {}, actions: actions || [] });
+  const content = { header: header || {}, previousActions: previousActions || [], assessment: assessment || {}, verification: verification || {},
+    sessions: sessions || [], attendance: att, findings: findings || {}, actions: actions || [] };
+  // only when present, so signatures made before this field existed stay valid
+  if (extraIndicators?.length) content.extraIndicators = extraIndicators;
+  const s = stable(content);
   let h1 = 0x811c9dc5, h2 = 0x01000193;
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);

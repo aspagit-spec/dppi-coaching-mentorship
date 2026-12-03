@@ -137,7 +137,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       id, facilityId: visit.facilityId, templateKey: visit.templateKey, previousVisitId: visit.previousVisitId || null,
       header: visit.header || {}, previousActions: visit.previousActions || [], assessment: visit.assessment || {},
       verification: visit.verification || {}, sessions: visit.sessions || [], attendance: visit.attendance || [],
-      findings: visit.findings || {}, actions: visit.actions || [], signoff: { ...(visit.signoff || {}) },
+      findings: visit.findings || {}, actions: visit.actions || [], extraIndicators: Array.isArray(visit.extraIndicators) ? visit.extraIndicators : [], signoff: { ...(visit.signoff || {}) },
       dhis2: visit.dhis2 || null, piiAcknowledged: !!visit.piiAcknowledged,
     };
     if (existing) clean.signoff.districtMEO = JSON.parse(existing.data).signoff?.districtMEO ?? null; // only the reviewer sets this
@@ -312,8 +312,12 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       rows.push(['visit_id', 'district', 'facility', 'visit_date', 'item_code', 'response', 'points', 'max', 'auto_coverage', 'findings']);
       for (const v of visits) { const d = JSON.parse(v.data), s = JSON.parse(v.scores); for (const [code, it] of Object.entries(s.items)) rows.push([v.id, v.district, v.facility_name, v.visit_date, code, it.response ?? (it.state === 'unscored' ? 'Not scored' : ''), it.points ?? '', it.max ?? '', it.auto?.coverage ?? '', d.assessment?.[code]?.findings ?? '']); }
     } else if (kind === 'verification') {
-      rows.push(['visit_id', 'district', 'facility', 'visit_date', 'code', 'month', 'A_recount', 'B_summary', 'C_dhis2', 'C_source', 'vf_a_b', 'vf_a_c', 'b_equals_c', 'status', 'notes', 'reason']);
-      for (const v of visits) { const d = JSON.parse(v.data), s = JSON.parse(v.scores); for (const r of Object.values(s.verification.rows)) { const raw = d.verification?.[r.code] || {}; rows.push([v.id, v.district, v.facility_name, v.visit_date, r.code, raw.month, r.a, r.b, r.c, raw.cSource?.type || (r.c !== null ? 'manual' : ''), r.vfAB, r.vfAC, r.bEqualsC, r.status, r.notes.join('; '), raw.reason]); } }
+      rows.push(['visit_id', 'district', 'facility', 'visit_date', 'code', 'month', 'A_recount', 'B_summary', 'C_dhis2', 'C_source', 'vf_a_b', 'vf_a_c', 'b_equals_c', 'status', 'notes', 'reason', 'indicator', 'dhis2_data_element', 'counts_in_C4.5_C7.4']);
+      for (const v of visits) {
+        const d = JSON.parse(v.data), s = JSON.parse(v.scores);
+        for (const r of Object.values(s.verification.rows)) { const raw = d.verification?.[r.code] || {}; rows.push([v.id, v.district, v.facility_name, v.visit_date, r.code, raw.month, r.a, r.b, r.c, raw.cSource?.type || (r.c !== null ? 'manual' : ''), r.vfAB, r.vfAC, r.bEqualsC, r.status, r.notes.join('; '), raw.reason, '', '', 'yes']); }
+        (s.extraVerification?.indicators || []).forEach((x, i) => x.rows.forEach((r, j) => { const ind = d.extraIndicators?.[i] || {}, raw = ind.rows?.[j] || {}; rows.push([v.id, v.district, v.facility_name, v.visit_date, r.code, raw.month, r.a, r.b, r.c, raw.cSource?.type || (r.c !== null ? 'manual' : ''), r.vfAB, r.vfAC, r.bEqualsC, r.status, r.notes.join('; '), raw.reason, ind.name, ind.dataElement, 'no']); }));
+      }
     } else if (kind === 'actions') {
       rows.push(['action_id', 'district', 'facility', 'origin_visit_id', 'item_code', 'gap', 'action', 'responsible', 'level', 'due_date', 'status', 'effective_status', 'updates']);
       const fids = new Set(facilitiesInScope(user).filter((f) => !q.district || f.district === q.district).map((f) => f.id));
@@ -433,7 +437,8 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     if (!canAccessFacility(user, f)) throw new HttpError(404, 'Facility not found');
     const months = String(q.months || '').split(',').filter((m) => /^\d{4}-\d{2}$/.test(m));
     const tpl = getTemplate(q.templateKey || 'HMIS-CM@1.0');
-    const r = await fetchFacilityValues(f, months, tpl);
+    const extra = [...new Set(String(q.extra || '').split(',').map((x) => x.trim()).filter((x) => /^[A-Za-z][A-Za-z0-9]{10}(\.[A-Za-z][A-Za-z0-9]{10})?$/.test(x)))].slice(0, 20);
+    const r = await fetchFacilityValues(f, months, tpl, extra);
     if (r.available) {
       tx(db, () => {
         for (const [code, byM] of Object.entries(r.tracers)) for (const [m, v] of Object.entries(byM))
