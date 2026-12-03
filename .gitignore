@@ -4,3 +4,4 @@ node_modules/
 *.db-wal
 *.db-shm
 hmis-mentorship.zip
+hmis-mentorship-*.zip
