@@ -295,7 +295,7 @@ export function submissionIssues(visit, tpl) {
   const so = visit.signoff || {};
   if (!so.leadMentor?.signedAt) issues.push('Section J: lead mentor has not signed');
   if (!so.facilityInCharge?.signedAt) issues.push('Section J: facility in-charge has not signed');
-  for (const role of staleSignatures(visit).filter((r) => r !== 'districtMEO')) issues.push(`Section J: ${role} signature is out of date — the visit was edited after signing; please re-sign`);
+  for (const role of staleSignatures(visit).filter((r) => r !== 'districtMEO')) issues.push(`Section J: ${{ leadMentor: 'lead mentor', facilityInCharge: 'facility in-charge' }[role] || role} signature is out of date — the visit was edited after signing; please sign again`);
   (visit.actions || []).forEach((a, i) => smartCheck(a).forEach((m) => issues.push(`Action ${i + 1}: ${m}`)));
   if (visit.header?.visitType && visit.header.visitType !== 'Initial visit') {
     for (const u of visit.previousActions || []) if (!u.status) issues.push(`Section B: status missing for "${u.snapshot?.action || u.actionId}"`);

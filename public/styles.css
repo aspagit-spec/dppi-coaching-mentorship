@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 :root{--green:#1d5c3a;--green-2:#2f7d52;--bg:#f4f6f5;--card:#fff;--ink:#1b1f1d;--muted:#5f6b65;--line:#d8dfdb;--warn:#a35d00;--warn-bg:#fff4e0;--bad:#a11a1a;--ok:#0b6b2f;--radius:10px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -89,3 +90,5 @@ iframe.report{width:100%;height:75vh;border:1px solid var(--line);border-radius:
  table.dv input.num{max-width:none}
 }
 @media print{#topbar,.tabs{display:none}}
+.issues a{color:inherit;text-decoration:underline}
+button.muted-btn{opacity:.6}

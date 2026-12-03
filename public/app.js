@@ -533,11 +533,13 @@ function tabJ(rec, tpl) {
     <section class="card"><h3>Submit to DHMT</h3>
     <p>Due within 5 working days of the visit: <b>${esc(due || '—')}</b>${rec.submittedAt ? ` · submitted ${esc(rec.submittedAt.slice(0, 10))} (${rec.submittedAt.slice(0, 10) <= due ? 'on time' : 'late'})` : rec.submitRequested ? ` · submitted on this device ${esc(rec.submitRequested.slice(0, 10))}, waiting to sync` : ''}</p>
     ${pii.length ? `<div class="banner warn">Possible patient identifiers found: ${pii.map((p) => `${esc(p.field)} (${esc(p.why)})`).join('; ')}. Remove them. <label class="check"><input type="checkbox" data-path="piiAcknowledged" ${rec.piiAcknowledged ? 'checked' : ''}> I have checked — these are not patient identifiers</label></div>` : ''}
-    ${issues.length ? `<p><b>Before submitting:</b></p><ul class="issues">${issues.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : '<p class="ok-text">Complete — ready to submit.</p>'}
-    ${editable(rec) && !rec.submitRequested ? `<button type="button" data-act="submit" ${issues.length || (pii.length && !rec.piiAcknowledged) ? 'disabled' : ''}>Submit to DHMT</button>` : ''}
+    ${issues.length ? `<p id="submit-issues"><b>Complete these before submitting</b> (tap one to go there):</p><ul class="issues">${issues.map((i) => `<li><a href="#/visit/${esc(rec.id)}/${issueTab(i)}">${esc(i)}</a></li>`).join('')}</ul>` : '<p class="ok-text">Complete — ready to submit.</p>'}
+    ${editable(rec) && !rec.submitRequested ? `<button type="button" data-act="submit" class="${issues.length || (pii.length && !rec.piiAcknowledged) ? 'muted-btn' : ''}">Submit to DHMT</button>` : ''}
     <p class="small muted">Works offline: the submission is time-stamped now and uploaded when you are back online.</p></section>`;
 }
 function mountSignoff() {}
+const issueTab = (msg) => /^Section A/.test(msg) ? 'A' : /^Section B/.test(msg) ? 'B' : /^Section C/.test(msg) ? 'C' : /^Data verification/.test(msg) ? 'DV'
+  : /^Attendance/.test(msg) ? 'ATT' : /^Action/.test(msg) ? 'I' : 'J';
 
 // ---- Report --------------------------------------------------------------------
 function tabReport(rec) {
@@ -604,7 +606,14 @@ const ACTIONS = {
     rec.signoff[role] = { ...r, contentHash: E.visitContentHash(rec), userId: role === 'leadMentor' ? S.session.user.id : null };
     rerender();
   },
-  async submit(t, rec) {
+  async submit(t, rec, tpl) {
+    const issues = E.submissionIssues(rec, tpl);
+    const pii = E.piiFieldsOfVisit(rec);
+    if (issues.length || (pii.length && !rec.piiAcknowledged)) {
+      toast(issues.length ? `Not ready yet: ${issues.length} item(s) to complete — see the list above the button` : 'Remove the possible patient identifiers, or tick the box to confirm they are not identifiers', 'warn');
+      ($('#submit-issues') || $('.banner.warn'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (!confirm('Submit this visit to the DHMT? It becomes read-only unless the district returns it for correction.')) return;
     rec.submitRequested = new Date().toISOString();
     markChanged(); await flushSave(); renderTab();
