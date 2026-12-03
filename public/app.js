@@ -12,13 +12,25 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
+export const APP_VERSION = '1.0.4';
 const canReview = () => ['district_reviewer', 'national_admin'].includes(S.session?.user.role);
 
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
 async function main() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // When a new version of the app is installed, save any open work and reload so it takes effect at once.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      try { await flushSave(); } catch {}
+      location.reload();
+    });
+    navigator.serviceWorker.register('/sw.js').then((r) => r.update()).catch(() => {});
+  }
   persistStorage();
   S.session = await kvGet('session');
   S.boot = await kvGet('bootstrap');
@@ -79,7 +91,7 @@ async function renderTopbar() {
     </nav>
     <span class="net ${navigator.onLine ? 'on' : 'off'}" title="Connection">${navigator.onLine ? 'Online' : 'Offline'}</span>
     <button class="chip ${attention ? 'warn' : pending ? 'pend' : ''}" id="sync-btn" title="Sync now">${attention ? `${attention} need attention` : pending ? `${pending} to sync` : 'All synced'}</button>
-    <button class="link" id="logout">${esc(S.session.user.name)} · Sign out</button>`;
+    <button class="link" id="logout">${esc(S.session.user.name)} · Sign out</button><span class="ver" title="App version">v${APP_VERSION}</span>`;
   $('#sync-btn').onclick = async () => {
     await flushSave();
     const log = await syncAll();
