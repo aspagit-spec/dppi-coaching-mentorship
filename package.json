@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server/server.js",
     "seed": "node --disable-warning=ExperimentalWarning server/seed.js",
+    "load-facilities": "node --disable-warning=ExperimentalWarning server/admin.js import-facilities",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.js",
     "demo": "node --disable-warning=ExperimentalWarning tests/e2e-demo.mjs",
     "import-workbook": "python3 -I tools/import_workbook.py source/HMIS_Coaching_and_Mentorship_Tool_standardized.xlsx shared/templates/HMIS-CM-1.0.json",

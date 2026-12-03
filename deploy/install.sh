@@ -125,12 +125,12 @@ ADMIN="sudo -u hmis env DB_FILE=$DATA/hmis.db node --disable-warning=Experimenta
 if [[ $DEMO -eq 1 ]]; then
   sudo -u hmis env DB_FILE="$DATA/hmis.db" node --disable-warning=ExperimentalWarning "$APP/server/seed.js"
   echo "Demo data loaded (all accounts use password demo1234). Do not use demo mode for real visits."
-elif ! $ADMIN list-users | grep -q national_admin; then
+elif ! grep -q national_admin <<< "$($ADMIN list-users)"; then
   echo "==> Creating the first DPPI administrator account"
   $ADMIN add-user --username admin --name "DPPI HMIS Administrator" --role national_admin --level National
 fi
-if [[ $DEMO -eq 0 && -f "$APP/deploy/facilities-dhis2.csv" && "$($ADMIN list-facilities | wc -l)" -eq 0 ]]; then
-  echo "==> Loading the facility list from DHIS2 (deploy/facilities-dhis2.csv)"
+if [[ -f "$APP/deploy/facilities-dhis2.csv" ]]; then
+  echo "==> Loading/updating the national facility list (deploy/facilities-dhis2.csv)"
   $ADMIN import-facilities "$APP/deploy/facilities-dhis2.csv"
 fi
 

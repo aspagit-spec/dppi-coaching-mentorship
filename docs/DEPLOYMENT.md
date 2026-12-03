@@ -49,7 +49,7 @@ sudo -u hmis env DB_FILE=/var/lib/hmis-mentorship/hmis.db node --disable-warning
 
 Below, `ADMIN` stands for that command.
 
-**Facilities.** The package includes `deploy/facilities-dhis2.csv`: **1,725 open health facilities** (hospitals, CHCs, CHPs, MCHPs and clinics in all 16 districts) taken from the DHIS2 organisation-unit export. A new (non-demo) install loads it automatically. Facility IDs are the DHIS2 org unit UIDs, so DHIS2 values link directly; the chiefdom column holds the DHIS2 level-4 unit (chiefdom, or zone/city in the councils).
+**Facilities.** The package includes `deploy/facilities-dhis2.csv`: **1,725 open health facilities** (hospitals, CHCs, CHPs, MCHPs and clinics in all 16 districts) taken from the DHIS2 organisation-unit export. It is loaded automatically: the server loads it on start-up if those facilities are not in the database yet (including an existing demo database), and every run of the installer re-imports it, so corrections in a new package are applied. To load it by hand: `ADMIN import-facilities` (no file name), or `npm run load-facilities` on a development copy. Set `LOAD_FACILITIES=off` in `/etc/hmis-mentorship.env` to stop the automatic load. Facility IDs are the DHIS2 org unit UIDs, so DHIS2 values link directly; the chiefdom column holds the DHIS2 level-4 unit (chiefdom, or zone/city in the councils).
 
 The 555 units left out are listed with the reason in `deploy/facilities-dhis2-excluded.csv`: community and outreach-team units, ports of entry, laboratories, pharmacies, drop-in centres, CCC/CTC sites, hospices, closed and test units. To mentor any of them, copy the row into a CSV, set `type` to one of `Hospital (Referral/District)`, `CHC`, `CHP`, `MCHP` or `Clinic`, delete the last two columns and import it.
 

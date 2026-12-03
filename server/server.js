@@ -1,5 +1,6 @@
 // HMIS Coaching & Mentorship — sync / review / reporting server.
 // Plain node:http + node:sqlite; no framework so it deploys on a bare Ubuntu VM.
+import { ensureDefaultFacilities } from './facilities.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -492,7 +493,8 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { server } = createApp();
+  const { server, db } = createApp();
+  ensureDefaultFacilities(db);
   const port = Number(process.env.PORT || 8080);
   server.listen(port, () => console.log(`HMIS mentorship server on http://localhost:${port}  (DHIS2: ${dhis2Status().mode})`));
 }

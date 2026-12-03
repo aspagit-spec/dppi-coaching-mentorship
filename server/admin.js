@@ -4,7 +4,7 @@
 //   node server/admin.js set-password --username jkamara [--password ...]
 //   node server/admin.js disable-user --username jkamara
 //   node server/admin.js list-users
-//   node server/admin.js import-facilities facilities.csv
+//   node server/admin.js import-facilities [facilities.csv]   (default: the bundled DHIS2 list, deploy/facilities-dhis2.csv)
 //   node server/admin.js list-facilities
 //
 // Roles: national_admin, national_mentor, national_viewer, mentor, district_reviewer.
@@ -13,8 +13,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { createApp, hashPassword, ROLE_LABELS } from './server.js';
-
-const DISTRICTS = JSON.parse(fs.readFileSync(new URL('../shared/templates/HMIS-CM-1.0.json', import.meta.url))).lists.Districts.values;
+import { DISTRICTS, DEFAULT_FACILITY_CSV, importFacilitiesCsv } from './facilities.js';
 const [cmd, ...rest] = process.argv.slice(2);
 const args = {};
 const positional = [];
@@ -26,21 +25,6 @@ const list = (s) => (s ? String(s).split(',').map((x) => x.trim()).filter(Boolea
 const genPassword = () => crypto.randomBytes(12).toString('base64url');
 
 const { db } = createApp();
-
-function parseCsv(text) {
-  const rows = []; let row = [], cell = '', q = false;
-  text = text.replace(/^﻿/, '');
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { row.push(cell); cell = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
-    else cell += c;
-  }
-  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((r) => r.some((x) => x.trim() !== ''));
-}
 
 switch (cmd) {
   case 'add-user': {
@@ -90,34 +74,11 @@ switch (cmd) {
     break;
   }
   case 'import-facilities': {
-    const file = positional[0];
-    if (!file || !fs.existsSync(file)) fail('give the path of a CSV file');
-    const rows = parseCsv(fs.readFileSync(file, 'utf8'));
-    const head = rows.shift().map((h) => h.trim().toLowerCase());
-    const need = ['id', 'name', 'district'];
-    for (const n of need) if (!head.includes(n)) fail(`CSV must have columns: id,name,district,chiefdom,type,ownership,mfl_code,dhis2_uid,lat,lng (missing "${n}")`);
-    const col = (r, n) => { const i = head.indexOf(n); return i < 0 ? null : (r[i] ?? '').trim() || null; };
-    const errors = [];
-    const up = db.prepare(`INSERT INTO facilities(id,name,district,chiefdom,type,ownership,mfl_code,dhis2_uid,lat,lng) VALUES(?,?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(id) DO UPDATE SET name=excluded.name,district=excluded.district,chiefdom=excluded.chiefdom,type=excluded.type,ownership=excluded.ownership,
-      mfl_code=excluded.mfl_code,dhis2_uid=excluded.dhis2_uid,lat=excluded.lat,lng=excluded.lng`);
-    let n = 0;
-    db.exec('BEGIN');
-    rows.forEach((r, i) => {
-      const line = i + 2;
-      const id = col(r, 'id'), name = col(r, 'name'), district = col(r, 'district'), uid = col(r, 'dhis2_uid');
-      if (!id || !name) return errors.push(`line ${line}: id and name are required`);
-      if (!DISTRICTS.includes(district)) return errors.push(`line ${line}: unknown district "${district}"`);
-      if (uid && !/^[A-Za-z][A-Za-z0-9]{10}$/.test(uid)) return errors.push(`line ${line}: "${uid}" is not a valid DHIS2 UID`);
-      try {
-        up.run(id, name, district, col(r, 'chiefdom'), col(r, 'type'), col(r, 'ownership'), col(r, 'mfl_code'), uid,
-          col(r, 'lat') ? Number(col(r, 'lat')) : null, col(r, 'lng') ? Number(col(r, 'lng')) : null);
-        n++;
-      } catch (e) { errors.push(`line ${line}: ${e.message}`); }
-    });
-    if (errors.length) { db.exec('ROLLBACK'); console.error(errors.slice(0, 30).join('\n')); fail(`${errors.length} problem(s); nothing was imported`); }
-    db.exec('COMMIT');
-    console.log(`Imported or updated ${n} facilities.`);
+    const file = positional[0] || DEFAULT_FACILITY_CSV;
+    if (!fs.existsSync(file)) fail(`file not found: ${file}`);
+    const { count, errors } = importFacilitiesCsv(db, file);
+    if (errors.length) { console.error(errors.slice(0, 30).join('\n')); fail(`${errors.length} problem(s); nothing was imported`); }
+    console.log(`Imported or updated ${count} facilities from ${file}.`);
     break;
   }
   case 'list-facilities': {
@@ -126,6 +87,6 @@ switch (cmd) {
     break;
   }
   default:
-    console.log('Commands: add-user, set-password, disable-user, list-users, import-facilities <file.csv>, list-facilities');
+    console.log('Commands: add-user, set-password, disable-user, list-users, import-facilities [file.csv], list-facilities');
     console.log('See the comment at the top of server/admin.js for options.');
 }

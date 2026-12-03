@@ -16,6 +16,8 @@ npm run seed
 DHIS2_MODE=mock npm start
 ```
 
+The server also loads the national list of 1,725 health facilities (from the DHIS2 org unit export, `deploy/facilities-dhis2.csv`) the first time it starts. National and district accounts see them; the demo mentors are assigned only the demo facilities.
+
 Open http://localhost:8080 and sign in with one of the demo accounts (password `demo1234`):
 
 | Username | Role | Scope |
