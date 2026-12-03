@@ -1,0 +1,3153 @@
+{
+  "_comment": "DRAFT generated from HMIS-CM v1.0 for HMIS TWG discussion. Item and option codes are stable; UIDs are deterministic placeholders. Scoring needs program rules / program indicators (see docs/DHIS2-INTEGRATION.md). Not validated against a DHIS2 instance.",
+  "optionSets": [
+    {
+      "id": "H6l5uxGGMQJ",
+      "name": "HMIS-CM Response",
+      "code": "HMIS_CM_RESPONSE",
+      "valueType": "TEXT",
+      "options": [
+        {
+          "id": "HoDXzSyMHVN"
+        },
+        {
+          "id": "Hl2J40w6e2Y"
+        },
+        {
+          "id": "HIwqP1B75HL"
+        },
+        {
+          "id": "H9mlTTE7v8z"
+        }
+      ]
+    },
+    {
+      "id": "HtBuQFU0GvM",
+      "name": "HMIS-CM VisitType",
+      "code": "HMIS_CM_VISITTYPE",
+      "valueType": "TEXT",
+      "options": [
+        {
+          "id": "H4BwYpOoB3X"
+        },
+        {
+          "id": "HVf1cxfx6Zn"
+        },
+        {
+          "id": "HtndxAMU7M8"
+        },
+        {
+          "id": "H5QqRbGsOsj"
+        }
+      ]
+    },
+    {
+      "id": "HdjxkloX80Z",
+      "name": "HMIS-CM Topics",
+      "code": "HMIS_CM_TOPICS",
+      "valueType": "TEXT",
+      "options": [
+        {
+          "id": "HsrjpSr6FQQ"
+        },
+        {
+          "id": "HwqwM5bwPLQ"
+        },
+        {
+          "id": "Hw2h3IQcuNf"
+        },
+        {
+          "id": "HdEYYYMxxNA"
+        },
+        {
+          "id": "HnlhOHcWGbj"
+        },
+        {
+          "id": "HMHkfjaDUAU"
+        },
+        {
+          "id": "HGvjfJvZWh7"
+        },
+        {
+          "id": "HPXb2KPXDeC"
+        },
+        {
+          "id": "H6xNQEfaZpl"
+        },
+        {
+          "id": "HYPV6VKwti2"
+        },
+        {
+          "id": "H0sJjmMN3jt"
+        },
+        {
+          "id": "HpeCT7FlJX7"
+        },
+        {
+          "id": "HbAjZ6Kt6Aq"
+        }
+      ]
+    },
+    {
+      "id": "HguIjod8Qv3",
+      "name": "HMIS-CM Method",
+      "code": "HMIS_CM_METHOD",
+      "valueType": "TEXT",
+      "options": [
+        {
+          "id": "HiEPTKUS5Nx"
+        },
+        {
+          "id": "HSamCcJBDXh"
+        },
+        {
+          "id": "Hijac2gia1c"
+        },
+        {
+          "id": "HIEnVamj6Oy"
+        },
+        {
+          "id": "HF0yKodjSxG"
+        },
+        {
+          "id": "HptAUrx2ddQ"
+        }
+      ]
+    },
+    {
+      "id": "HNwR03SdMCg",
+      "name": "HMIS-CM Demonstrated",
+      "code": "HMIS_CM_DEMONSTRATED",
+      "valueType": "TEXT",
+      "options": [
+        {
+          "id": "H1CGxpib9T2"
+        },
+        {
+          "id": "H5tP5g6K8ZB"
+        },
+        {
+          "id": "Hylx87DDqeY"
+        }
+      ]
+    },
+    {
+      "id": "HDD6zfbkTTt",
+      "name": "HMIS-CM ActionStatus",
+      "code": "HMIS_CM_ACTIONSTATUS",
+      "valueType": "TEXT",
+      "options": [
+        {
+          "id": "HsNcnt6ZTsd"
+        },
+        {
+          "id": "HRICFFvlhoG"
+        },
+        {
+          "id": "HMIQi4bUvjz"
+        },
+        {
+          "id": "HHAvGGRfhtO"
+        },
+        {
+          "id": "HOK98TOe8Hq"
+        }
+      ]
+    },
+    {
+      "id": "HP3SVBiMFhp",
+      "name": "HMIS-CM Level",
+      "code": "HMIS_CM_LEVEL",
+      "valueType": "TEXT",
+      "options": [
+        {
+          "id": "HlGxpUBKg1L"
+        },
+        {
+          "id": "Hxpd6iorvGy"
+        },
+        {
+          "id": "HaEXF5legke"
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "HoDXzSyMHVN",
+      "code": "YES",
+      "name": "Yes",
+      "sortOrder": 1,
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "Hl2J40w6e2Y",
+      "code": "PARTIAL",
+      "name": "Partial",
+      "sortOrder": 2,
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HIwqP1B75HL",
+      "code": "NO",
+      "name": "No",
+      "sortOrder": 3,
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "H9mlTTE7v8z",
+      "code": "N_A",
+      "name": "N/A",
+      "sortOrder": 4,
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "H4BwYpOoB3X",
+      "code": "INITIAL_VISIT",
+      "name": "Initial visit",
+      "sortOrder": 1,
+      "optionSet": {
+        "id": "HtBuQFU0GvM"
+      }
+    },
+    {
+      "id": "HVf1cxfx6Zn",
+      "code": "FOLLOW_UP_VISIT",
+      "name": "Follow-up visit",
+      "sortOrder": 2,
+      "optionSet": {
+        "id": "HtBuQFU0GvM"
+      }
+    },
+    {
+      "id": "HtndxAMU7M8",
+      "code": "TARGETED_LOW_PERFORMER_",
+      "name": "Targeted (low performer)",
+      "sortOrder": 3,
+      "optionSet": {
+        "id": "HtBuQFU0GvM"
+      }
+    },
+    {
+      "id": "H5QqRbGsOsj",
+      "code": "JOINT_INTEGRATED",
+      "name": "Joint/Integrated",
+      "sortOrder": 4,
+      "optionSet": {
+        "id": "HtBuQFU0GvM"
+      }
+    },
+    {
+      "id": "HsrjpSr6FQQ",
+      "code": "HMIS_REPORTING_PROCEDURES_DEADLINES",
+      "name": "HMIS reporting procedures & deadlines",
+      "sortOrder": 1,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HwqwM5bwPLQ",
+      "code": "USE_OF_REVISED_REGISTERS_TALLY_SHEETS",
+      "name": "Use of revised registers & tally sheets",
+      "sortOrder": 2,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "Hw2h3IQcuNf",
+      "code": "COMPLETING_THE_MONTHLY_SUMMARY_FORM",
+      "name": "Completing the monthly summary form",
+      "sortOrder": 3,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HdEYYYMxxNA",
+      "code": "DATA_QUALITY_CHECKS_MONTHLY_VALIDATION",
+      "name": "Data quality checks / monthly validation",
+      "sortOrder": 4,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HnlhOHcWGbj",
+      "code": "DHIS2_DATA_ENTRY_VALIDATION_RULES",
+      "name": "DHIS2 data entry & validation rules",
+      "sortOrder": 5,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HMHkfjaDUAU",
+      "code": "DHIS2_ANDROID_CAPTURE_OFFLINE_SYNC",
+      "name": "DHIS2 Android Capture & offline sync",
+      "sortOrder": 6,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HGvjfJvZWh7",
+      "code": "DATA_ANALYSIS_VISUALISATION_CHARTS_",
+      "name": "Data analysis & visualisation (charts)",
+      "sortOrder": 7,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HPXb2KPXDeC",
+      "code": "INDICATOR_DEFINITIONS_NUMERATOR_DENOMINATOR_CATCHMENT_POPULATION_",
+      "name": "Indicator definitions (numerator/denominator, catchment population)",
+      "sortOrder": 8,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "H6xNQEfaZpl",
+      "code": "DATA_USE_IN_FACILITY_MEETINGS_DECISION_MAKING",
+      "name": "Data use in facility meetings & decision-making",
+      "sortOrder": 9,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HYPV6VKwti2",
+      "code": "RECORDS_STORAGE_ARCHIVING_CONFIDENTIALITY",
+      "name": "Records storage, archiving & confidentiality",
+      "sortOrder": 10,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "H0sJjmMN3jt",
+      "code": "EIDSR_WEEKLY_REPORTING",
+      "name": "eIDSR weekly reporting",
+      "sortOrder": 11,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HpeCT7FlJX7",
+      "code": "CHW_DATA_COLLATION_FEEDBACK",
+      "name": "CHW data collation & feedback",
+      "sortOrder": 12,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HbAjZ6Kt6Aq",
+      "code": "OTHER_SPECIFY_",
+      "name": "Other (specify)",
+      "sortOrder": 13,
+      "optionSet": {
+        "id": "HdjxkloX80Z"
+      }
+    },
+    {
+      "id": "HiEPTKUS5Nx",
+      "code": "ON_THE_JOB_DEMONSTRATION",
+      "name": "On-the-job demonstration",
+      "sortOrder": 1,
+      "optionSet": {
+        "id": "HguIjod8Qv3"
+      }
+    },
+    {
+      "id": "HSamCcJBDXh",
+      "code": "HANDS_ON_PRACTICE_WITH_OWN_DATA",
+      "name": "Hands-on practice with own data",
+      "sortOrder": 2,
+      "optionSet": {
+        "id": "HguIjod8Qv3"
+      }
+    },
+    {
+      "id": "Hijac2gia1c",
+      "code": "GROUP_DISCUSSION",
+      "name": "Group discussion",
+      "sortOrder": 3,
+      "optionSet": {
+        "id": "HguIjod8Qv3"
+      }
+    },
+    {
+      "id": "HIEnVamj6Oy",
+      "code": "REVIEW_OF_DHIS2_DASHBOARD",
+      "name": "Review of DHIS2 dashboard",
+      "sortOrder": 4,
+      "optionSet": {
+        "id": "HguIjod8Qv3"
+      }
+    },
+    {
+      "id": "HF0yKodjSxG",
+      "code": "JOB_AID_SOP_PROVIDED",
+      "name": "Job aid / SOP provided",
+      "sortOrder": 5,
+      "optionSet": {
+        "id": "HguIjod8Qv3"
+      }
+    },
+    {
+      "id": "HptAUrx2ddQ",
+      "code": "VIRTUAL_FOLLOW_UP",
+      "name": "Virtual follow-up",
+      "sortOrder": 6,
+      "optionSet": {
+        "id": "HguIjod8Qv3"
+      }
+    },
+    {
+      "id": "H1CGxpib9T2",
+      "code": "YES",
+      "name": "Yes",
+      "sortOrder": 1,
+      "optionSet": {
+        "id": "HNwR03SdMCg"
+      }
+    },
+    {
+      "id": "H5tP5g6K8ZB",
+      "code": "PARTLY",
+      "name": "Partly",
+      "sortOrder": 2,
+      "optionSet": {
+        "id": "HNwR03SdMCg"
+      }
+    },
+    {
+      "id": "Hylx87DDqeY",
+      "code": "NO",
+      "name": "No",
+      "sortOrder": 3,
+      "optionSet": {
+        "id": "HNwR03SdMCg"
+      }
+    },
+    {
+      "id": "HsNcnt6ZTsd",
+      "code": "NOT_STARTED",
+      "name": "Not started",
+      "sortOrder": 1,
+      "optionSet": {
+        "id": "HDD6zfbkTTt"
+      }
+    },
+    {
+      "id": "HRICFFvlhoG",
+      "code": "IN_PROGRESS",
+      "name": "In progress",
+      "sortOrder": 2,
+      "optionSet": {
+        "id": "HDD6zfbkTTt"
+      }
+    },
+    {
+      "id": "HMIQi4bUvjz",
+      "code": "COMPLETED",
+      "name": "Completed",
+      "sortOrder": 3,
+      "optionSet": {
+        "id": "HDD6zfbkTTt"
+      }
+    },
+    {
+      "id": "HHAvGGRfhtO",
+      "code": "OVERDUE",
+      "name": "Overdue",
+      "sortOrder": 4,
+      "optionSet": {
+        "id": "HDD6zfbkTTt"
+      }
+    },
+    {
+      "id": "HOK98TOe8Hq",
+      "code": "DROPPED",
+      "name": "Dropped",
+      "sortOrder": 5,
+      "optionSet": {
+        "id": "HDD6zfbkTTt"
+      }
+    },
+    {
+      "id": "HlGxpUBKg1L",
+      "code": "FACILITY",
+      "name": "Facility",
+      "sortOrder": 1,
+      "optionSet": {
+        "id": "HP3SVBiMFhp"
+      }
+    },
+    {
+      "id": "Hxpd6iorvGy",
+      "code": "DISTRICT_DHMT_",
+      "name": "District (DHMT)",
+      "sortOrder": 2,
+      "optionSet": {
+        "id": "HP3SVBiMFhp"
+      }
+    },
+    {
+      "id": "HaEXF5legke",
+      "code": "NATIONAL_DPPI_PROGRAMME_",
+      "name": "National (DPPI/Programme)",
+      "sortOrder": 3,
+      "optionSet": {
+        "id": "HP3SVBiMFhp"
+      }
+    }
+  ],
+  "dataElements": [
+    {
+      "id": "HuQMbsMpcmN",
+      "code": "HMIS_CM_C1_1",
+      "name": "HMIS-CM C1.1 All current (revised) HMIS registers in use for services offered",
+      "shortName": "HMIS-CM C1.1",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HHbntAQ4pGZ",
+      "code": "HMIS_CM_C1_1_F",
+      "name": "HMIS-CM C1.1.F C1.1 findings",
+      "shortName": "HMIS-CM C1.1.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H5RdQqN8XBU",
+      "code": "HMIS_CM_C1_2",
+      "name": "HMIS-CM C1.2 No stock-out of registers, tally sheets or summary forms in the last 3 months",
+      "shortName": "HMIS-CM C1.2",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HyCBOJEjXCe",
+      "code": "HMIS_CM_C1_2_F",
+      "name": "HMIS-CM C1.2.F C1.2 findings",
+      "shortName": "HMIS-CM C1.2.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HJ3giB5JZgH",
+      "code": "HMIS_CM_C1_3",
+      "name": "HMIS-CM C1.3 Blank summary forms available for next reporting month",
+      "shortName": "HMIS-CM C1.3",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HtFjFXQH6ci",
+      "code": "HMIS_CM_C1_3_F",
+      "name": "HMIS-CM C1.3.F C1.3 findings",
+      "shortName": "HMIS-CM C1.3.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HBCEqcljCHw",
+      "code": "HMIS_CM_C1_4",
+      "name": "HMIS-CM C1.4 CHW registers and monthly summary forms available and collated (if facility supervises CHWs)",
+      "shortName": "HMIS-CM C1.4",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "H1Z5ElLeQ9e",
+      "code": "HMIS_CM_C1_4_F",
+      "name": "HMIS-CM C1.4.F C1.4 findings",
+      "shortName": "HMIS-CM C1.4.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HQLmgsYg4Si",
+      "code": "HMIS_CM_C2_1",
+      "name": "HMIS-CM C2.1 Register entries complete — no blank fields in sampled pages",
+      "shortName": "HMIS-CM C2.1",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HzoHpDhHVoF",
+      "code": "HMIS_CM_C2_1_F",
+      "name": "HMIS-CM C2.1.F C2.1 findings",
+      "shortName": "HMIS-CM C2.1.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H6iA2NcUcv1",
+      "code": "HMIS_CM_C2_2",
+      "name": "HMIS-CM C2.2 Entries legible and in indelible ink; corrections made correctly",
+      "shortName": "HMIS-CM C2.2",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HNIQI7WFqhc",
+      "code": "HMIS_CM_C2_2_F",
+      "name": "HMIS-CM C2.2.F C2.2 findings",
+      "shortName": "HMIS-CM C2.2.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H2kSb5PLjq1",
+      "code": "HMIS_CM_C2_3",
+      "name": "HMIS-CM C2.3 Outreach data added to facility totals for each service area",
+      "shortName": "HMIS-CM C2.3",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HeoUKDfLUfQ",
+      "code": "HMIS_CM_C2_3_F",
+      "name": "HMIS-CM C2.3.F C2.3 findings",
+      "shortName": "HMIS-CM C2.3.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HonvDBOv6Va",
+      "code": "HMIS_CM_C2_4",
+      "name": "HMIS-CM C2.4 Tally sheets used and totals correctly transferred to summary form",
+      "shortName": "HMIS-CM C2.4",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "Hf2lM76sYwq",
+      "code": "HMIS_CM_C2_4_F",
+      "name": "HMIS-CM C2.4.F C2.4 findings",
+      "shortName": "HMIS-CM C2.4.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HqYDJydKcQH",
+      "code": "HMIS_CM_C3_1",
+      "name": "HMIS-CM C3.1 Last 3 monthly summary forms submitted to district by the 5th of the following month",
+      "shortName": "HMIS-CM C3.1",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HlsCg3NUo1T",
+      "code": "HMIS_CM_C3_1_F",
+      "name": "HMIS-CM C3.1.F C3.1 findings",
+      "shortName": "HMIS-CM C3.1.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HYInuBoxWPm",
+      "code": "HMIS_CM_C3_2",
+      "name": "HMIS-CM C3.2 Copies of submitted reports kept at the facility (filed by month)",
+      "shortName": "HMIS-CM C3.2",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HQtQY24ziGp",
+      "code": "HMIS_CM_C3_2_F",
+      "name": "HMIS-CM C3.2.F C3.2 findings",
+      "shortName": "HMIS-CM C3.2.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HS66xKdhLRJ",
+      "code": "HMIS_CM_C3_3",
+      "name": "HMIS-CM C3.3 All data elements on the last summary form filled (zeros recorded, not left blank)",
+      "shortName": "HMIS-CM C3.3",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HWNa8zm4qjq",
+      "code": "HMIS_CM_C3_3_F",
+      "name": "HMIS-CM C3.3.F C3.3 findings",
+      "shortName": "HMIS-CM C3.3.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H4ivO81XzfL",
+      "code": "HMIS_CM_C3_4",
+      "name": "HMIS-CM C3.4 Facility reporting completeness in DHIS2 >= 90% for last 3 months",
+      "shortName": "HMIS-CM C3.4",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HbH0rw3MEg4",
+      "code": "HMIS_CM_C3_4_F",
+      "name": "HMIS-CM C3.4.F C3.4 findings",
+      "shortName": "HMIS-CM C3.4.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HBTmncSwxXP",
+      "code": "HMIS_CM_C4_1",
+      "name": "HMIS-CM C4.1 Facility data validation team exists and met monthly before submission",
+      "shortName": "HMIS-CM C4.1",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "H2QHtzjxJtg",
+      "code": "HMIS_CM_C4_1_F",
+      "name": "HMIS-CM C4.1.F C4.1 findings",
+      "shortName": "HMIS-CM C4.1.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HikHWSvoq2L",
+      "code": "HMIS_CM_C4_2",
+      "name": "HMIS-CM C4.2 Summary form cross-checked and signed by facility in-charge before submission",
+      "shortName": "HMIS-CM C4.2",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HGBxLrhaAuy",
+      "code": "HMIS_CM_C4_2_F",
+      "name": "HMIS-CM C4.2.F C4.2 findings",
+      "shortName": "HMIS-CM C4.2.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H8uAqQQYBsH",
+      "code": "HMIS_CM_C4_3",
+      "name": "HMIS-CM C4.3 Facility checks for outliers / compares with previous month and same month last year",
+      "shortName": "HMIS-CM C4.3",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "H2wHJ8iO2Sh",
+      "code": "HMIS_CM_C4_3_F",
+      "name": "HMIS-CM C4.3.F C4.3 findings",
+      "shortName": "HMIS-CM C4.3.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H3YXVH4d5MJ",
+      "code": "HMIS_CM_C4_4",
+      "name": "HMIS-CM C4.4 Quarterly facility data verification conducted and documented",
+      "shortName": "HMIS-CM C4.4",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HJj6T8eij6o",
+      "code": "HMIS_CM_C4_4_F",
+      "name": "HMIS-CM C4.4.F C4.4 findings",
+      "shortName": "HMIS-CM C4.4.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HFs0YbDHA9f",
+      "code": "HMIS_CM_C4_5",
+      "name": "HMIS-CM C4.5 Data verification this visit: all tracer indicator-months within ±10% (see Data Verification sheet)",
+      "shortName": "HMIS-CM C4.5",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HHHKdxns63x",
+      "code": "HMIS_CM_C4_5_F",
+      "name": "HMIS-CM C4.5.F C4.5 findings",
+      "shortName": "HMIS-CM C4.5.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H0NiKXn0Ifw",
+      "code": "HMIS_CM_C5_1",
+      "name": "HMIS-CM C5.1 Catchment population and annual targets known and displayed",
+      "shortName": "HMIS-CM C5.1",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "H08kNYsc7bX",
+      "code": "HMIS_CM_C5_1_F",
+      "name": "HMIS-CM C5.1.F C5.1 findings",
+      "shortName": "HMIS-CM C5.1.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H2d5pwsZIBY",
+      "code": "HMIS_CM_C5_2",
+      "name": "HMIS-CM C5.2 Key indicator charts displayed and updated within the last 3 months",
+      "shortName": "HMIS-CM C5.2",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HhwiFMGMPmh",
+      "code": "HMIS_CM_C5_2_F",
+      "name": "HMIS-CM C5.2.F C5.2 findings",
+      "shortName": "HMIS-CM C5.2.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "Hlk6FWjWhos",
+      "code": "HMIS_CM_C5_3",
+      "name": "HMIS-CM C5.3 Staff can correctly interpret at least one displayed indicator trend",
+      "shortName": "HMIS-CM C5.3",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "H0bfWwcqVzX",
+      "code": "HMIS_CM_C5_3_F",
+      "name": "HMIS-CM C5.3.F C5.3 findings",
+      "shortName": "HMIS-CM C5.3.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HrWNm1nqduM",
+      "code": "HMIS_CM_C5_4",
+      "name": "HMIS-CM C5.4 Data reviewed in a staff/performance meeting in the last 3 months",
+      "shortName": "HMIS-CM C5.4",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "H3r1fnB5nnS",
+      "code": "HMIS_CM_C5_4_F",
+      "name": "HMIS-CM C5.4.F C5.4 findings",
+      "shortName": "HMIS-CM C5.4.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HXmQgPBgcpR",
+      "code": "HMIS_CM_C5_5",
+      "name": "HMIS-CM C5.5 At least one decision or action documented based on data review",
+      "shortName": "HMIS-CM C5.5",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HMuiALLjHaN",
+      "code": "HMIS_CM_C5_5_F",
+      "name": "HMIS-CM C5.5.F C5.5 findings",
+      "shortName": "HMIS-CM C5.5.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HVCfSkbgiv1",
+      "code": "HMIS_CM_C5_6",
+      "name": "HMIS-CM C5.6 Facility received written feedback from DHMT on its data in the last quarter",
+      "shortName": "HMIS-CM C5.6",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "Hi0MJFBBkM4",
+      "code": "HMIS_CM_C5_6_F",
+      "name": "HMIS-CM C5.6.F C5.6 findings",
+      "shortName": "HMIS-CM C5.6.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "Ham0MJBD3zE",
+      "code": "HMIS_CM_C6_1",
+      "name": "HMIS-CM C6.1 Registers and reports stored securely (lockable cabinet/cupboard)",
+      "shortName": "HMIS-CM C6.1",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HmcU5JLhSd3",
+      "code": "HMIS_CM_C6_1_F",
+      "name": "HMIS-CM C6.1.F C6.1 findings",
+      "shortName": "HMIS-CM C6.1.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HzuZIGBAJfW",
+      "code": "HMIS_CM_C6_2",
+      "name": "HMIS-CM C6.2 Records organised by year and service; current 5 years retrievable",
+      "shortName": "HMIS-CM C6.2",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HOCJtGDS4lF",
+      "code": "HMIS_CM_C6_2_F",
+      "name": "HMIS-CM C6.2.F C6.2 findings",
+      "shortName": "HMIS-CM C6.2.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H3ZEA8r2xPM",
+      "code": "HMIS_CM_C6_3",
+      "name": "HMIS-CM C6.3 Source document inventory updated in the last 6 months",
+      "shortName": "HMIS-CM C6.3",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HSYUAXzIujg",
+      "code": "HMIS_CM_C6_3_F",
+      "name": "HMIS-CM C6.3.F C6.3 findings",
+      "shortName": "HMIS-CM C6.3.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HLUzNi9npt8",
+      "code": "HMIS_CM_C6_4",
+      "name": "HMIS-CM C6.4 Patient-level records kept confidential (not left open / accessible to public)",
+      "shortName": "HMIS-CM C6.4",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "Hlhza9EASM4",
+      "code": "HMIS_CM_C6_4_F",
+      "name": "HMIS-CM C6.4.F C6.4 findings",
+      "shortName": "HMIS-CM C6.4.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HnsJMCPtpxT",
+      "code": "HMIS_CM_C7_1",
+      "name": "HMIS-CM C7.1 Facility has a functional DHIS2 user account / designated data entry point",
+      "shortName": "HMIS-CM C7.1",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HOrEW7k39RB",
+      "code": "HMIS_CM_C7_1_F",
+      "name": "HMIS-CM C7.1.F C7.1 findings",
+      "shortName": "HMIS-CM C7.1.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HIDXypUFWz3",
+      "code": "HMIS_CM_C7_2",
+      "name": "HMIS-CM C7.2 Data entered or verified in DHIS2 within the national deadline",
+      "shortName": "HMIS-CM C7.2",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HPxKcxDkZOz",
+      "code": "HMIS_CM_C7_2_F",
+      "name": "HMIS-CM C7.2.F C7.2 findings",
+      "shortName": "HMIS-CM C7.2.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H2kI7KLZ96f",
+      "code": "HMIS_CM_C7_3",
+      "name": "HMIS-CM C7.3 Validation rule violations reviewed and resolved before completing the dataset",
+      "shortName": "HMIS-CM C7.3",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HOx6MoMY6Ih",
+      "code": "HMIS_CM_C7_3_F",
+      "name": "HMIS-CM C7.3.F C7.3 findings",
+      "shortName": "HMIS-CM C7.3.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HFoSFRdKegL",
+      "code": "HMIS_CM_C7_4",
+      "name": "HMIS-CM C7.4 Data on summary form matches DHIS2 for sampled indicators",
+      "shortName": "HMIS-CM C7.4",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HTlaFYR38kc",
+      "code": "HMIS_CM_C7_4_F",
+      "name": "HMIS-CM C7.4.F C7.4 findings",
+      "shortName": "HMIS-CM C7.4.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HqIaibmD37d",
+      "code": "HMIS_CM_C7_5",
+      "name": "HMIS-CM C7.5 Mobile device (tablet/phone) functional, charged and synced in last 7 days (if issued)",
+      "shortName": "HMIS-CM C7.5",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HonioeERZJC",
+      "code": "HMIS_CM_C7_5_F",
+      "name": "HMIS-CM C7.5.F C7.5 findings",
+      "shortName": "HMIS-CM C7.5.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "H0CHU69EcGu",
+      "code": "HMIS_CM_C7_6",
+      "name": "HMIS-CM C7.6 Passwords not shared; device has screen lock",
+      "shortName": "HMIS-CM C7.6",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HQuB8PWkv6T",
+      "code": "HMIS_CM_C7_6_F",
+      "name": "HMIS-CM C7.6.F C7.6 findings",
+      "shortName": "HMIS-CM C7.6.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HdxLLs9TWvU",
+      "code": "HMIS_CM_C7_7",
+      "name": "HMIS-CM C7.7 eIDSR weekly report submitted for the last 4 weeks",
+      "shortName": "HMIS-CM C7.7",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HY97pEpVpny",
+      "code": "HMIS_CM_C7_7_F",
+      "name": "HMIS-CM C7.7.F C7.7 findings",
+      "shortName": "HMIS-CM C7.7.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HoZUkBFO1Nj",
+      "code": "HMIS_CM_C7_8",
+      "name": "HMIS-CM C7.8 Electronic system (EMR / tracker) data entry up to date (if implemented)",
+      "shortName": "HMIS-CM C7.8",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "Hyz6hOFPROd",
+      "code": "HMIS_CM_C7_8_F",
+      "name": "HMIS-CM C7.8.F C7.8 findings",
+      "shortName": "HMIS-CM C7.8.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HVlMPZzpA3W",
+      "code": "HMIS_CM_C8_1",
+      "name": "HMIS-CM C8.1 Person(s) responsible for HMIS designated at facility",
+      "shortName": "HMIS-CM C8.1",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HFMBuNgqjGZ",
+      "code": "HMIS_CM_C8_1_F",
+      "name": "HMIS-CM C8.1.F C8.1 findings",
+      "shortName": "HMIS-CM C8.1.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "Hk4tOk8rcbP",
+      "code": "HMIS_CM_C8_2",
+      "name": "HMIS-CM C8.2 Staff responsible for HMIS trained on the revised HMIS tools",
+      "shortName": "HMIS-CM C8.2",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HjipagDk164",
+      "code": "HMIS_CM_C8_2_F",
+      "name": "HMIS-CM C8.2.F C8.2 findings",
+      "shortName": "HMIS-CM C8.2.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HNjdd8xow9o",
+      "code": "HMIS_CM_C8_3",
+      "name": "HMIS-CM C8.3 HMIS SOP / indicator reference guide available at facility",
+      "shortName": "HMIS-CM C8.3",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "HBW0v14T6mY",
+      "code": "HMIS_CM_C8_3_F",
+      "name": "HMIS-CM C8.3.F C8.3 findings",
+      "shortName": "HMIS-CM C8.3.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "HERGBWr93lN",
+      "code": "HMIS_CM_C8_4",
+      "name": "HMIS-CM C8.4 HMIS supportive supervision/mentorship received from DHMT in last quarter",
+      "shortName": "HMIS-CM C8.4",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "H6l5uxGGMQJ"
+      }
+    },
+    {
+      "id": "H9whvWYEjLF",
+      "code": "HMIS_CM_C8_4_F",
+      "name": "HMIS-CM C8.4.F C8.4 findings",
+      "shortName": "HMIS-CM C8.4.F",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "LONG_TEXT"
+    },
+    {
+      "id": "Hx38nSB7UNL",
+      "code": "HMIS_CM_DV1_1_A",
+      "name": "HMIS-CM DV1.1.A ANC 1st visit register recount",
+      "shortName": "HMIS-CM DV1.1.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "H8UzGCoIZhp",
+      "code": "HMIS_CM_DV1_1_B",
+      "name": "HMIS-CM DV1.1.B ANC 1st visit summary form value",
+      "shortName": "HMIS-CM DV1.1.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HFxzpKRhA72",
+      "code": "HMIS_CM_DV1_1_C",
+      "name": "HMIS-CM DV1.1.C ANC 1st visit DHIS2 value",
+      "shortName": "HMIS-CM DV1.1.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "Hh0uhCgeUNe",
+      "code": "HMIS_CM_DV1_2_A",
+      "name": "HMIS-CM DV1.2.A ANC 1st visit register recount",
+      "shortName": "HMIS-CM DV1.2.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HfDUWseJqJF",
+      "code": "HMIS_CM_DV1_2_B",
+      "name": "HMIS-CM DV1.2.B ANC 1st visit summary form value",
+      "shortName": "HMIS-CM DV1.2.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HWxYaCfo5o0",
+      "code": "HMIS_CM_DV1_2_C",
+      "name": "HMIS-CM DV1.2.C ANC 1st visit DHIS2 value",
+      "shortName": "HMIS-CM DV1.2.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "He4QO2LveND",
+      "code": "HMIS_CM_DV1_3_A",
+      "name": "HMIS-CM DV1.3.A ANC 1st visit register recount",
+      "shortName": "HMIS-CM DV1.3.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HzEaUJVHBDh",
+      "code": "HMIS_CM_DV1_3_B",
+      "name": "HMIS-CM DV1.3.B ANC 1st visit summary form value",
+      "shortName": "HMIS-CM DV1.3.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HRWRQnXGzFe",
+      "code": "HMIS_CM_DV1_3_C",
+      "name": "HMIS-CM DV1.3.C ANC 1st visit DHIS2 value",
+      "shortName": "HMIS-CM DV1.3.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HE8qtBLIv7e",
+      "code": "HMIS_CM_DV2_1_A",
+      "name": "HMIS-CM DV2.1.A Penta 3 given to children < 1 year register recount",
+      "shortName": "HMIS-CM DV2.1.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HRRbNHV7yd9",
+      "code": "HMIS_CM_DV2_1_B",
+      "name": "HMIS-CM DV2.1.B Penta 3 given to children < 1 year summary form value",
+      "shortName": "HMIS-CM DV2.1.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HG71Cse8cFl",
+      "code": "HMIS_CM_DV2_1_C",
+      "name": "HMIS-CM DV2.1.C Penta 3 given to children < 1 year DHIS2 value",
+      "shortName": "HMIS-CM DV2.1.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HZhQd4niHmK",
+      "code": "HMIS_CM_DV2_2_A",
+      "name": "HMIS-CM DV2.2.A Penta 3 given to children < 1 year register recount",
+      "shortName": "HMIS-CM DV2.2.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HisjcQsks7J",
+      "code": "HMIS_CM_DV2_2_B",
+      "name": "HMIS-CM DV2.2.B Penta 3 given to children < 1 year summary form value",
+      "shortName": "HMIS-CM DV2.2.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HDIlj6lG5T2",
+      "code": "HMIS_CM_DV2_2_C",
+      "name": "HMIS-CM DV2.2.C Penta 3 given to children < 1 year DHIS2 value",
+      "shortName": "HMIS-CM DV2.2.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HV5cr7GlDbC",
+      "code": "HMIS_CM_DV2_3_A",
+      "name": "HMIS-CM DV2.3.A Penta 3 given to children < 1 year register recount",
+      "shortName": "HMIS-CM DV2.3.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HkJ6ECf4REp",
+      "code": "HMIS_CM_DV2_3_B",
+      "name": "HMIS-CM DV2.3.B Penta 3 given to children < 1 year summary form value",
+      "shortName": "HMIS-CM DV2.3.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HiGDd3xKt3I",
+      "code": "HMIS_CM_DV2_3_C",
+      "name": "HMIS-CM DV2.3.C Penta 3 given to children < 1 year DHIS2 value",
+      "shortName": "HMIS-CM DV2.3.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "H729H7w3rHX",
+      "code": "HMIS_CM_DV3_1_A",
+      "name": "HMIS-CM DV3.1.A Malaria cases confirmed (RDT/microscopy) register recount",
+      "shortName": "HMIS-CM DV3.1.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HXdsflbvRO6",
+      "code": "HMIS_CM_DV3_1_B",
+      "name": "HMIS-CM DV3.1.B Malaria cases confirmed (RDT/microscopy) summary form value",
+      "shortName": "HMIS-CM DV3.1.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HNRfGARyorg",
+      "code": "HMIS_CM_DV3_1_C",
+      "name": "HMIS-CM DV3.1.C Malaria cases confirmed (RDT/microscopy) DHIS2 value",
+      "shortName": "HMIS-CM DV3.1.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HFgbY9MTPMB",
+      "code": "HMIS_CM_DV3_2_A",
+      "name": "HMIS-CM DV3.2.A Malaria cases confirmed (RDT/microscopy) register recount",
+      "shortName": "HMIS-CM DV3.2.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HBF1qENin6D",
+      "code": "HMIS_CM_DV3_2_B",
+      "name": "HMIS-CM DV3.2.B Malaria cases confirmed (RDT/microscopy) summary form value",
+      "shortName": "HMIS-CM DV3.2.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "H3QkuIrIrYg",
+      "code": "HMIS_CM_DV3_2_C",
+      "name": "HMIS-CM DV3.2.C Malaria cases confirmed (RDT/microscopy) DHIS2 value",
+      "shortName": "HMIS-CM DV3.2.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HMatQpJXZ2l",
+      "code": "HMIS_CM_DV3_3_A",
+      "name": "HMIS-CM DV3.3.A Malaria cases confirmed (RDT/microscopy) register recount",
+      "shortName": "HMIS-CM DV3.3.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HvF6nOqs6DF",
+      "code": "HMIS_CM_DV3_3_B",
+      "name": "HMIS-CM DV3.3.B Malaria cases confirmed (RDT/microscopy) summary form value",
+      "shortName": "HMIS-CM DV3.3.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HSZv77XXbI9",
+      "code": "HMIS_CM_DV3_3_C",
+      "name": "HMIS-CM DV3.3.C Malaria cases confirmed (RDT/microscopy) DHIS2 value",
+      "shortName": "HMIS-CM DV3.3.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HHY9l4LDsbt",
+      "code": "HMIS_CM_DV4_1_A",
+      "name": "HMIS-CM DV4.1.A Deliveries in facility register recount",
+      "shortName": "HMIS-CM DV4.1.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HqX5QHxIsmv",
+      "code": "HMIS_CM_DV4_1_B",
+      "name": "HMIS-CM DV4.1.B Deliveries in facility summary form value",
+      "shortName": "HMIS-CM DV4.1.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "Hn0WtZy9FHA",
+      "code": "HMIS_CM_DV4_1_C",
+      "name": "HMIS-CM DV4.1.C Deliveries in facility DHIS2 value",
+      "shortName": "HMIS-CM DV4.1.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HYhmoalb77d",
+      "code": "HMIS_CM_DV4_2_A",
+      "name": "HMIS-CM DV4.2.A Deliveries in facility register recount",
+      "shortName": "HMIS-CM DV4.2.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HcsLxv1NibS",
+      "code": "HMIS_CM_DV4_2_B",
+      "name": "HMIS-CM DV4.2.B Deliveries in facility summary form value",
+      "shortName": "HMIS-CM DV4.2.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HGVWp3a458N",
+      "code": "HMIS_CM_DV4_2_C",
+      "name": "HMIS-CM DV4.2.C Deliveries in facility DHIS2 value",
+      "shortName": "HMIS-CM DV4.2.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HP64kVcIVVA",
+      "code": "HMIS_CM_DV4_3_A",
+      "name": "HMIS-CM DV4.3.A Deliveries in facility register recount",
+      "shortName": "HMIS-CM DV4.3.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "H1TX3xsYM5k",
+      "code": "HMIS_CM_DV4_3_B",
+      "name": "HMIS-CM DV4.3.B Deliveries in facility summary form value",
+      "shortName": "HMIS-CM DV4.3.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "H8Qjb084gEp",
+      "code": "HMIS_CM_DV4_3_C",
+      "name": "HMIS-CM DV4.3.C Deliveries in facility DHIS2 value",
+      "shortName": "HMIS-CM DV4.3.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "H9nz74eICEr",
+      "code": "HMIS_CM_DV5_1_A",
+      "name": "HMIS-CM DV5.1.A Under-five OPD new consultations register recount",
+      "shortName": "HMIS-CM DV5.1.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HqpuCxXnMW0",
+      "code": "HMIS_CM_DV5_1_B",
+      "name": "HMIS-CM DV5.1.B Under-five OPD new consultations summary form value",
+      "shortName": "HMIS-CM DV5.1.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "Hv3CxMGtaBh",
+      "code": "HMIS_CM_DV5_1_C",
+      "name": "HMIS-CM DV5.1.C Under-five OPD new consultations DHIS2 value",
+      "shortName": "HMIS-CM DV5.1.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HbDuVszsq75",
+      "code": "HMIS_CM_DV5_2_A",
+      "name": "HMIS-CM DV5.2.A Under-five OPD new consultations register recount",
+      "shortName": "HMIS-CM DV5.2.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "Ha00fWmcypd",
+      "code": "HMIS_CM_DV5_2_B",
+      "name": "HMIS-CM DV5.2.B Under-five OPD new consultations summary form value",
+      "shortName": "HMIS-CM DV5.2.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "Hnr89SStJtt",
+      "code": "HMIS_CM_DV5_2_C",
+      "name": "HMIS-CM DV5.2.C Under-five OPD new consultations DHIS2 value",
+      "shortName": "HMIS-CM DV5.2.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "H8mqdFsjr97",
+      "code": "HMIS_CM_DV5_3_A",
+      "name": "HMIS-CM DV5.3.A Under-five OPD new consultations register recount",
+      "shortName": "HMIS-CM DV5.3.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HBCZlPAGprt",
+      "code": "HMIS_CM_DV5_3_B",
+      "name": "HMIS-CM DV5.3.B Under-five OPD new consultations summary form value",
+      "shortName": "HMIS-CM DV5.3.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "H4Uoq2NkrK5",
+      "code": "HMIS_CM_DV5_3_C",
+      "name": "HMIS-CM DV5.3.C Under-five OPD new consultations DHIS2 value",
+      "shortName": "HMIS-CM DV5.3.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HHisjvhCQpk",
+      "code": "HMIS_CM_A_VISIT_TYPE",
+      "name": "HMIS-CM A.VISIT_TYPE Visit type",
+      "shortName": "HMIS-CM A.VISIT_TYPE",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT",
+      "optionSet": {
+        "id": "HtBuQFU0GvM"
+      }
+    },
+    {
+      "id": "Hnnf8dbJWQZ",
+      "code": "HMIS_CM_A_MONTHS",
+      "name": "HMIS-CM A.MONTHS Reporting months reviewed",
+      "shortName": "HMIS-CM A.MONTHS",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "TEXT"
+    },
+    {
+      "id": "HGqEpw9Oefh",
+      "code": "HMIS_CM_A_STAFF_MENTORED",
+      "name": "HMIS-CM A.STAFF_MENTORED No. of staff mentored",
+      "shortName": "HMIS-CM A.STAFF_MENTORED",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HbWMwXeSvbI",
+      "code": "HMIS_CM_A_PREV_VISIT",
+      "name": "HMIS-CM A.PREV_VISIT Date of previous visit",
+      "shortName": "HMIS-CM A.PREV_VISIT",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "DATE"
+    }
+  ],
+  "programs": [
+    {
+      "id": "HwA3i6KjHiW",
+      "name": "HMIS Coaching and Mentorship (draft)",
+      "shortName": "HMIS-CM",
+      "code": "HMIS_CM",
+      "programType": "WITHOUT_REGISTRATION",
+      "programStages": [
+        {
+          "id": "HCiLz6coAsX"
+        }
+      ]
+    }
+  ],
+  "programStages": [
+    {
+      "id": "HCiLz6coAsX",
+      "name": "Mentorship visit",
+      "program": {
+        "id": "HwA3i6KjHiW"
+      },
+      "programStageDataElements": [
+        {
+          "dataElement": {
+            "id": "HuQMbsMpcmN"
+          },
+          "sortOrder": 1,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HHbntAQ4pGZ"
+          },
+          "sortOrder": 2,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H5RdQqN8XBU"
+          },
+          "sortOrder": 3,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HyCBOJEjXCe"
+          },
+          "sortOrder": 4,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HJ3giB5JZgH"
+          },
+          "sortOrder": 5,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HtFjFXQH6ci"
+          },
+          "sortOrder": 6,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HBCEqcljCHw"
+          },
+          "sortOrder": 7,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H1Z5ElLeQ9e"
+          },
+          "sortOrder": 8,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HQLmgsYg4Si"
+          },
+          "sortOrder": 9,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HzoHpDhHVoF"
+          },
+          "sortOrder": 10,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H6iA2NcUcv1"
+          },
+          "sortOrder": 11,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HNIQI7WFqhc"
+          },
+          "sortOrder": 12,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H2kSb5PLjq1"
+          },
+          "sortOrder": 13,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HeoUKDfLUfQ"
+          },
+          "sortOrder": 14,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HonvDBOv6Va"
+          },
+          "sortOrder": 15,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hf2lM76sYwq"
+          },
+          "sortOrder": 16,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HqYDJydKcQH"
+          },
+          "sortOrder": 17,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HlsCg3NUo1T"
+          },
+          "sortOrder": 18,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HYInuBoxWPm"
+          },
+          "sortOrder": 19,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HQtQY24ziGp"
+          },
+          "sortOrder": 20,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HS66xKdhLRJ"
+          },
+          "sortOrder": 21,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HWNa8zm4qjq"
+          },
+          "sortOrder": 22,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H4ivO81XzfL"
+          },
+          "sortOrder": 23,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HbH0rw3MEg4"
+          },
+          "sortOrder": 24,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HBTmncSwxXP"
+          },
+          "sortOrder": 25,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H2QHtzjxJtg"
+          },
+          "sortOrder": 26,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HikHWSvoq2L"
+          },
+          "sortOrder": 27,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HGBxLrhaAuy"
+          },
+          "sortOrder": 28,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H8uAqQQYBsH"
+          },
+          "sortOrder": 29,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H2wHJ8iO2Sh"
+          },
+          "sortOrder": 30,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H3YXVH4d5MJ"
+          },
+          "sortOrder": 31,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HJj6T8eij6o"
+          },
+          "sortOrder": 32,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HFs0YbDHA9f"
+          },
+          "sortOrder": 33,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HHHKdxns63x"
+          },
+          "sortOrder": 34,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H0NiKXn0Ifw"
+          },
+          "sortOrder": 35,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H08kNYsc7bX"
+          },
+          "sortOrder": 36,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H2d5pwsZIBY"
+          },
+          "sortOrder": 37,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HhwiFMGMPmh"
+          },
+          "sortOrder": 38,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hlk6FWjWhos"
+          },
+          "sortOrder": 39,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H0bfWwcqVzX"
+          },
+          "sortOrder": 40,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HrWNm1nqduM"
+          },
+          "sortOrder": 41,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H3r1fnB5nnS"
+          },
+          "sortOrder": 42,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HXmQgPBgcpR"
+          },
+          "sortOrder": 43,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HMuiALLjHaN"
+          },
+          "sortOrder": 44,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HVCfSkbgiv1"
+          },
+          "sortOrder": 45,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hi0MJFBBkM4"
+          },
+          "sortOrder": 46,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Ham0MJBD3zE"
+          },
+          "sortOrder": 47,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HmcU5JLhSd3"
+          },
+          "sortOrder": 48,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HzuZIGBAJfW"
+          },
+          "sortOrder": 49,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HOCJtGDS4lF"
+          },
+          "sortOrder": 50,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H3ZEA8r2xPM"
+          },
+          "sortOrder": 51,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HSYUAXzIujg"
+          },
+          "sortOrder": 52,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HLUzNi9npt8"
+          },
+          "sortOrder": 53,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hlhza9EASM4"
+          },
+          "sortOrder": 54,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HnsJMCPtpxT"
+          },
+          "sortOrder": 55,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HOrEW7k39RB"
+          },
+          "sortOrder": 56,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HIDXypUFWz3"
+          },
+          "sortOrder": 57,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HPxKcxDkZOz"
+          },
+          "sortOrder": 58,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H2kI7KLZ96f"
+          },
+          "sortOrder": 59,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HOx6MoMY6Ih"
+          },
+          "sortOrder": 60,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HFoSFRdKegL"
+          },
+          "sortOrder": 61,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HTlaFYR38kc"
+          },
+          "sortOrder": 62,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HqIaibmD37d"
+          },
+          "sortOrder": 63,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HonioeERZJC"
+          },
+          "sortOrder": 64,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H0CHU69EcGu"
+          },
+          "sortOrder": 65,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HQuB8PWkv6T"
+          },
+          "sortOrder": 66,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HdxLLs9TWvU"
+          },
+          "sortOrder": 67,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HY97pEpVpny"
+          },
+          "sortOrder": 68,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HoZUkBFO1Nj"
+          },
+          "sortOrder": 69,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hyz6hOFPROd"
+          },
+          "sortOrder": 70,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HVlMPZzpA3W"
+          },
+          "sortOrder": 71,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HFMBuNgqjGZ"
+          },
+          "sortOrder": 72,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hk4tOk8rcbP"
+          },
+          "sortOrder": 73,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HjipagDk164"
+          },
+          "sortOrder": 74,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HNjdd8xow9o"
+          },
+          "sortOrder": 75,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HBW0v14T6mY"
+          },
+          "sortOrder": 76,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HERGBWr93lN"
+          },
+          "sortOrder": 77,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H9whvWYEjLF"
+          },
+          "sortOrder": 78,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hx38nSB7UNL"
+          },
+          "sortOrder": 79,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H8UzGCoIZhp"
+          },
+          "sortOrder": 80,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HFxzpKRhA72"
+          },
+          "sortOrder": 81,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hh0uhCgeUNe"
+          },
+          "sortOrder": 82,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HfDUWseJqJF"
+          },
+          "sortOrder": 83,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HWxYaCfo5o0"
+          },
+          "sortOrder": 84,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "He4QO2LveND"
+          },
+          "sortOrder": 85,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HzEaUJVHBDh"
+          },
+          "sortOrder": 86,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HRWRQnXGzFe"
+          },
+          "sortOrder": 87,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HE8qtBLIv7e"
+          },
+          "sortOrder": 88,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HRRbNHV7yd9"
+          },
+          "sortOrder": 89,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HG71Cse8cFl"
+          },
+          "sortOrder": 90,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HZhQd4niHmK"
+          },
+          "sortOrder": 91,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HisjcQsks7J"
+          },
+          "sortOrder": 92,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HDIlj6lG5T2"
+          },
+          "sortOrder": 93,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HV5cr7GlDbC"
+          },
+          "sortOrder": 94,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HkJ6ECf4REp"
+          },
+          "sortOrder": 95,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HiGDd3xKt3I"
+          },
+          "sortOrder": 96,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H729H7w3rHX"
+          },
+          "sortOrder": 97,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HXdsflbvRO6"
+          },
+          "sortOrder": 98,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HNRfGARyorg"
+          },
+          "sortOrder": 99,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HFgbY9MTPMB"
+          },
+          "sortOrder": 100,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HBF1qENin6D"
+          },
+          "sortOrder": 101,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H3QkuIrIrYg"
+          },
+          "sortOrder": 102,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HMatQpJXZ2l"
+          },
+          "sortOrder": 103,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HvF6nOqs6DF"
+          },
+          "sortOrder": 104,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HSZv77XXbI9"
+          },
+          "sortOrder": 105,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HHY9l4LDsbt"
+          },
+          "sortOrder": 106,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HqX5QHxIsmv"
+          },
+          "sortOrder": 107,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hn0WtZy9FHA"
+          },
+          "sortOrder": 108,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HYhmoalb77d"
+          },
+          "sortOrder": 109,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HcsLxv1NibS"
+          },
+          "sortOrder": 110,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HGVWp3a458N"
+          },
+          "sortOrder": 111,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HP64kVcIVVA"
+          },
+          "sortOrder": 112,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H1TX3xsYM5k"
+          },
+          "sortOrder": 113,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H8Qjb084gEp"
+          },
+          "sortOrder": 114,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H9nz74eICEr"
+          },
+          "sortOrder": 115,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HqpuCxXnMW0"
+          },
+          "sortOrder": 116,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hv3CxMGtaBh"
+          },
+          "sortOrder": 117,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HbDuVszsq75"
+          },
+          "sortOrder": 118,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Ha00fWmcypd"
+          },
+          "sortOrder": 119,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hnr89SStJtt"
+          },
+          "sortOrder": 120,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H8mqdFsjr97"
+          },
+          "sortOrder": 121,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HBCZlPAGprt"
+          },
+          "sortOrder": 122,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "H4Uoq2NkrK5"
+          },
+          "sortOrder": 123,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HHisjvhCQpk"
+          },
+          "sortOrder": 124,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hnnf8dbJWQZ"
+          },
+          "sortOrder": 125,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HGqEpw9Oefh"
+          },
+          "sortOrder": 126,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HbWMwXeSvbI"
+          },
+          "sortOrder": 127,
+          "compulsory": false
+        }
+      ],
+      "programStageSections": [
+        {
+          "id": "H9RtSqnvrDd",
+          "name": "A Visit identification",
+          "sortOrder": 0,
+          "dataElements": [
+            {
+              "id": "HHisjvhCQpk"
+            },
+            {
+              "id": "Hnnf8dbJWQZ"
+            },
+            {
+              "id": "HGqEpw9Oefh"
+            },
+            {
+              "id": "HbWMwXeSvbI"
+            }
+          ]
+        },
+        {
+          "id": "HcT4nCIvEfS",
+          "name": "C1 Data collection tools (registers, tally sheets, summary forms)",
+          "sortOrder": 1,
+          "dataElements": [
+            {
+              "id": "HuQMbsMpcmN"
+            },
+            {
+              "id": "HHbntAQ4pGZ"
+            },
+            {
+              "id": "H5RdQqN8XBU"
+            },
+            {
+              "id": "HyCBOJEjXCe"
+            },
+            {
+              "id": "HJ3giB5JZgH"
+            },
+            {
+              "id": "HtFjFXQH6ci"
+            },
+            {
+              "id": "HBCEqcljCHw"
+            },
+            {
+              "id": "H1Z5ElLeQ9e"
+            }
+          ]
+        },
+        {
+          "id": "HjsnRVS9AGj",
+          "name": "C2 Recording practices",
+          "sortOrder": 2,
+          "dataElements": [
+            {
+              "id": "HQLmgsYg4Si"
+            },
+            {
+              "id": "HzoHpDhHVoF"
+            },
+            {
+              "id": "H6iA2NcUcv1"
+            },
+            {
+              "id": "HNIQI7WFqhc"
+            },
+            {
+              "id": "H2kSb5PLjq1"
+            },
+            {
+              "id": "HeoUKDfLUfQ"
+            },
+            {
+              "id": "HonvDBOv6Va"
+            },
+            {
+              "id": "Hf2lM76sYwq"
+            }
+          ]
+        },
+        {
+          "id": "H2PjPC4tJIB",
+          "name": "C3 Reporting completeness and timeliness",
+          "sortOrder": 3,
+          "dataElements": [
+            {
+              "id": "HqYDJydKcQH"
+            },
+            {
+              "id": "HlsCg3NUo1T"
+            },
+            {
+              "id": "HYInuBoxWPm"
+            },
+            {
+              "id": "HQtQY24ziGp"
+            },
+            {
+              "id": "HS66xKdhLRJ"
+            },
+            {
+              "id": "HWNa8zm4qjq"
+            },
+            {
+              "id": "H4ivO81XzfL"
+            },
+            {
+              "id": "HbH0rw3MEg4"
+            }
+          ]
+        },
+        {
+          "id": "HuvYZyQXqQK",
+          "name": "C4 Data quality assurance",
+          "sortOrder": 4,
+          "dataElements": [
+            {
+              "id": "HBTmncSwxXP"
+            },
+            {
+              "id": "H2QHtzjxJtg"
+            },
+            {
+              "id": "HikHWSvoq2L"
+            },
+            {
+              "id": "HGBxLrhaAuy"
+            },
+            {
+              "id": "H8uAqQQYBsH"
+            },
+            {
+              "id": "H2wHJ8iO2Sh"
+            },
+            {
+              "id": "H3YXVH4d5MJ"
+            },
+            {
+              "id": "HJj6T8eij6o"
+            },
+            {
+              "id": "HFs0YbDHA9f"
+            },
+            {
+              "id": "HHHKdxns63x"
+            }
+          ]
+        },
+        {
+          "id": "HtqoZPV0YLY",
+          "name": "C5 Data analysis, display and use",
+          "sortOrder": 5,
+          "dataElements": [
+            {
+              "id": "H0NiKXn0Ifw"
+            },
+            {
+              "id": "H08kNYsc7bX"
+            },
+            {
+              "id": "H2d5pwsZIBY"
+            },
+            {
+              "id": "HhwiFMGMPmh"
+            },
+            {
+              "id": "Hlk6FWjWhos"
+            },
+            {
+              "id": "H0bfWwcqVzX"
+            },
+            {
+              "id": "HrWNm1nqduM"
+            },
+            {
+              "id": "H3r1fnB5nnS"
+            },
+            {
+              "id": "HXmQgPBgcpR"
+            },
+            {
+              "id": "HMuiALLjHaN"
+            },
+            {
+              "id": "HVCfSkbgiv1"
+            },
+            {
+              "id": "Hi0MJFBBkM4"
+            }
+          ]
+        },
+        {
+          "id": "HIRW40amAed",
+          "name": "C6 Data storage, archiving and confidentiality",
+          "sortOrder": 6,
+          "dataElements": [
+            {
+              "id": "Ham0MJBD3zE"
+            },
+            {
+              "id": "HmcU5JLhSd3"
+            },
+            {
+              "id": "HzuZIGBAJfW"
+            },
+            {
+              "id": "HOCJtGDS4lF"
+            },
+            {
+              "id": "H3ZEA8r2xPM"
+            },
+            {
+              "id": "HSYUAXzIujg"
+            },
+            {
+              "id": "HLUzNi9npt8"
+            },
+            {
+              "id": "Hlhza9EASM4"
+            }
+          ]
+        },
+        {
+          "id": "HMqGl4i999A",
+          "name": "C7 DHIS2 and digital systems",
+          "sortOrder": 7,
+          "dataElements": [
+            {
+              "id": "HnsJMCPtpxT"
+            },
+            {
+              "id": "HOrEW7k39RB"
+            },
+            {
+              "id": "HIDXypUFWz3"
+            },
+            {
+              "id": "HPxKcxDkZOz"
+            },
+            {
+              "id": "H2kI7KLZ96f"
+            },
+            {
+              "id": "HOx6MoMY6Ih"
+            },
+            {
+              "id": "HFoSFRdKegL"
+            },
+            {
+              "id": "HTlaFYR38kc"
+            },
+            {
+              "id": "HqIaibmD37d"
+            },
+            {
+              "id": "HonioeERZJC"
+            },
+            {
+              "id": "H0CHU69EcGu"
+            },
+            {
+              "id": "HQuB8PWkv6T"
+            },
+            {
+              "id": "HdxLLs9TWvU"
+            },
+            {
+              "id": "HY97pEpVpny"
+            },
+            {
+              "id": "HoZUkBFO1Nj"
+            },
+            {
+              "id": "Hyz6hOFPROd"
+            }
+          ]
+        },
+        {
+          "id": "Hgf2ZKHNRdO",
+          "name": "C8 HMIS staffing, training, guidelines and supervision",
+          "sortOrder": 8,
+          "dataElements": [
+            {
+              "id": "HVlMPZzpA3W"
+            },
+            {
+              "id": "HFMBuNgqjGZ"
+            },
+            {
+              "id": "Hk4tOk8rcbP"
+            },
+            {
+              "id": "HjipagDk164"
+            },
+            {
+              "id": "HNjdd8xow9o"
+            },
+            {
+              "id": "HBW0v14T6mY"
+            },
+            {
+              "id": "HERGBWr93lN"
+            },
+            {
+              "id": "H9whvWYEjLF"
+            }
+          ]
+        },
+        {
+          "id": "HS9Vzh7roDH",
+          "name": "Data verification",
+          "sortOrder": 9,
+          "dataElements": [
+            {
+              "id": "Hx38nSB7UNL"
+            },
+            {
+              "id": "H8UzGCoIZhp"
+            },
+            {
+              "id": "HFxzpKRhA72"
+            },
+            {
+              "id": "Hh0uhCgeUNe"
+            },
+            {
+              "id": "HfDUWseJqJF"
+            },
+            {
+              "id": "HWxYaCfo5o0"
+            },
+            {
+              "id": "He4QO2LveND"
+            },
+            {
+              "id": "HzEaUJVHBDh"
+            },
+            {
+              "id": "HRWRQnXGzFe"
+            },
+            {
+              "id": "HE8qtBLIv7e"
+            },
+            {
+              "id": "HRRbNHV7yd9"
+            },
+            {
+              "id": "HG71Cse8cFl"
+            },
+            {
+              "id": "HZhQd4niHmK"
+            },
+            {
+              "id": "HisjcQsks7J"
+            },
+            {
+              "id": "HDIlj6lG5T2"
+            },
+            {
+              "id": "HV5cr7GlDbC"
+            },
+            {
+              "id": "HkJ6ECf4REp"
+            },
+            {
+              "id": "HiGDd3xKt3I"
+            },
+            {
+              "id": "H729H7w3rHX"
+            },
+            {
+              "id": "HXdsflbvRO6"
+            },
+            {
+              "id": "HNRfGARyorg"
+            },
+            {
+              "id": "HFgbY9MTPMB"
+            },
+            {
+              "id": "HBF1qENin6D"
+            },
+            {
+              "id": "H3QkuIrIrYg"
+            },
+            {
+              "id": "HMatQpJXZ2l"
+            },
+            {
+              "id": "HvF6nOqs6DF"
+            },
+            {
+              "id": "HSZv77XXbI9"
+            },
+            {
+              "id": "HHY9l4LDsbt"
+            },
+            {
+              "id": "HqX5QHxIsmv"
+            },
+            {
+              "id": "Hn0WtZy9FHA"
+            },
+            {
+              "id": "HYhmoalb77d"
+            },
+            {
+              "id": "HcsLxv1NibS"
+            },
+            {
+              "id": "HGVWp3a458N"
+            },
+            {
+              "id": "HP64kVcIVVA"
+            },
+            {
+              "id": "H1TX3xsYM5k"
+            },
+            {
+              "id": "H8Qjb084gEp"
+            },
+            {
+              "id": "H9nz74eICEr"
+            },
+            {
+              "id": "HqpuCxXnMW0"
+            },
+            {
+              "id": "Hv3CxMGtaBh"
+            },
+            {
+              "id": "HbDuVszsq75"
+            },
+            {
+              "id": "Ha00fWmcypd"
+            },
+            {
+              "id": "Hnr89SStJtt"
+            },
+            {
+              "id": "H8mqdFsjr97"
+            },
+            {
+              "id": "HBCZlPAGprt"
+            },
+            {
+              "id": "H4Uoq2NkrK5"
+            }
+          ]
+        }
+      ],
+      "featureType": "POINT",
+      "validationStrategy": "ON_COMPLETE"
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "ranAt": "2026-12-03T14:24:29.611Z",
+  "results": [
+    {
+      "scenario": 1,
+      "claim": "App shell installed for offline use (service worker controls the page)",
+      "ok": true
+    },
+    {
+      "scenario": 4,
+      "claim": "Negative or non-whole counts are rejected with a message",
+      "ok": true
+    },
+    {
+      "scenario": 4,
+      "claim": "Coverage is shown with percentages (register vs summary)",
+      "ok": true,
+      "evidence": "Register vs summary form (A vs B)83.3%5 accurate of 6 valid · 6 of 15 indicator-months evaluatedC4.5 → Partial Summary form vs DHIS2 (B = C)87.5%7 match of 8 co"
+    },
+    {
+      "scenario": 4,
+      "claim": "Positive recount against a reported zero is flagged for review",
+      "ok": true
+    },
+    {
+      "scenario": 5,
+      "claim": "Mentee linked to two sessions is counted once in visit attendance (3 people, 4 session places)",
+      "ok": true,
+      "evidence": "Total mentees3Female2Male1"
+    },
+    {
+      "scenario": 1,
+      "claim": "Visit completed and submitted while offline (queued on device)",
+      "ok": true,
+      "evidence": {
+        "submitRequested": "2026-12-03T14:24:13.089Z",
+        "dirty": true
+      }
+    },
+    {
+      "scenario": 1,
+      "claim": "Nothing reached the server while offline",
+      "ok": true
+    },
+    {
+      "scenario": 1,
+      "claim": "After closing and reopening offline, the draft is listed with its local status",
+      "ok": true,
+      "evidence": "FacilityDateTypeStatusSync Hilltop Road CHC2026-11-24Initial visit draftSubmitted on device — waiting to upload Saved on this device (offlin"
+    },
+    {
+      "scenario": 1,
+      "claim": "Resumed draft shows the same answers and score",
+      "ok": true,
+      "evidence": {
+        "shown": "50.0%",
+        "engine": {
+          "points": 31,
+          "max": 62,
+          "pct": 0.5,
+          "rating": "Fair",
+          "pending": 0
+        }
+      }
+    },
+    {
+      "scenario": 3,
+      "claim": "All-N/A domain C6 is shown as Not scored",
+      "ok": true
+    },
+    {
+      "scenario": 1,
+      "claim": "Interrupted upload: server committed but device still holds the pending upload",
+      "ok": true,
+      "evidence": {
+        "pending": true,
+        "mutationId": "fa4e117f-0c06-4e53-8d69-2544b1bac2ec"
+      }
+    },
+    {
+      "scenario": 1,
+      "claim": "Retry re-sent the same upload id and the server replayed its answer (no second write)",
+      "ok": true,
+      "evidence": {
+        "status": "submitted",
+        "dirty": false,
+        "replayed": true,
+        "lastMutationId": "fa4e117f-0c06-4e53-8d69-2544b1bac2ec"
+      }
+    },
+    {
+      "scenario": 1,
+      "claim": "Synced exactly once: 1 visit, 1 upload, 2 actions, 1 created + 1 submitted audit event",
+      "ok": true,
+      "evidence": {
+        "visits": 1,
+        "mutations": 1,
+        "actions": 2,
+        "createdEvents": 1,
+        "submittedEvents": 1
+      }
+    },
+    {
+      "scenario": 1,
+      "claim": "Status submitted; submission time is when the mentor pressed Submit offline; due 5 working days after visit",
+      "ok": true,
+      "evidence": {
+        "status": "submitted",
+        "submitted_at": "2026-12-03T14:24:13.089Z",
+        "submission_due": "2026-12-01",
+        "overall_pct": 0.5,
+        "overall_rating": "Fair"
+      }
+    },
+    {
+      "scenario": 3,
+      "claim": "Server score equals device score",
+      "ok": true
+    },
+    {
+      "scenario": 6,
+      "claim": "District M&E Officer returned the visit with a reason",
+      "ok": true
+    },
+    {
+      "scenario": 6,
+      "claim": "Mentor sees the return reason on the device",
+      "ok": true
+    },
+    {
+      "scenario": 6,
+      "claim": "Editing after signing marks earlier signatures as needing re-signature",
+      "ok": true
+    },
+    {
+      "scenario": 6,
+      "claim": "Resubmitted after correction",
+      "ok": true
+    },
+    {
+      "scenario": 6,
+      "claim": "All three sign-off roles recorded (lead mentor, facility in-charge, District M&E Officer)",
+      "ok": true,
+      "evidence": {
+        "leadMentor": "Demo Mentor Bo (Kakua) (acknowledgement)",
+        "facilityInCharge": "Demo In-charge Hilltop (acknowledgement)",
+        "districtMEO": "Demo District M&E Officer Bo (acknowledgement)"
+      }
+    },
+    {
+      "scenario": 6,
+      "claim": "Authorised reviewer can export the printable visit report",
+      "ok": true
+    },
+    {
+      "scenario": 6,
+      "claim": "Authorised reviewer can export visits and attendance CSV (Excel)",
+      "ok": true
+    },
+    {
+      "scenario": 6,
+      "claim": "District users are restricted to their assigned facilities (Kenema users cannot see the Bo visit)",
+      "ok": true,
+      "evidence": {
+        "visit": 404,
+        "report": 404
+      }
+    },
+    {
+      "scenario": 6,
+      "claim": "National aggregate viewer gets a redacted report and no attendance export",
+      "ok": true
+    },
+    {
+      "scenario": 6,
+      "claim": "Aggregate dashboard contains no staff names or phone numbers",
+      "ok": true
+    },
+    {
+      "scenario": 2,
+      "claim": "New visit screen offers follow-up with the open actions",
+      "ok": true,
+      "evidence": "Bo · Kakua · CHC. Last visit 2026-11-24 (50.0%). 2 unfinished action(s) will be loaded for follow-up."
+    },
+    {
+      "scenario": 2,
+      "claim": "Previous visit date filled from history",
+      "ok": true
+    },
+    {
+      "scenario": 2,
+      "claim": "Section B shows original action, owner, due date and status",
+      "ok": true
+    },
+    {
+      "scenario": 2,
+      "claim": "Follow-up visit submitted",
+      "ok": true
+    },
+    {
+      "scenario": 2,
+      "claim": "Actions keep original owner, deadline and origin visit; follow-up adds history rather than overwriting",
+      "ok": true,
+      "evidence": [
+        {
+          "action": "Update ANC1 and Penta 3 charts",
+          "due": "2026-12-10",
+          "owner": "Demo In-charge Hilltop",
+          "history": [
+            "Not started",
+            "Completed"
+          ]
+        },
+        {
+          "action": "Hold a monthly data validation",
+          "due": "2026-12-31",
+          "owner": "Demo Mentee Two",
+          "history": [
+            "Not started",
+            "In progress"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": 2,
+      "claim": "Dashboard shows the repeat-visit score trend for the facility",
+      "ok": true,
+      "evidence": [
+        "2026-11-24 50.0%",
+        "2026-12-02 63.8%"
+      ]
+    },
+    {
+      "scenario": 5,
+      "claim": "Dashboard mentee total counts people once per visit (3 + 1)",
+      "ok": true,
+      "evidence": {
+        "total": 4,
+        "female": 3,
+        "male": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,1171 @@
+{
+  "templateId": "HMIS-CM",
+  "version": "1.0",
+  "versionLabel": "Version 1.0 (Draft for validation) — December 2026",
+  "status": "draft",
+  "effectiveFrom": "2026-12-01",
+  "title": "HMIS Coaching and Mentorship Tool (Health Facility Level)",
+  "owner": "MINISTRY OF HEALTH, SIERRA LEONE — DPPI / HMIS UNIT",
+  "source": {
+    "workbook": "HMIS_Coaching_and_Mentorship_Tool_standardized.xlsx",
+    "sha256": "4a8810740a77b7eebc224c15769e2a0b63b0ab83a8984786063e14df37ac3f21"
+  },
+  "instructions": {
+    "What the tool is for": "Standard tool for national, district and chiefdom HMIS mentors to (1) assess facility HMIS performance, (2) verify data accuracy, (3) deliver and document on-site coaching, and (4) agree and follow up a facility action plan. Use it at every HMIS mentorship visit so results are comparable across facilities, districts and rounds.",
+    "Recommended frequency": "Quarterly per facility (in line with quarterly HMIS supportive supervision and facility data verification in the MoHS HMIS SOP), with priority visits to facilities flagged by DHIS2 data quality checks or the national DQA.",
+    "Time needed": "About 3–4 hours per facility: 1.5 h assessment + verification, 1.5 h coaching, 30 min feedback and action plan.",
+    "Cell colours": "Yellow = enter data. Grey = calculated automatically (do not type over). Dropdowns are provided for district, facility type, responses, topics, methods, sex and action status.",
+    "Before the visit": "Print or open the tool; copy forward last visit's action plan into Section B; pull the facility's DHIS2 reporting rates and the DHIS2 values for the tracer indicators (enter in column G of Data Verification).",
+    "Section A": "Visit identification. Record the MFL facility code / DHIS2 org unit UID so results can be linked to the Master Facility List and DHIS2.",
+    "Section B": "Status of every action agreed at the previous visit.",
+    "Section C": "Score each item Yes (2) / Partial (1) / No (0) / N/A (excluded). Always write the evidence seen in 'Findings / evidence'. Items C4.5 and C7.4 fill in automatically from the Data Verification sheet.",
+    "Section D": "Domain and overall scores calculate automatically: Good ≥ 80%, Fair 50–79%, Poor < 50%. This replaces the earlier free-text Good/Fair/Poor rating so ratings mean the same thing in every district.",
+    "Data Verification sheet": "For 5 tracer indicators × 3 months, recount from the register (A), copy the summary-form value (B) and DHIS2 value (C). Example: register recount 46, summary form 50 → VF = 0.92 → 'Accurate' (within ±10%). Recount 60 vs reported 50 → VF = 1.20 → 'Under-reported'.",
+    "Sections E–I": "Record coaching sessions delivered, top strengths and gaps, challenges by level (facility / DHMT / national), on-the-spot corrections, and a SMART action plan referencing the item code (e.g. C5.2).",
+    "Attendance sheet": "Every mentee signs. Sex-disaggregated totals and the number mentored (Section A) calculate automatically.",
+    "Section J": "Lead mentor, facility in-charge and District M&E Officer sign. Leave a copy (printed or shared) with the facility in-charge and submit to the DHMT M&E Officer within 5 working days.",
+    "Changes from the draft": "Kept all 10 original assessment areas and 5 coaching topics, reorganised into 8 scored domains (C1–C8) with means of verification; added visit identification fields, previous-action follow-up, quantitative data verification, DHIS2/digital-systems items, national-level challenges, a SMART action plan, attendance and sign-off.",
+    "DHIS2-ready design": "Every item has a stable code (C1.1 … C8.4, DV1.1 …) and fixed response options, so the tool can be configured as a DHIS2 event/tracker program (e.g. using the DHIS2 Supervision app approach) without redesign.",
+    "Items for TWG validation": "Scoring thresholds, the tracer-indicator list and source-register names (confirm against the revised HMIS tools), and whether hospitals need an additional ward-level module.",
+    "WHO": "Data Quality Assurance toolkit, Module 3: Site assessment of data quality — data verification and system assessment (2020 update); District data quality assurance training package for DHIS2 data quality dashboards (2021).",
+    "MoHS Sierra Leone": "Standard Operating Procedures for the HMIS — Data Management Procedures Manual I (April 2020): reporting deadlines, validation steps, storage/archiving, roles.",
+    "MEASURE Evaluation": "PRISM Toolkit (2019) — technical, organisational and behavioural determinants; Routine Data Quality Assessment (RDQA) tool; mHealth Data Security, Privacy and Confidentiality Checklist (2018).",
+    "DHIS2 / HISP": "Supervision app (eRDQA and DQR Routine Supervision Checklist) and DHIS2 Android implementation guidance on device security.",
+    "Country experience": "Ethiopia Capacity Building and Mentorship Program (performance monitoring teams); Uganda district M&E mentorship model."
+  },
+  "scoring": {
+    "responsePoints": {
+      "Yes": 2,
+      "Partial": 1,
+      "No": 0
+    },
+    "excludedResponses": [
+      "N/A"
+    ],
+    "maxPointsPerItem": 2,
+    "ratingThresholds": [
+      {
+        "rating": "Good",
+        "min": 0.8
+      },
+      {
+        "rating": "Fair",
+        "min": 0.5
+      },
+      {
+        "rating": "Poor",
+        "min": 0
+      }
+    ],
+    "ratingSource": "'Mentorship Tool'!G73:G81 — IF(D>=0.8,'Good',IF(D>=0.5,'Fair','Poor'))",
+    "note": "Note: thresholds (80% / 50%) are proposed defaults for validation by the HMIS Technical Working Group. N/A items are excluded from both points and maximum."
+  },
+  "verification": {
+    "monthsPerTracer": 3,
+    "vfAccurateMin": 0.9,
+    "vfAccurateMax": 1.1,
+    "statusLabels": {
+      "accurate": "Accurate",
+      "above": "Under-reported",
+      "below": "Over-reported"
+    },
+    "autoItems": {
+      "C4.5": {
+        "basis": "verification_accuracy",
+        "cell": "'Data Verification'!K24:K26"
+      },
+      "C7.4": {
+        "basis": "verification_dhis2_match",
+        "cell": "'Data Verification'!K27:K29"
+      }
+    },
+    "autoItemRules": {
+      "yesAt": 1.0,
+      "partialMin": 0.8
+    },
+    "instructions": "Recount each indicator from the source register for the 3 months reviewed. Verification Factor (VF) = register recount ÷ reported value. VF 0.90–1.10 = accurate; > 1.10 = under-reported; < 0.90 = over-reported (WHO Data Quality Review, Module 3).",
+    "note": "Tracer indicators follow the WHO DQR recommendation (one per programme area) adapted to Sierra Leone primary care; HIV/TB tracers (e.g. new on ART, TB notifications) can replace a row in facilities offering those services. Source documents should be confirmed against the current revised HMIS tools."
+  },
+  "sections": {
+    "visitFields": [
+      {
+        "key": "district",
+        "label": "District",
+        "cell": "'Mentorship Tool'!C6",
+        "list": "Districts",
+        "required": true
+      },
+      {
+        "key": "chiefdom",
+        "label": "Chiefdom",
+        "cell": "'Mentorship Tool'!C7"
+      },
+      {
+        "key": "facilityName",
+        "label": "Facility name",
+        "cell": "'Mentorship Tool'!C8",
+        "required": true
+      },
+      {
+        "key": "facilityType",
+        "label": "Facility type",
+        "cell": "'Mentorship Tool'!C9",
+        "list": "FacilityType"
+      },
+      {
+        "key": "mflCode",
+        "label": "MFL facility code",
+        "cell": "'Mentorship Tool'!C10 (split)"
+      },
+      {
+        "key": "dhis2OrgUnit",
+        "label": "DHIS2 org unit UID",
+        "cell": "'Mentorship Tool'!C10 (split)",
+        "pattern": "^[A-Za-z][A-Za-z0-9]{10}$"
+      },
+      {
+        "key": "inChargeName",
+        "label": "Facility in-charge (name)",
+        "cell": "'Mentorship Tool'!C11 (split)",
+        "restricted": true
+      },
+      {
+        "key": "inChargePhone",
+        "label": "Facility in-charge (phone)",
+        "cell": "'Mentorship Tool'!C11 (split)",
+        "restricted": true
+      },
+      {
+        "key": "mentorshipTeam",
+        "label": "Mentorship team (names & designations)",
+        "cell": "'Mentorship Tool'!C12"
+      },
+      {
+        "key": "visitDate",
+        "label": "Visit date (dd/mm/yyyy)",
+        "cell": "'Mentorship Tool'!G6",
+        "required": true
+      },
+      {
+        "key": "visitType",
+        "label": "Visit type",
+        "cell": "'Mentorship Tool'!G7",
+        "list": "VisitType",
+        "required": true
+      },
+      {
+        "key": "reportingMonths",
+        "label": "Reporting period reviewed (months)",
+        "cell": "'Mentorship Tool'!G8",
+        "required": true
+      },
+      {
+        "key": "ownership",
+        "label": "Ownership",
+        "cell": "'Mentorship Tool'!G9",
+        "list": "Ownership"
+      },
+      {
+        "key": "gps",
+        "label": "GPS coordinates (Lat, Long)",
+        "cell": "'Mentorship Tool'!G10"
+      },
+      {
+        "key": "previousVisitDate",
+        "label": "Date of previous mentorship visit",
+        "cell": "'Mentorship Tool'!G11"
+      },
+      {
+        "key": "numberMentored",
+        "label": "No. of staff mentored this visit",
+        "cell": "'Mentorship Tool'!G12",
+        "derived": "COUNTA(Attendance!B6:B35)"
+      }
+    ]
+  },
+  "domains": [
+    {
+      "code": "C1",
+      "title": "Data collection tools (registers, tally sheets, summary forms)",
+      "cell": "'Mentorship Tool'!A23:B23",
+      "items": [
+        {
+          "code": "C1.1",
+          "text": "All current (revised) HMIS registers in use for services offered",
+          "meansOfVerification": "Observe registers at each service point",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D24",
+            "score": "'Mentorship Tool'!E24",
+            "max": "'Mentorship Tool'!F24",
+            "findings": "'Mentorship Tool'!G24"
+          }
+        },
+        {
+          "code": "C1.2",
+          "text": "No stock-out of registers, tally sheets or summary forms in the last 3 months",
+          "meansOfVerification": "Ask in-charge; check stock",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D25",
+            "score": "'Mentorship Tool'!E25",
+            "max": "'Mentorship Tool'!F25",
+            "findings": "'Mentorship Tool'!G25"
+          }
+        },
+        {
+          "code": "C1.3",
+          "text": "Blank summary forms available for next reporting month",
+          "meansOfVerification": "Observe",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D26",
+            "score": "'Mentorship Tool'!E26",
+            "max": "'Mentorship Tool'!F26",
+            "findings": "'Mentorship Tool'!G26"
+          }
+        },
+        {
+          "code": "C1.4",
+          "text": "CHW registers and monthly summary forms available and collated (if facility supervises CHWs)",
+          "meansOfVerification": "CHW report tracking table",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D27",
+            "score": "'Mentorship Tool'!E27",
+            "max": "'Mentorship Tool'!F27",
+            "findings": "'Mentorship Tool'!G27"
+          }
+        }
+      ],
+      "summaryCells": {
+        "score": "'Mentorship Tool'!D73",
+        "points": "'Mentorship Tool'!E73",
+        "max": "'Mentorship Tool'!F73",
+        "rating": "'Mentorship Tool'!G73"
+      }
+    },
+    {
+      "code": "C2",
+      "title": "Recording practices",
+      "cell": "'Mentorship Tool'!A28:B28",
+      "items": [
+        {
+          "code": "C2.1",
+          "text": "Register entries complete — no blank fields in sampled pages",
+          "meansOfVerification": "Review 10 entries per register",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D29",
+            "score": "'Mentorship Tool'!E29",
+            "max": "'Mentorship Tool'!F29",
+            "findings": "'Mentorship Tool'!G29"
+          }
+        },
+        {
+          "code": "C2.2",
+          "text": "Entries legible and in indelible ink; corrections made correctly",
+          "meansOfVerification": "Review registers",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D30",
+            "score": "'Mentorship Tool'!E30",
+            "max": "'Mentorship Tool'!F30",
+            "findings": "'Mentorship Tool'!G30"
+          }
+        },
+        {
+          "code": "C2.3",
+          "text": "Outreach data added to facility totals for each service area",
+          "meansOfVerification": "Compare outreach records with summary form",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D31",
+            "score": "'Mentorship Tool'!E31",
+            "max": "'Mentorship Tool'!F31",
+            "findings": "'Mentorship Tool'!G31"
+          }
+        },
+        {
+          "code": "C2.4",
+          "text": "Tally sheets used and totals correctly transferred to summary form",
+          "meansOfVerification": "Compare tally sheet vs summary form",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D32",
+            "score": "'Mentorship Tool'!E32",
+            "max": "'Mentorship Tool'!F32",
+            "findings": "'Mentorship Tool'!G32"
+          }
+        }
+      ],
+      "summaryCells": {
+        "score": "'Mentorship Tool'!D74",
+        "points": "'Mentorship Tool'!E74",
+        "max": "'Mentorship Tool'!F74",
+        "rating": "'Mentorship Tool'!G74"
+      }
+    },
+    {
+      "code": "C3",
+      "title": "Reporting completeness and timeliness",
+      "cell": "'Mentorship Tool'!A33:B33",
+      "items": [
+        {
+          "code": "C3.1",
+          "text": "Last 3 monthly summary forms submitted to district by the 5th of the following month",
+          "meansOfVerification": "Facility copies; district tracking table",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D34",
+            "score": "'Mentorship Tool'!E34",
+            "max": "'Mentorship Tool'!F34",
+            "findings": "'Mentorship Tool'!G34"
+          }
+        },
+        {
+          "code": "C3.2",
+          "text": "Copies of submitted reports kept at the facility (filed by month)",
+          "meansOfVerification": "Observe file",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D35",
+            "score": "'Mentorship Tool'!E35",
+            "max": "'Mentorship Tool'!F35",
+            "findings": "'Mentorship Tool'!G35"
+          }
+        },
+        {
+          "code": "C3.3",
+          "text": "All data elements on the last summary form filled (zeros recorded, not left blank)",
+          "meansOfVerification": "Review last summary form",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D36",
+            "score": "'Mentorship Tool'!E36",
+            "max": "'Mentorship Tool'!F36",
+            "findings": "'Mentorship Tool'!G36"
+          }
+        },
+        {
+          "code": "C3.4",
+          "text": "Facility reporting completeness in DHIS2 >= 90% for last 3 months",
+          "meansOfVerification": "DHIS2 reporting rate summary",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D37",
+            "score": "'Mentorship Tool'!E37",
+            "max": "'Mentorship Tool'!F37",
+            "findings": "'Mentorship Tool'!G37"
+          }
+        }
+      ],
+      "summaryCells": {
+        "score": "'Mentorship Tool'!D75",
+        "points": "'Mentorship Tool'!E75",
+        "max": "'Mentorship Tool'!F75",
+        "rating": "'Mentorship Tool'!G75"
+      }
+    },
+    {
+      "code": "C4",
+      "title": "Data quality assurance",
+      "cell": "'Mentorship Tool'!A38:B38",
+      "items": [
+        {
+          "code": "C4.1",
+          "text": "Facility data validation team exists and met monthly before submission",
+          "meansOfVerification": "Minutes / attendance",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D39",
+            "score": "'Mentorship Tool'!E39",
+            "max": "'Mentorship Tool'!F39",
+            "findings": "'Mentorship Tool'!G39"
+          }
+        },
+        {
+          "code": "C4.2",
+          "text": "Summary form cross-checked and signed by facility in-charge before submission",
+          "meansOfVerification": "Signature on form",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D40",
+            "score": "'Mentorship Tool'!E40",
+            "max": "'Mentorship Tool'!F40",
+            "findings": "'Mentorship Tool'!G40"
+          }
+        },
+        {
+          "code": "C4.3",
+          "text": "Facility checks for outliers / compares with previous month and same month last year",
+          "meansOfVerification": "Ask staff to demonstrate",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D41",
+            "score": "'Mentorship Tool'!E41",
+            "max": "'Mentorship Tool'!F41",
+            "findings": "'Mentorship Tool'!G41"
+          }
+        },
+        {
+          "code": "C4.4",
+          "text": "Quarterly facility data verification conducted and documented",
+          "meansOfVerification": "Verification report",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D42",
+            "score": "'Mentorship Tool'!E42",
+            "max": "'Mentorship Tool'!F42",
+            "findings": "'Mentorship Tool'!G42"
+          }
+        },
+        {
+          "code": "C4.5",
+          "text": "Data verification this visit: all tracer indicator-months within ±10% (see Data Verification sheet)",
+          "meansOfVerification": "Auto from Data Verification sheet",
+          "auto": "verification_accuracy",
+          "cells": {
+            "response": "'Mentorship Tool'!D43",
+            "score": "'Mentorship Tool'!E43",
+            "max": "'Mentorship Tool'!F43",
+            "findings": "'Mentorship Tool'!G43"
+          }
+        }
+      ],
+      "summaryCells": {
+        "score": "'Mentorship Tool'!D76",
+        "points": "'Mentorship Tool'!E76",
+        "max": "'Mentorship Tool'!F76",
+        "rating": "'Mentorship Tool'!G76"
+      }
+    },
+    {
+      "code": "C5",
+      "title": "Data analysis, display and use",
+      "cell": "'Mentorship Tool'!A44:B44",
+      "items": [
+        {
+          "code": "C5.1",
+          "text": "Catchment population and annual targets known and displayed",
+          "meansOfVerification": "Observe wall / file",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D45",
+            "score": "'Mentorship Tool'!E45",
+            "max": "'Mentorship Tool'!F45",
+            "findings": "'Mentorship Tool'!G45"
+          }
+        },
+        {
+          "code": "C5.2",
+          "text": "Key indicator charts displayed and updated within the last 3 months",
+          "meansOfVerification": "Observe charts; check last month plotted",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D46",
+            "score": "'Mentorship Tool'!E46",
+            "max": "'Mentorship Tool'!F46",
+            "findings": "'Mentorship Tool'!G46"
+          }
+        },
+        {
+          "code": "C5.3",
+          "text": "Staff can correctly interpret at least one displayed indicator trend",
+          "meansOfVerification": "Ask 1–2 staff",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D47",
+            "score": "'Mentorship Tool'!E47",
+            "max": "'Mentorship Tool'!F47",
+            "findings": "'Mentorship Tool'!G47"
+          }
+        },
+        {
+          "code": "C5.4",
+          "text": "Data reviewed in a staff/performance meeting in the last 3 months",
+          "meansOfVerification": "Minutes",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D48",
+            "score": "'Mentorship Tool'!E48",
+            "max": "'Mentorship Tool'!F48",
+            "findings": "'Mentorship Tool'!G48"
+          }
+        },
+        {
+          "code": "C5.5",
+          "text": "At least one decision or action documented based on data review",
+          "meansOfVerification": "Minutes / action log",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D49",
+            "score": "'Mentorship Tool'!E49",
+            "max": "'Mentorship Tool'!F49",
+            "findings": "'Mentorship Tool'!G49"
+          }
+        },
+        {
+          "code": "C5.6",
+          "text": "Facility received written feedback from DHMT on its data in the last quarter",
+          "meansOfVerification": "Feedback letter / bulletin",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D50",
+            "score": "'Mentorship Tool'!E50",
+            "max": "'Mentorship Tool'!F50",
+            "findings": "'Mentorship Tool'!G50"
+          }
+        }
+      ],
+      "summaryCells": {
+        "score": "'Mentorship Tool'!D77",
+        "points": "'Mentorship Tool'!E77",
+        "max": "'Mentorship Tool'!F77",
+        "rating": "'Mentorship Tool'!G77"
+      }
+    },
+    {
+      "code": "C6",
+      "title": "Data storage, archiving and confidentiality",
+      "cell": "'Mentorship Tool'!A51:B51",
+      "items": [
+        {
+          "code": "C6.1",
+          "text": "Registers and reports stored securely (lockable cabinet/cupboard)",
+          "meansOfVerification": "Observe",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D52",
+            "score": "'Mentorship Tool'!E52",
+            "max": "'Mentorship Tool'!F52",
+            "findings": "'Mentorship Tool'!G52"
+          }
+        },
+        {
+          "code": "C6.2",
+          "text": "Records organised by year and service; current 5 years retrievable",
+          "meansOfVerification": "Ask to retrieve a register from a past year",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D53",
+            "score": "'Mentorship Tool'!E53",
+            "max": "'Mentorship Tool'!F53",
+            "findings": "'Mentorship Tool'!G53"
+          }
+        },
+        {
+          "code": "C6.3",
+          "text": "Source document inventory updated in the last 6 months",
+          "meansOfVerification": "Inventory list",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D54",
+            "score": "'Mentorship Tool'!E54",
+            "max": "'Mentorship Tool'!F54",
+            "findings": "'Mentorship Tool'!G54"
+          }
+        },
+        {
+          "code": "C6.4",
+          "text": "Patient-level records kept confidential (not left open / accessible to public)",
+          "meansOfVerification": "Observe",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D55",
+            "score": "'Mentorship Tool'!E55",
+            "max": "'Mentorship Tool'!F55",
+            "findings": "'Mentorship Tool'!G55"
+          }
+        }
+      ],
+      "summaryCells": {
+        "score": "'Mentorship Tool'!D78",
+        "points": "'Mentorship Tool'!E78",
+        "max": "'Mentorship Tool'!F78",
+        "rating": "'Mentorship Tool'!G78"
+      }
+    },
+    {
+      "code": "C7",
+      "title": "DHIS2 and digital systems",
+      "cell": "'Mentorship Tool'!A56:B56",
+      "items": [
+        {
+          "code": "C7.1",
+          "text": "Facility has a functional DHIS2 user account / designated data entry point",
+          "meansOfVerification": "Ask; confirm with district",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D57",
+            "score": "'Mentorship Tool'!E57",
+            "max": "'Mentorship Tool'!F57",
+            "findings": "'Mentorship Tool'!G57"
+          }
+        },
+        {
+          "code": "C7.2",
+          "text": "Data entered or verified in DHIS2 within the national deadline",
+          "meansOfVerification": "DHIS2 timeliness",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D58",
+            "score": "'Mentorship Tool'!E58",
+            "max": "'Mentorship Tool'!F58",
+            "findings": "'Mentorship Tool'!G58"
+          }
+        },
+        {
+          "code": "C7.3",
+          "text": "Validation rule violations reviewed and resolved before completing the dataset",
+          "meansOfVerification": "Run validation in DHIS2",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D59",
+            "score": "'Mentorship Tool'!E59",
+            "max": "'Mentorship Tool'!F59",
+            "findings": "'Mentorship Tool'!G59"
+          }
+        },
+        {
+          "code": "C7.4",
+          "text": "Data on summary form matches DHIS2 for sampled indicators",
+          "meansOfVerification": "Auto/observe from Data Verification sheet",
+          "auto": "verification_dhis2_match",
+          "cells": {
+            "response": "'Mentorship Tool'!D60",
+            "score": "'Mentorship Tool'!E60",
+            "max": "'Mentorship Tool'!F60",
+            "findings": "'Mentorship Tool'!G60"
+          }
+        },
+        {
+          "code": "C7.5",
+          "text": "Mobile device (tablet/phone) functional, charged and synced in last 7 days (if issued)",
+          "meansOfVerification": "Check device and last sync",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D61",
+            "score": "'Mentorship Tool'!E61",
+            "max": "'Mentorship Tool'!F61",
+            "findings": "'Mentorship Tool'!G61"
+          }
+        },
+        {
+          "code": "C7.6",
+          "text": "Passwords not shared; device has screen lock",
+          "meansOfVerification": "Observe / ask",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D62",
+            "score": "'Mentorship Tool'!E62",
+            "max": "'Mentorship Tool'!F62",
+            "findings": "'Mentorship Tool'!G62"
+          }
+        },
+        {
+          "code": "C7.7",
+          "text": "eIDSR weekly report submitted for the last 4 weeks",
+          "meansOfVerification": "eIDSR / DHIS2",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D63",
+            "score": "'Mentorship Tool'!E63",
+            "max": "'Mentorship Tool'!F63",
+            "findings": "'Mentorship Tool'!G63"
+          }
+        },
+        {
+          "code": "C7.8",
+          "text": "Electronic system (EMR / tracker) data entry up to date (if implemented)",
+          "meansOfVerification": "Compare with paper records",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D64",
+            "score": "'Mentorship Tool'!E64",
+            "max": "'Mentorship Tool'!F64",
+            "findings": "'Mentorship Tool'!G64"
+          }
+        }
+      ],
+      "summaryCells": {
+        "score": "'Mentorship Tool'!D79",
+        "points": "'Mentorship Tool'!E79",
+        "max": "'Mentorship Tool'!F79",
+        "rating": "'Mentorship Tool'!G79"
+      }
+    },
+    {
+      "code": "C8",
+      "title": "HMIS staffing, training, guidelines and supervision",
+      "cell": "'Mentorship Tool'!A65:B65",
+      "items": [
+        {
+          "code": "C8.1",
+          "text": "Person(s) responsible for HMIS designated at facility",
+          "meansOfVerification": "Ask in-charge",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D66",
+            "score": "'Mentorship Tool'!E66",
+            "max": "'Mentorship Tool'!F66",
+            "findings": "'Mentorship Tool'!G66"
+          }
+        },
+        {
+          "code": "C8.2",
+          "text": "Staff responsible for HMIS trained on the revised HMIS tools",
+          "meansOfVerification": "Training records",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D67",
+            "score": "'Mentorship Tool'!E67",
+            "max": "'Mentorship Tool'!F67",
+            "findings": "'Mentorship Tool'!G67"
+          }
+        },
+        {
+          "code": "C8.3",
+          "text": "HMIS SOP / indicator reference guide available at facility",
+          "meansOfVerification": "Observe",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D68",
+            "score": "'Mentorship Tool'!E68",
+            "max": "'Mentorship Tool'!F68",
+            "findings": "'Mentorship Tool'!G68"
+          }
+        },
+        {
+          "code": "C8.4",
+          "text": "HMIS supportive supervision/mentorship received from DHMT in last quarter",
+          "meansOfVerification": "Supervision book",
+          "auto": null,
+          "cells": {
+            "response": "'Mentorship Tool'!D69",
+            "score": "'Mentorship Tool'!E69",
+            "max": "'Mentorship Tool'!F69",
+            "findings": "'Mentorship Tool'!G69"
+          }
+        }
+      ],
+      "summaryCells": {
+        "score": "'Mentorship Tool'!D80",
+        "points": "'Mentorship Tool'!E80",
+        "max": "'Mentorship Tool'!F80",
+        "rating": "'Mentorship Tool'!G80"
+      }
+    }
+  ],
+  "tracers": [
+    {
+      "code": "DV1",
+      "name": "ANC 1st visit",
+      "sourceRegister": "ANC / Mother & neonate register",
+      "dhis2": {
+        "dataElement": null,
+        "categoryOptionCombo": null
+      },
+      "rows": [
+        {
+          "code": "DV1.1",
+          "cells": {
+            "month": "'Data Verification'!D5",
+            "recountA": "'Data Verification'!E5",
+            "summaryB": "'Data Verification'!F5",
+            "dhis2C": "'Data Verification'!G5",
+            "vfAB": "'Data Verification'!H5",
+            "vfAC": "'Data Verification'!I5",
+            "bEqualsC": "'Data Verification'!J5",
+            "status": "'Data Verification'!K5",
+            "reason": "'Data Verification'!L5"
+          }
+        },
+        {
+          "code": "DV1.2",
+          "cells": {
+            "month": "'Data Verification'!D6",
+            "recountA": "'Data Verification'!E6",
+            "summaryB": "'Data Verification'!F6",
+            "dhis2C": "'Data Verification'!G6",
+            "vfAB": "'Data Verification'!H6",
+            "vfAC": "'Data Verification'!I6",
+            "bEqualsC": "'Data Verification'!J6",
+            "status": "'Data Verification'!K6",
+            "reason": "'Data Verification'!L6"
+          }
+        },
+        {
+          "code": "DV1.3",
+          "cells": {
+            "month": "'Data Verification'!D7",
+            "recountA": "'Data Verification'!E7",
+            "summaryB": "'Data Verification'!F7",
+            "dhis2C": "'Data Verification'!G7",
+            "vfAB": "'Data Verification'!H7",
+            "vfAC": "'Data Verification'!I7",
+            "bEqualsC": "'Data Verification'!J7",
+            "status": "'Data Verification'!K7",
+            "reason": "'Data Verification'!L7"
+          }
+        }
+      ]
+    },
+    {
+      "code": "DV2",
+      "name": "Penta 3 given to children < 1 year",
+      "sourceRegister": "EPI register",
+      "dhis2": {
+        "dataElement": null,
+        "categoryOptionCombo": null
+      },
+      "rows": [
+        {
+          "code": "DV2.1",
+          "cells": {
+            "month": "'Data Verification'!D8",
+            "recountA": "'Data Verification'!E8",
+            "summaryB": "'Data Verification'!F8",
+            "dhis2C": "'Data Verification'!G8",
+            "vfAB": "'Data Verification'!H8",
+            "vfAC": "'Data Verification'!I8",
+            "bEqualsC": "'Data Verification'!J8",
+            "status": "'Data Verification'!K8",
+            "reason": "'Data Verification'!L8"
+          }
+        },
+        {
+          "code": "DV2.2",
+          "cells": {
+            "month": "'Data Verification'!D9",
+            "recountA": "'Data Verification'!E9",
+            "summaryB": "'Data Verification'!F9",
+            "dhis2C": "'Data Verification'!G9",
+            "vfAB": "'Data Verification'!H9",
+            "vfAC": "'Data Verification'!I9",
+            "bEqualsC": "'Data Verification'!J9",
+            "status": "'Data Verification'!K9",
+            "reason": "'Data Verification'!L9"
+          }
+        },
+        {
+          "code": "DV2.3",
+          "cells": {
+            "month": "'Data Verification'!D10",
+            "recountA": "'Data Verification'!E10",
+            "summaryB": "'Data Verification'!F10",
+            "dhis2C": "'Data Verification'!G10",
+            "vfAB": "'Data Verification'!H10",
+            "vfAC": "'Data Verification'!I10",
+            "bEqualsC": "'Data Verification'!J10",
+            "status": "'Data Verification'!K10",
+            "reason": "'Data Verification'!L10"
+          }
+        }
+      ]
+    },
+    {
+      "code": "DV3",
+      "name": "Malaria cases confirmed (RDT/microscopy)",
+      "sourceRegister": "OPD / Under-five / General register",
+      "dhis2": {
+        "dataElement": null,
+        "categoryOptionCombo": null
+      },
+      "rows": [
+        {
+          "code": "DV3.1",
+          "cells": {
+            "month": "'Data Verification'!D11",
+            "recountA": "'Data Verification'!E11",
+            "summaryB": "'Data Verification'!F11",
+            "dhis2C": "'Data Verification'!G11",
+            "vfAB": "'Data Verification'!H11",
+            "vfAC": "'Data Verification'!I11",
+            "bEqualsC": "'Data Verification'!J11",
+            "status": "'Data Verification'!K11",
+            "reason": "'Data Verification'!L11"
+          }
+        },
+        {
+          "code": "DV3.2",
+          "cells": {
+            "month": "'Data Verification'!D12",
+            "recountA": "'Data Verification'!E12",
+            "summaryB": "'Data Verification'!F12",
+            "dhis2C": "'Data Verification'!G12",
+            "vfAB": "'Data Verification'!H12",
+            "vfAC": "'Data Verification'!I12",
+            "bEqualsC": "'Data Verification'!J12",
+            "status": "'Data Verification'!K12",
+            "reason": "'Data Verification'!L12"
+          }
+        },
+        {
+          "code": "DV3.3",
+          "cells": {
+            "month": "'Data Verification'!D13",
+            "recountA": "'Data Verification'!E13",
+            "summaryB": "'Data Verification'!F13",
+            "dhis2C": "'Data Verification'!G13",
+            "vfAB": "'Data Verification'!H13",
+            "vfAC": "'Data Verification'!I13",
+            "bEqualsC": "'Data Verification'!J13",
+            "status": "'Data Verification'!K13",
+            "reason": "'Data Verification'!L13"
+          }
+        }
+      ]
+    },
+    {
+      "code": "DV4",
+      "name": "Deliveries in facility",
+      "sourceRegister": "Maternity / Mother & neonate register",
+      "dhis2": {
+        "dataElement": null,
+        "categoryOptionCombo": null
+      },
+      "rows": [
+        {
+          "code": "DV4.1",
+          "cells": {
+            "month": "'Data Verification'!D14",
+            "recountA": "'Data Verification'!E14",
+            "summaryB": "'Data Verification'!F14",
+            "dhis2C": "'Data Verification'!G14",
+            "vfAB": "'Data Verification'!H14",
+            "vfAC": "'Data Verification'!I14",
+            "bEqualsC": "'Data Verification'!J14",
+            "status": "'Data Verification'!K14",
+            "reason": "'Data Verification'!L14"
+          }
+        },
+        {
+          "code": "DV4.2",
+          "cells": {
+            "month": "'Data Verification'!D15",
+            "recountA": "'Data Verification'!E15",
+            "summaryB": "'Data Verification'!F15",
+            "dhis2C": "'Data Verification'!G15",
+            "vfAB": "'Data Verification'!H15",
+            "vfAC": "'Data Verification'!I15",
+            "bEqualsC": "'Data Verification'!J15",
+            "status": "'Data Verification'!K15",
+            "reason": "'Data Verification'!L15"
+          }
+        },
+        {
+          "code": "DV4.3",
+          "cells": {
+            "month": "'Data Verification'!D16",
+            "recountA": "'Data Verification'!E16",
+            "summaryB": "'Data Verification'!F16",
+            "dhis2C": "'Data Verification'!G16",
+            "vfAB": "'Data Verification'!H16",
+            "vfAC": "'Data Verification'!I16",
+            "bEqualsC": "'Data Verification'!J16",
+            "status": "'Data Verification'!K16",
+            "reason": "'Data Verification'!L16"
+          }
+        }
+      ]
+    },
+    {
+      "code": "DV5",
+      "name": "Under-five OPD new consultations",
+      "sourceRegister": "Under-five register",
+      "dhis2": {
+        "dataElement": null,
+        "categoryOptionCombo": null
+      },
+      "rows": [
+        {
+          "code": "DV5.1",
+          "cells": {
+            "month": "'Data Verification'!D17",
+            "recountA": "'Data Verification'!E17",
+            "summaryB": "'Data Verification'!F17",
+            "dhis2C": "'Data Verification'!G17",
+            "vfAB": "'Data Verification'!H17",
+            "vfAC": "'Data Verification'!I17",
+            "bEqualsC": "'Data Verification'!J17",
+            "status": "'Data Verification'!K17",
+            "reason": "'Data Verification'!L17"
+          }
+        },
+        {
+          "code": "DV5.2",
+          "cells": {
+            "month": "'Data Verification'!D18",
+            "recountA": "'Data Verification'!E18",
+            "summaryB": "'Data Verification'!F18",
+            "dhis2C": "'Data Verification'!G18",
+            "vfAB": "'Data Verification'!H18",
+            "vfAC": "'Data Verification'!I18",
+            "bEqualsC": "'Data Verification'!J18",
+            "status": "'Data Verification'!K18",
+            "reason": "'Data Verification'!L18"
+          }
+        },
+        {
+          "code": "DV5.3",
+          "cells": {
+            "month": "'Data Verification'!D19",
+            "recountA": "'Data Verification'!E19",
+            "summaryB": "'Data Verification'!F19",
+            "dhis2C": "'Data Verification'!G19",
+            "vfAB": "'Data Verification'!H19",
+            "vfAC": "'Data Verification'!I19",
+            "bEqualsC": "'Data Verification'!J19",
+            "status": "'Data Verification'!K19",
+            "reason": "'Data Verification'!L19"
+          }
+        }
+      ]
+    }
+  ],
+  "lists": {
+    "Districts": {
+      "cell": "Lists!A2:A17",
+      "values": [
+        "Bo",
+        "Bombali",
+        "Bonthe",
+        "Falaba",
+        "Kailahun",
+        "Kambia",
+        "Karene",
+        "Kenema",
+        "Koinadugu",
+        "Kono",
+        "Moyamba",
+        "Port Loko",
+        "Pujehun",
+        "Tonkolili",
+        "Western Area Rural",
+        "Western Area Urban"
+      ]
+    },
+    "FacilityType": {
+      "cell": "Lists!B2:B6",
+      "values": [
+        "Hospital (Referral/District)",
+        "CHC",
+        "CHP",
+        "MCHP",
+        "Clinic"
+      ]
+    },
+    "Ownership": {
+      "cell": "Lists!C2:C5",
+      "values": [
+        "Government",
+        "Mission/FBO",
+        "NGO",
+        "Private"
+      ]
+    },
+    "VisitType": {
+      "cell": "Lists!D2:D5",
+      "values": [
+        "Initial visit",
+        "Follow-up visit",
+        "Targeted (low performer)",
+        "Joint/Integrated"
+      ]
+    },
+    "Response": {
+      "cell": "Lists!E2:E5",
+      "values": [
+        "Yes",
+        "Partial",
+        "No",
+        "N/A"
+      ]
+    },
+    "Topics": {
+      "cell": "Lists!F2:F14",
+      "values": [
+        "HMIS reporting procedures & deadlines",
+        "Use of revised registers & tally sheets",
+        "Completing the monthly summary form",
+        "Data quality checks / monthly validation",
+        "DHIS2 data entry & validation rules",
+        "DHIS2 Android Capture & offline sync",
+        "Data analysis & visualisation (charts)",
+        "Indicator definitions (numerator/denominator, catchment population)",
+        "Data use in facility meetings & decision-making",
+        "Records storage, archiving & confidentiality",
+        "eIDSR weekly reporting",
+        "CHW data collation & feedback",
+        "Other (specify)"
+      ]
+    },
+    "Method": {
+      "cell": "Lists!G2:G7",
+      "values": [
+        "On-the-job demonstration",
+        "Hands-on practice with own data",
+        "Group discussion",
+        "Review of DHIS2 dashboard",
+        "Job aid / SOP provided",
+        "Virtual follow-up"
+      ]
+    },
+    "Demonstrated": {
+      "cell": "Lists!H2:H4",
+      "values": [
+        "Yes",
+        "Partly",
+        "No"
+      ]
+    },
+    "Sex": {
+      "cell": "Lists!I2:I3",
+      "values": [
+        "Male",
+        "Female"
+      ]
+    },
+    "ActionStatus": {
+      "cell": "Lists!J2:J6",
+      "values": [
+        "Not started",
+        "In progress",
+        "Completed",
+        "Overdue",
+        "Dropped"
+      ]
+    },
+    "Level": {
+      "cell": "Lists!K2:K4",
+      "values": [
+        "Facility",
+        "District (DHMT)",
+        "National (DPPI/Programme)"
+      ]
+    }
+  },
+  "twgValidationItems": [
+    {
+      "key": "thresholds",
+      "text": "Scoring thresholds (80% / 50%)"
+    },
+    {
+      "key": "tracers",
+      "text": "Tracer-indicator list"
+    },
+    {
+      "key": "sourceRegisters",
+      "text": "Source-register names (confirm against the revised HMIS tools)"
+    },
+    {
+      "key": "hospitalWardModule",
+      "text": "Whether hospitals need an additional ward-level module"
+    }
+  ],
+  "twgDecisions": [],
+  "sopDeadlines": {
+    "submitToDhmtWorkingDays": 5
+  }
+}

@@ -1,0 +1,57 @@
+# Guide for mentors and district reviewers
+
+## For mentors
+
+### Before you travel (with a connection)
+
+1. Open the tool in Chrome on your phone or tablet and sign in. On Android, choose **Install app** or **Add to Home screen**.
+2. On the home screen, tap **Download for offline use**. This saves your assigned facilities, the current tool version, recent visit history and every unfinished action. The time of the last download is shown.
+3. Optional: start the visit and press **Fetch from DHIS2** on the Data Verification page, so the DHIS2 values (column C) and reporting rates are already filled in.
+
+### At the facility (works with no network)
+
+Tap **+ New visit**, search for the facility, and check the visit type and date. If the facility has unfinished actions, **Follow-up visit** is suggested and the actions are loaded into Section B.
+
+Work through the tabs in any order. Everything saves on the phone as you type, so you can close the app and continue later. The coloured label at the top always shows where your work is:
+
+| Label | Meaning |
+|---|---|
+| **Saved on this device (offline)** | Safe on the phone; it uploads when you reconnect |
+| **Pending sync** | Uploading now, or waiting to retry |
+| **Synced** | The server has the same copy |
+| **Needs attention** | Read the message. The visit may have been changed on another device, or the submission may be incomplete. |
+
+| Tab | What to do |
+|---|---|
+| A. Visit | Check the facility details, add the in-charge's name and phone, capture GPS, and confirm the three reporting months |
+| B. Previous actions | For each unfinished action, set the status now and give a reason if it is not completed. The original owner and due date stay as agreed. |
+| C–D. Assessment | Tap Yes, Partial, No or N/A for each item and write what you saw. The means of verification is under each question. Domain scores and the overall score update as you go. **Pending** means not answered yet. |
+| Data verification | For each tracer and month, enter A (register recount), B (summary form) and C (DHIS2). Leave a box **empty** if you could not get the value, and type **0** only if the true value is zero. VF, B = C and accuracy calculate automatically, as do C4.5 and C7.4. The "n of 15 indicator-months evaluated" line shows how much was verified. |
+| E. Coaching | Add one session per topic. Tick the mentees who attended, and the male and female counts fill in automatically. |
+| Attendance | Add each mentee once, even if they attended several sessions. Each person signs on the screen or ticks the acknowledgement. |
+| F–H. Findings | Strengths, the top three gaps, challenges by level, and anything corrected on the spot |
+| I. Action plan | Use **+ Add action for C…** under any item scored No or Partial, or add actions here. Each action needs an item code, gap, action, responsible person, level and due date. |
+| J. Sign-off | You and the facility in-charge sign. If anything is edited afterwards, the tool asks you both to sign again. Then tap **Submit to DHMT**. |
+| Report | **Print / save as PDF**, or **Share** the report with the in-charge (for example, by WhatsApp or e-mail as an HTML file) |
+
+**Never write patient names, register numbers or patient IDs.** The tool warns you if a note looks like one.
+
+### After the visit
+
+Submit within **5 working days**; the deadline is shown on the Sign-off tab. If you submitted offline, the time you pressed **Submit** is recorded and uploaded when you reconnect. If the district returns the visit, the reason appears at the top of the visit. Correct it, sign again with the in-charge (or use the digital acknowledgement by phone), and submit again.
+
+## For District M&E Officers (reviewers)
+
+1. Open **Review** to see visits awaiting review, returned visits and approved visits for your district, with each visit's score and whether it was submitted on time.
+2. Open a visit to read the full report and its audit trail.
+3. Choose one of:
+   - **Return for correction**: write what needs fixing. The mentor sees it on their device.
+   - **Approve & sign**: sign or acknowledge as the District M&E Officer. This is the final sign-off, and the visit becomes read-only.
+4. **Dashboard** shows, for your district and the selected quarter: visit coverage, repeat-visit score trends, data discrepancies by tracer, coaching topics, mentees reached, submission timeliness and overdue actions. Use the export buttons for CSV files that open in Excel. Attendance export includes staff names and phone numbers: keep it within the DHMT, and note that every export is logged.
+
+## Known limitations and next steps
+
+- The hospital ward-level module is waiting for the TWG decision. Adding a module shown only for hospitals is a template change plus a small filter in the form.
+- User accounts are created by an administrator script. There is no self-service password reset yet.
+- Sharing the report from the phone sends an HTML file, and PDF needs the device's print-to-PDF. A server-generated PDF could be added.
+- Two people editing the same draft on different phones is detected and flagged; the mentor chooses which version to keep. Changes are not merged field by field.

@@ -1,0 +1,116 @@
+// Server behaviour: idempotent sync, conflicts, workflow, access control, template versions.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createApp } from '../server/server.js';
+import { seed } from '../server/seed.js';
+
+let server, db, BASE;
+const tok = {};
+before(async () => {
+  ({ server, db } = createApp({ dbFile: path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hmis-api-')), 't.db') }));
+  seed(db);
+  await new Promise((r) => server.listen(0, r));
+  BASE = `http://localhost:${server.address().port}`;
+  for (const u of ['mentor.bo', 'mentor.kenema', 'dmeo.bo', 'dmeo.kenema', 'viewer', 'admin'])
+    tok[u] = (await (await fetch(`${BASE}/api/login`, { method: 'POST', body: JSON.stringify({ username: u, password: 'demo1234' }) })).json()).token;
+});
+after(() => server.close());
+const call = async (u, method, p, body) => { const r = await fetch(BASE + p, { method, headers: { Authorization: `Bearer ${tok[u]}` }, body: body && JSON.stringify(body) }); return { status: r.status, body: await r.json().catch(() => null) }; };
+
+const tpl = JSON.parse(fs.readFileSync(new URL('../shared/templates/HMIS-CM-1.0.json', import.meta.url)));
+function fullVisit(id, facilityId = 'fac-001') {
+  const assessment = {};
+  for (const d of tpl.domains) for (const i of d.items) if (!i.auto) assessment[i.code] = { response: 'Yes' };
+  return { id, facilityId, templateKey: 'HMIS-CM@1.0', header: { district: 'Bo', facilityName: 'Hilltop Road CHC', visitDate: '2026-11-24', visitType: 'Initial visit', reportingMonths: ['2026-08', '2026-09', '2026-10'] },
+    assessment, verification: { 'DV1.1': { a: '10', b: '10', c: '10' } }, attendance: [{ id: 'p1', name: 'Demo Person', sex: 'Female', phone: '0761', sessions: [] }], sessions: [],
+    actions: [{ id: `${id}-a1`, itemCode: 'C5.2', gap: 'Charts', action: 'Update charts monthly by the 10th', responsible: 'In-charge', level: 'Facility', dueDate: '2026-12-10', status: 'Not started' }], signoff: {}, findings: {} };
+}
+
+test('upload is idempotent per mutationId and conflicts are detected by revision', async () => {
+  const v = fullVisit('11111111-0000-0000-0000-000000000001');
+  const a = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'm1', baseRevision: 0, visit: v });
+  assert.equal(a.status, 200); assert.equal(a.body.revision, 1);
+  const again = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'm1', baseRevision: 0, visit: v });
+  assert.equal(again.body.revision, 1); assert.equal(again.body.replayed, true);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM actions WHERE origin_visit_id=?').get(v.id).n, 1);
+  // second device edits on top of revision 1
+  const b = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'm2', baseRevision: 1, visit: { ...v, findings: { strengths: ['x'] } } });
+  assert.equal(b.body.revision, 2);
+  // first device still on revision 1 → conflict, server copy returned
+  const c = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'm3', baseRevision: 1, visit: v });
+  assert.equal(c.status, 409); assert.equal(c.body.conflict, true); assert.equal(c.body.server.revision, 2);
+});
+
+test('submission requires sign-offs; workflow submit → return → resubmit → approve', async () => {
+  const v = fullVisit('11111111-0000-0000-0000-000000000002');
+  let r = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'w1', baseRevision: 0, visit: v, intent: 'submit' });
+  assert.equal(r.status, 422); assert.ok(r.body.issues.some((i) => /lead mentor/.test(i)));
+  const { visitContentHash } = await import('../shared/engine.js');
+  v.signoff = { leadMentor: { name: 'M', method: 'acknowledgement', signedAt: '2026-11-24T10:00:00Z', contentHash: visitContentHash(v) }, facilityInCharge: { name: 'I', method: 'acknowledgement', signedAt: '2026-11-24T10:00:00Z', contentHash: visitContentHash(v) } };
+  r = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'w2', baseRevision: 0, visit: v, intent: 'submit' });
+  assert.equal(r.status, 200); assert.equal(r.body.status, 'submitted'); assert.equal(r.body.submissionDue, '2026-12-01');
+  // submitted visit is locked for the mentor
+  r = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'w3', baseRevision: 1, visit: v });
+  assert.equal(r.status, 409);
+  // wrong district reviewer and mentors cannot review
+  assert.equal((await call('dmeo.kenema', 'POST', `/api/visits/${v.id}/return`, { reason: 'x' })).status, 403);
+  assert.equal((await call('mentor.bo', 'POST', `/api/visits/${v.id}/approve`, {})).status, 403);
+  assert.equal((await call('dmeo.bo', 'POST', `/api/visits/${v.id}/return`, {})).status, 400);
+  r = await call('dmeo.bo', 'POST', `/api/visits/${v.id}/return`, { reason: 'Fix DV' });
+  assert.equal(r.body.status, 'returned');
+  r = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'w4', baseRevision: 2, visit: v, intent: 'submit' });
+  assert.equal(r.body.status, 'submitted');
+  r = await call('dmeo.bo', 'POST', `/api/visits/${v.id}/approve`, { signature: { name: 'DMEO', method: 'acknowledgement', signedAt: new Date().toISOString() } });
+  assert.equal(r.body.status, 'approved'); assert.ok(r.body.signoff.districtMEO.signedAt);
+  const events = db.prepare('SELECT event FROM audit_log WHERE entity_id=? ORDER BY id').all(v.id).map((e) => e.event);
+  for (const e of ['created', 'signed', 'submitted', 'returned', 'approved']) assert.ok(events.includes(e), e);
+  // mentor cannot forge the DMEO signature
+  const forged = fullVisit('11111111-0000-0000-0000-000000000003');
+  forged.signoff = { districtMEO: { name: 'fake', signedAt: 'x' } };
+  await call('mentor.bo', 'PUT', `/api/visits/${forged.id}`, { mutationId: 'f1', baseRevision: 0, visit: forged });
+  assert.equal(JSON.parse(db.prepare('SELECT data FROM visits WHERE id=?').get(forged.id).data).signoff.districtMEO, undefined);
+});
+
+test('scope: mentors only write to assigned facilities; district users only see their district', async () => {
+  const v = fullVisit('11111111-0000-0000-0000-000000000004', 'fac-003'); // Bo facility not assigned to mentor.bo
+  assert.equal((await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 's1', baseRevision: 0, visit: v })).status, 403);
+  const ke = fullVisit('11111111-0000-0000-0000-000000000005', 'fac-006');
+  assert.equal((await call('mentor.kenema', 'PUT', `/api/visits/${ke.id}`, { mutationId: 's2', baseRevision: 0, visit: ke })).status, 200);
+  assert.equal((await call('dmeo.bo', 'GET', `/api/visits/${ke.id}`)).status, 404);
+  const list = await call('dmeo.bo', 'GET', '/api/visits');
+  assert.ok(list.body.every((x) => x.district === 'Bo'));
+  const boot = await call('mentor.bo', 'GET', '/api/bootstrap');
+  assert.deepEqual(boot.body.facilities.map((f) => f.id).sort(), ['fac-001', 'fac-002', 'fac-005']);
+});
+
+test('restricted data is redacted for aggregate viewers', async () => {
+  const r = await call('viewer', 'GET', '/api/visits/11111111-0000-0000-0000-000000000001');
+  assert.equal(r.status, 200); assert.equal(r.body.redacted, true);
+  assert.equal(r.body.attendance[0].name, '[restricted]'); assert.equal(r.body.attendance[0].phone, null);
+  assert.equal((await call('viewer', 'GET', '/api/export/attendance.csv')).status, 403);
+  assert.equal((await call('viewer', 'POST', '/api/templates/HMIS-CM%401.0/decisions', { topic: 'thresholds', decision: 'approved' })).status, 403);
+});
+
+test('TWG decisions are recorded against a template version; used templates are immutable', async () => {
+  const r = await call('admin', 'POST', '/api/templates/HMIS-CM%401.0/decisions', { topic: 'hospitalWardModule', decision: 'deferred', detail: 'Pilot in 2 district hospitals first', meetingDate: '2026-12-15' });
+  assert.equal(r.status, 200);
+  const boot = await call('mentor.bo', 'GET', '/api/bootstrap');
+  assert.equal(boot.body.templates['HMIS-CM@1.0'].twgDecisions[0].topic, 'hospitalWardModule');
+  // visits store the template key; scores were computed under it
+  const row = db.prepare("SELECT template_key, scores FROM visits WHERE id='11111111-0000-0000-0000-000000000001'").get();
+  assert.equal(row.template_key, 'HMIS-CM@1.0'); assert.ok(JSON.parse(row.scores).overall);
+});
+
+test('CSV exports neutralise spreadsheet formulas', async () => {
+  const v = fullVisit('11111111-0000-0000-0000-000000000006');
+  v.assessment['C1.1'].findings = '=HYPERLINK("http://x")';
+  const { visitContentHash } = await import('../shared/engine.js');
+  v.signoff = { leadMentor: { name: 'M', method: 'acknowledgement', signedAt: 'x', contentHash: visitContentHash(v) }, facilityInCharge: { name: 'I', method: 'acknowledgement', signedAt: 'x', contentHash: visitContentHash(v) } };
+  await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'csv1', baseRevision: 0, visit: v, intent: 'submit' });
+  const r = await fetch(`${BASE}/api/export/items.csv`, { headers: { Authorization: `Bearer ${tok['dmeo.bo']}` } });
+  const text = await r.text();
+  assert.ok(text.includes(`"'=HYPERLINK(""http://x"")"`));
+});

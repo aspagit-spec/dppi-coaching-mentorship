@@ -1,0 +1,498 @@
+// HMIS Coaching & Mentorship — sync / review / reporting server.
+// Plain node:http + node:sqlite; no framework so it deploys on a bare Ubuntu VM.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { openDb, tx } from './db.js';
+import { fetchFacilityValues, dhis2Status } from './dhis2.js';
+import {
+  computeScores, submissionIssues, submissionDeadline, piiFieldsOfVisit, effectiveStatus, isOpenAction,
+  attendanceTotals, sessionTotals, visitContentHash, staleSignatures,
+} from '../shared/engine.js';
+import { renderReport } from '../shared/report.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const now = () => new Date().toISOString();
+const today = () => now().slice(0, 10);
+const uuid = () => crypto.randomUUID();
+
+// ---------------------------------------------------------------------------
+// Passwords & roles
+// ---------------------------------------------------------------------------
+export function hashPassword(pw, salt = crypto.randomBytes(16).toString('hex')) {
+  return { salt, hash: crypto.scryptSync(pw, salt, 32).toString('hex') };
+}
+const NATIONAL = ['national_admin', 'national_mentor', 'national_viewer'];
+export const ROLE_LABELS = {
+  national_admin: 'National HMIS administrator (DPPI)',
+  national_mentor: 'National mentor',
+  national_viewer: 'National M&E viewer (aggregate only)',
+  mentor: 'District / chiefdom mentor',
+  district_reviewer: 'District M&E Officer (DHMT reviewer)',
+};
+
+class HttpError extends Error {
+  constructor(status, message, extra) { super(message); this.status = status; this.extra = extra; }
+}
+
+export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'data', 'hmis.db'), holidays } = {}) {
+  const db = openDb(dbFile);
+  const HOLIDAYS = holidays || JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'holidays.json'), 'utf8')).dates;
+
+  // ---- templates: load every versioned template file; never overwrite one already in use
+  const tplCache = new Map();
+  for (const f of fs.readdirSync(path.join(ROOT, 'shared', 'templates')).filter((x) => x.endsWith('.json'))) {
+    const t = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared', 'templates', f), 'utf8'));
+    const key = `${t.templateId}@${t.version}`;
+    const existing = db.prepare('SELECT json FROM templates WHERE key=?').get(key);
+    const used = db.prepare('SELECT 1 FROM visits WHERE template_key=? LIMIT 1').get(key);
+    if (!existing) db.prepare('INSERT INTO templates(key,template_id,version,status,active,json,loaded_at) VALUES(?,?,?,?,0,?,?)').run(key, t.templateId, t.version, t.status, JSON.stringify(t), now());
+    else if (!used && existing.json !== JSON.stringify(t)) db.prepare('UPDATE templates SET json=?, status=? WHERE key=?').run(JSON.stringify(t), t.status, key);
+  }
+  if (!db.prepare('SELECT 1 FROM templates WHERE active=1').get()) db.prepare("UPDATE templates SET active=1 WHERE key='HMIS-CM@1.0'").run();
+  const getTemplate = (key) => {
+    if (!tplCache.has(key)) {
+      const row = db.prepare('SELECT json FROM templates WHERE key=?').get(key);
+      if (!row) return null;
+      tplCache.set(key, JSON.parse(row.json));
+    }
+    return tplCache.get(key);
+  };
+  const templateWithDecisions = (key) => ({ ...getTemplate(key), twgDecisions: db.prepare('SELECT * FROM twg_decisions WHERE template_key=? ORDER BY recorded_at').all(key) });
+
+  // ---- helpers
+  const audit = (user, entity, id, event, detail) =>
+    db.prepare('INSERT INTO audit_log(at,user_id,entity,entity_id,event,detail) VALUES(?,?,?,?,?,?)').run(now(), user?.id ?? null, entity, id, event, detail ? JSON.stringify(detail) : null);
+  const userRow = (r) => r && { ...r, districts: JSON.parse(r.districts), facilities: JSON.parse(r.facilities), pw_hash: undefined, pw_salt: undefined };
+  const facility = (id) => db.prepare('SELECT * FROM facilities WHERE id=?').get(id);
+
+  const canAccessFacility = (u, f) => !!f && (NATIONAL.includes(u.role) || u.districts.includes(f.district) || (u.role === 'mentor' && u.facilities.includes(f.id)));
+  const canEditVisit = (u, f) => ['mentor', 'national_mentor', 'national_admin'].includes(u.role) && canAccessFacility(u, f);
+  const canReview = (u, f) => (u.role === 'district_reviewer' && u.districts.includes(f.district)) || u.role === 'national_admin';
+  /** Staff contacts, attendance names and signatures. */
+  const canSeeRestricted = (u, v, f) => u.role === 'national_admin' || (u.role === 'district_reviewer' && u.districts.includes(f.district)) ||
+    v.created_by === u.id || (u.role === 'mentor' && (u.facilities.includes(f.id) || u.districts.includes(f.district)));
+  const facilitiesInScope = (u) => db.prepare('SELECT * FROM facilities ORDER BY district, name').all().filter((f) => canAccessFacility(u, f));
+
+  function redact(data) {
+    const d = structuredClone(data);
+    if (d.header) { d.header.inChargeName = null; d.header.inChargePhone = null; }
+    d.attendance = (d.attendance || []).map((p) => ({ id: p.id, sex: p.sex, cadre: p.cadre, sessions: p.sessions, name: '[restricted]', phone: null, ack: p.ack ? { signedAt: p.ack.signedAt, method: p.ack.method } : null }));
+    for (const k of Object.keys(d.signoff || {})) if (d.signoff[k]) d.signoff[k] = { ...d.signoff[k], image: null, contact: null };
+    d.redacted = true;
+    return d;
+  }
+  function visitDto(row, user) {
+    const f = facility(row.facility_id);
+    const data = JSON.parse(row.data);
+    const dto = { ...data, id: row.id, facilityId: row.facility_id, templateKey: row.template_key, status: row.status, revision: row.revision,
+      submittedAt: row.submitted_at, submissionDue: row.submission_due, approvedAt: row.approved_at, returnedReason: row.returned_reason, createdBy: row.created_by, updatedAt: row.updated_at };
+    return canSeeRestricted(user, row, f) ? dto : { ...redact(dto), id: row.id };
+  }
+  const summary = (r) => ({ id: r.id, facilityId: r.facility_id, visitDate: r.visit_date, visitType: r.visit_type, status: r.status, revision: r.revision,
+    overallPct: r.overall_pct, overallRating: r.overall_rating, templateKey: r.template_key, submittedAt: r.submitted_at, submissionDue: r.submission_due,
+    approvedAt: r.approved_at, returnedReason: r.returned_reason, createdBy: r.created_by });
+
+  function actionWithHistory(a) {
+    const history = db.prepare('SELECT a.*, u.name AS by_name FROM action_updates a LEFT JOIN users u ON u.id=a.by_user WHERE action_id=? ORDER BY at, id').all(a.id);
+    return { id: a.id, facilityId: a.facility_id, originVisitId: a.origin_visit_id, itemCode: a.item_code, gap: a.gap, action: a.action, responsible: a.responsible,
+      level: a.level, dueDate: a.due_date, resources: a.resources, status: a.status, effectiveStatus: effectiveStatus({ status: a.status, dueDate: a.due_date }, today()),
+      createdAt: a.created_at, updatedAt: a.updated_at,
+      history: history.map((h) => ({ visitId: h.visit_id, status: h.status, comment: h.comment, at: h.at, by: h.by_name || h.by_user })) };
+  }
+  function facilityHistory(fid) {
+    const visits = db.prepare('SELECT * FROM visits WHERE facility_id=? ORDER BY visit_date DESC, created_at DESC').all(fid).map(summary);
+    const openActions = db.prepare("SELECT * FROM actions WHERE facility_id=? AND status NOT IN ('Completed','Dropped') ORDER BY due_date").all(fid).map(actionWithHistory);
+    return { visits, openActions };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Visit upsert — the heart of offline sync. Idempotent per mutationId.
+  // ---------------------------------------------------------------------------
+  function saveVisit(user, id, body) {
+    const { mutationId, baseRevision, visit, intent } = body || {};
+    if (!mutationId || !visit) throw new HttpError(400, 'mutationId and visit are required');
+    const replay = db.prepare('SELECT response FROM sync_mutations WHERE mutation_id=?').get(mutationId);
+    if (replay) return { ...JSON.parse(replay.response), replayed: true };
+
+    const f = facility(visit.facilityId);
+    if (!f) throw new HttpError(400, 'Unknown facility');
+    if (!canEditVisit(user, f)) throw new HttpError(403, 'You are not assigned to this facility');
+    const tpl = getTemplate(visit.templateKey);
+    if (!tpl) throw new HttpError(400, `Unknown template ${visit.templateKey}`);
+
+    const existing = db.prepare('SELECT * FROM visits WHERE id=?').get(id);
+    if (existing) {
+      if (existing.facility_id !== visit.facilityId) throw new HttpError(409, 'Visit belongs to another facility');
+      if (!['draft', 'returned'].includes(existing.status))
+        throw new HttpError(409, `Visit is ${existing.status} and can no longer be edited`, { conflict: true, server: visitDto(existing, user) });
+      if (existing.revision !== baseRevision)
+        throw new HttpError(409, 'This visit was changed on another device or by a reviewer', { conflict: true, server: visitDto(existing, user) });
+    }
+    // Keep only content sections; workflow fields are owned by the server.
+    const clean = {
+      id, facilityId: visit.facilityId, templateKey: visit.templateKey, previousVisitId: visit.previousVisitId || null,
+      header: visit.header || {}, previousActions: visit.previousActions || [], assessment: visit.assessment || {},
+      verification: visit.verification || {}, sessions: visit.sessions || [], attendance: visit.attendance || [],
+      findings: visit.findings || {}, actions: visit.actions || [], signoff: { ...(visit.signoff || {}) },
+      dhis2: visit.dhis2 || null, piiAcknowledged: !!visit.piiAcknowledged,
+    };
+    if (existing) clean.signoff.districtMEO = JSON.parse(existing.data).signoff?.districtMEO ?? null; // only the reviewer sets this
+    else delete clean.signoff.districtMEO;
+    const scores = computeScores(clean, tpl);
+    const pii = piiFieldsOfVisit(clean);
+
+    let status = existing?.status || 'draft', submittedAt = existing?.submitted_at || null;
+    const due = submissionDeadline(clean, tpl, HOLIDAYS);
+    if (intent === 'submit') {
+      const issues = submissionIssues(clean, tpl);
+      if (pii.length && !clean.piiAcknowledged) issues.push('Possible patient identifiers in free text — remove them before submitting');
+      if (issues.length) throw new HttpError(422, 'Visit is not ready to submit', { issues });
+      status = 'submitted';
+      submittedAt = visit.submittedAtClient && visit.submittedAtClient <= now() ? visit.submittedAtClient : now();
+    }
+    const ts = now();
+    const revision = (existing?.revision || 0) + 1;
+    const response = tx(db, () => {
+      if (existing) {
+        db.prepare(`UPDATE visits SET data=?, scores=?, overall_pct=?, overall_rating=?, revision=?, status=?, visit_date=?, visit_type=?, previous_visit_id=?,
+          submitted_at=?, submission_due=?, returned_reason=CASE WHEN ?='submitted' THEN NULL ELSE returned_reason END, updated_at=? WHERE id=?`)
+          .run(JSON.stringify(clean), JSON.stringify(scores), scores.overall.pct, scores.overall.rating, revision, status, clean.header.visitDate || null,
+            clean.header.visitType || null, clean.previousVisitId, submittedAt, due, status, ts, id);
+      } else {
+        db.prepare(`INSERT INTO visits(id,facility_id,template_key,status,revision,visit_date,visit_type,previous_visit_id,created_by,data,scores,overall_pct,overall_rating,submitted_at,submission_due,created_at,updated_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .run(id, f.id, clean.templateKey, status, revision, clean.header.visitDate || null, clean.header.visitType || null, clean.previousVisitId, user.id,
+            JSON.stringify(clean), JSON.stringify(scores), scores.overall.pct, scores.overall.rating, submittedAt, due, ts, ts);
+      }
+      // ---- new actions agreed at this visit (Section I)
+      const keep = new Set();
+      for (const a of clean.actions) {
+        if (!a.id) continue;
+        keep.add(a.id);
+        const prev = db.prepare('SELECT * FROM actions WHERE id=?').get(a.id);
+        if (prev && prev.origin_visit_id !== id) continue; // an action can only be edited from the visit that created it
+        if (prev) {
+          db.prepare('UPDATE actions SET item_code=?,gap=?,action=?,responsible=?,level=?,due_date=?,resources=?,updated_at=? WHERE id=?')
+            .run(a.itemCode || null, a.gap || null, a.action || '', a.responsible || null, a.level || null, a.dueDate || null, a.resources || null, ts, a.id);
+        } else {
+          db.prepare('INSERT INTO actions(id,facility_id,origin_visit_id,item_code,gap,action,responsible,level,due_date,resources,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            .run(a.id, f.id, id, a.itemCode || null, a.gap || null, a.action || '', a.responsible || null, a.level || null, a.dueDate || null, a.resources || null, a.status || 'Not started', ts, ts);
+          db.prepare('INSERT INTO action_updates(id,action_id,visit_id,status,comment,at,by_user) VALUES(?,?,?,?,?,?,?)')
+            .run(`${id}:${a.id}:created`, a.id, id, a.status || 'Not started', 'Agreed at visit', clean.header.visitDate || ts, user.id);
+        }
+      }
+      for (const old of db.prepare('SELECT id FROM actions WHERE origin_visit_id=?').all(id)) {
+        const followed = db.prepare('SELECT 1 FROM action_updates WHERE action_id=? AND visit_id<>?').get(old.id, id);
+        if (!keep.has(old.id) && !followed) {
+          db.prepare('DELETE FROM action_updates WHERE action_id=?').run(old.id);
+          db.prepare('DELETE FROM actions WHERE id=?').run(old.id);
+        }
+      }
+      // ---- follow-up of earlier actions (Section B): one history entry per action per visit
+      for (const u of clean.previousActions) {
+        const a = db.prepare('SELECT * FROM actions WHERE id=?').get(u.actionId);
+        if (!a || a.facility_id !== f.id || a.origin_visit_id === id) continue;
+        if (!u.status) continue;
+        db.prepare(`INSERT INTO action_updates(id,action_id,visit_id,status,comment,at,by_user) VALUES(?,?,?,?,?,?,?)
+          ON CONFLICT(id) DO UPDATE SET status=excluded.status, comment=excluded.comment, at=excluded.at`)
+          .run(`${id}:${a.id}:followup`, a.id, id, u.status, u.comment || null, clean.header.visitDate || ts, user.id);
+        db.prepare('UPDATE actions SET status=?, updated_at=? WHERE id=?').run(u.status, ts, a.id);
+      }
+      const changed = existing ? Object.keys(clean).filter((k) => JSON.stringify(clean[k]) !== JSON.stringify(JSON.parse(existing.data)[k])) : ['created'];
+      audit(user, 'visit', id, existing ? 'updated' : 'created', { revision, sections: changed, mutationId });
+      for (const role of ['leadMentor', 'facilityInCharge']) {
+        const before = existing ? JSON.parse(existing.data).signoff?.[role]?.signedAt : null;
+        if (clean.signoff[role]?.signedAt && clean.signoff[role].signedAt !== before) audit(user, 'visit', id, 'signed', { role, name: clean.signoff[role].name, method: clean.signoff[role].method });
+      }
+      if (intent === 'submit') audit(user, 'visit', id, 'submitted', { submittedAt, due, onTime: submittedAt.slice(0, 10) <= due });
+      const resp = { ok: true, id, revision, status, submittedAt, submissionDue: due, overall: scores.overall, piiWarnings: pii };
+      db.prepare('INSERT INTO sync_mutations(mutation_id,visit_id,user_id,response,received_at) VALUES(?,?,?,?,?)').run(mutationId, id, user.id, JSON.stringify(resp), ts);
+      return resp;
+    });
+    return response;
+  }
+
+  function reviewTransition(user, id, kind, body) {
+    const row = db.prepare('SELECT * FROM visits WHERE id=?').get(id);
+    if (!row) throw new HttpError(404, 'Visit not found');
+    const f = facility(row.facility_id);
+    if (!canReview(user, f)) throw new HttpError(403, 'Only the District M&E Officer for this district can review this visit');
+    if (row.status !== 'submitted') throw new HttpError(409, `Visit is ${row.status}; only submitted visits can be reviewed`);
+    const data = JSON.parse(row.data);
+    const ts = now();
+    if (kind === 'return') {
+      if (!body?.reason?.trim()) throw new HttpError(400, 'A reason is required when returning a visit');
+      tx(db, () => {
+        db.prepare("UPDATE visits SET status='returned', returned_reason=?, revision=revision+1, updated_at=? WHERE id=?").run(body.reason, ts, id);
+        audit(user, 'visit', id, 'returned', { reason: body.reason });
+      });
+    } else {
+      const s = body?.signature || {};
+      if (!s.name || !s.signedAt || !(s.image || s.method === 'acknowledgement')) throw new HttpError(400, 'District M&E Officer signature or acknowledgement is required');
+      data.signoff = { ...(data.signoff || {}), districtMEO: { name: s.name, contact: s.contact || null, method: s.method, image: s.image || null, signedAt: s.signedAt, contentHash: visitContentHash(data), userId: user.id } };
+      tx(db, () => {
+        db.prepare("UPDATE visits SET status='approved', data=?, approved_at=?, revision=revision+1, updated_at=? WHERE id=?").run(JSON.stringify(data), ts, ts, id);
+        audit(user, 'visit', id, 'approved', { role: 'districtMEO', name: s.name, method: s.method });
+      });
+    }
+    return visitDto(db.prepare('SELECT * FROM visits WHERE id=?').get(id), user);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dashboards & exports (aggregate only — no staff names or contacts)
+  // ---------------------------------------------------------------------------
+  function quarterOf(d) { const m = Number(d.slice(5, 7)); return `${d.slice(0, 4)}-Q${Math.ceil(m / 3)}`; }
+  function scopedVisits(user, q = {}) {
+    return db.prepare('SELECT v.*, f.district, f.name AS facility_name, f.chiefdom FROM visits v JOIN facilities f ON f.id=v.facility_id ORDER BY v.visit_date')
+      .all().filter((v) => canAccessFacility(user, { id: v.facility_id, district: v.district }))
+      .filter((v) => (!q.district || v.district === q.district) && (!q.status || v.status === q.status));
+  }
+  function dashboard(user, q) {
+    const quarter = q.quarter || quarterOf(today());
+    const facs = facilitiesInScope(user).filter((f) => !q.district || f.district === q.district);
+    const visits = scopedVisits(user, q);
+    const inQ = visits.filter((v) => v.visit_date && quarterOf(v.visit_date) === quarter && v.status !== 'draft');
+    const byDistrict = {};
+    for (const f of facs) (byDistrict[f.district] ||= { district: f.district, facilities: 0, visited: new Set(), visits: 0 }).facilities++;
+    for (const v of inQ) if (byDistrict[v.district]) { byDistrict[v.district].visited.add(v.facility_id); byDistrict[v.district].visits++; }
+    const coverage = Object.values(byDistrict).map((d) => ({ district: d.district, facilities: d.facilities, facilitiesVisited: d.visited.size, visits: d.visits, coveragePct: d.facilities ? d.visited.size / d.facilities : null }));
+
+    const trends = {};
+    for (const v of visits.filter((x) => x.status !== 'draft' && x.overall_pct !== null)) (trends[v.facility_id] ||= { facilityId: v.facility_id, facility: v.facility_name, district: v.district, points: [] }).points.push({ date: v.visit_date, pct: v.overall_pct, rating: v.overall_rating, templateKey: v.template_key });
+    const repeat = Object.values(trends).filter((t) => t.points.length > 1).map((t) => ({ ...t, change: t.points.at(-1).pct - t.points[0].pct }));
+
+    const disc = {}, topics = {};
+    let mentees = { total: 0, female: 0, male: 0 };
+    for (const v of visits.filter((x) => x.status !== 'draft')) {
+      const s = JSON.parse(v.scores); const data = JSON.parse(v.data); const tpl = getTemplate(v.template_key);
+      for (const r of Object.values(s.verification.rows)) {
+        const t = tpl.tracers.find((x) => x.code === r.tracer);
+        const d = (disc[r.tracer] ||= { tracer: r.tracer, name: t.name, valid: 0, accurate: 0, underReported: 0, overReported: 0, bcCompared: 0, bcMatch: 0, reviewFlags: 0 });
+        if (r.status) { d.valid++; if (r.status === 'Accurate') d.accurate++; else if (r.status === 'Under-reported') d.underReported++; else d.overReported++; }
+        if (r.bEqualsC) { d.bcCompared++; if (r.bEqualsC === 'Yes') d.bcMatch++; }
+      }
+      for (const code of new Set(s.verification.flags.map((fl) => fl.code))) disc[code.split('.')[0]].reviewFlags++;
+      for (const ses of data.sessions || []) {
+        const k = ses.topic === 'Other (specify)' ? `Other: ${ses.topicOther || ''}` : ses.topic || '(blank)';
+        const t = (topics[k] ||= { topic: k, sessions: 0, mentees: 0 }); t.sessions++; t.mentees += sessionTotals(ses, data.attendance).total;
+      }
+      const a = attendanceTotals(data.attendance); mentees.total += a.total; mentees.female += a.female; mentees.male += a.male;
+    }
+    const fids = new Set(facs.map((f) => f.id));
+    const overdue = db.prepare("SELECT a.*, f.name AS facility, f.district FROM actions a JOIN facilities f ON f.id=a.facility_id WHERE a.status NOT IN ('Completed','Dropped') AND a.due_date < ? ORDER BY a.due_date")
+      .all(today()).filter((a) => fids.has(a.facility_id))
+      .map((a) => ({ id: a.id, facility: a.facility, district: a.district, itemCode: a.item_code, action: a.action, level: a.level, dueDate: a.due_date, status: a.status, daysOverdue: Math.round((Date.parse(today()) - Date.parse(a.due_date)) / 864e5) }));
+    const timeliness = { onTime: 0, late: 0, pendingOverdue: 0, pendingWithinDeadline: 0 };
+    for (const v of visits) {
+      if (v.submitted_at) timeliness[v.submitted_at.slice(0, 10) <= v.submission_due ? 'onTime' : 'late']++;
+      else if (v.submission_due) timeliness[v.submission_due < today() ? 'pendingOverdue' : 'pendingWithinDeadline']++;
+    }
+    const workflow = {}; for (const v of visits) workflow[v.status] = (workflow[v.status] || 0) + 1;
+    return { quarter, coverage, repeatVisitTrends: repeat, discrepancies: Object.values(disc), coachingTopics: Object.values(topics).sort((a, b) => b.sessions - a.sessions), mentees, overdueActions: overdue, submissionTimeliness: timeliness, workflow };
+  }
+
+  const csvCell = (v) => { let s = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const toCsv = (rows) => '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  function exportCsv(user, kind, q) {
+    const visits = scopedVisits(user, q).filter((v) => v.status !== 'draft' || q.includeDrafts === '1');
+    const rows = [];
+    if (kind === 'visits') {
+      const tplCodes = getTemplate('HMIS-CM@1.0').domains.map((d) => d.code);
+      rows.push(['visit_id', 'template', 'status', 'district', 'chiefdom', 'facility', 'mfl_code', 'dhis2_uid', 'visit_date', 'visit_type', 'reporting_months', 'staff_mentored', 'female', 'male', ...tplCodes.map((c) => `${c}_pct`), 'overall_points', 'overall_max', 'overall_pct', 'overall_rating', 'dv_ab_valid', 'dv_ab_accurate', 'dv_bc_compared', 'dv_bc_match', 'submission_due', 'submitted_at', 'approved_at']);
+      for (const v of visits) {
+        const d = JSON.parse(v.data), s = JSON.parse(v.scores), a = attendanceTotals(d.attendance), sm = s.verification.summary;
+        rows.push([v.id, v.template_key, v.status, v.district, v.chiefdom, v.facility_name, d.header.mflCode, d.header.dhis2OrgUnit, v.visit_date, v.visit_type, (d.header.reportingMonths || []).join(' '), a.total, a.female, a.male,
+          ...tplCodes.map((c) => s.domains.find((x) => x.code === c)?.pct ?? ''), s.overall.points, s.overall.max, s.overall.pct ?? '', s.overall.rating ?? 'Not scored', sm.abValid, sm.abAccurate, sm.bcCompared, sm.bcMatch, v.submission_due, v.submitted_at, v.approved_at]);
+      }
+    } else if (kind === 'items') {
+      rows.push(['visit_id', 'district', 'facility', 'visit_date', 'item_code', 'response', 'points', 'max', 'auto_coverage', 'findings']);
+      for (const v of visits) { const d = JSON.parse(v.data), s = JSON.parse(v.scores); for (const [code, it] of Object.entries(s.items)) rows.push([v.id, v.district, v.facility_name, v.visit_date, code, it.response ?? (it.state === 'unscored' ? 'Not scored' : ''), it.points ?? '', it.max ?? '', it.auto?.coverage ?? '', d.assessment?.[code]?.findings ?? '']); }
+    } else if (kind === 'verification') {
+      rows.push(['visit_id', 'district', 'facility', 'visit_date', 'code', 'month', 'A_recount', 'B_summary', 'C_dhis2', 'C_source', 'vf_a_b', 'vf_a_c', 'b_equals_c', 'status', 'notes', 'reason']);
+      for (const v of visits) { const d = JSON.parse(v.data), s = JSON.parse(v.scores); for (const r of Object.values(s.verification.rows)) { const raw = d.verification?.[r.code] || {}; rows.push([v.id, v.district, v.facility_name, v.visit_date, r.code, raw.month, r.a, r.b, r.c, raw.cSource?.type || (r.c !== null ? 'manual' : ''), r.vfAB, r.vfAC, r.bEqualsC, r.status, r.notes.join('; '), raw.reason]); } }
+    } else if (kind === 'actions') {
+      rows.push(['action_id', 'district', 'facility', 'origin_visit_id', 'item_code', 'gap', 'action', 'responsible', 'level', 'due_date', 'status', 'effective_status', 'updates']);
+      const fids = new Set(facilitiesInScope(user).filter((f) => !q.district || f.district === q.district).map((f) => f.id));
+      for (const a of db.prepare('SELECT a.*, f.name AS facility, f.district FROM actions a JOIN facilities f ON f.id=a.facility_id ORDER BY f.district, f.name, a.due_date').all().filter((x) => fids.has(x.facility_id))) {
+        const h = actionWithHistory(a);
+        rows.push([a.id, a.district, a.facility, a.origin_visit_id, a.item_code, a.gap, a.action, a.responsible, a.level, a.due_date, a.status, h.effectiveStatus, h.history.map((x) => `${x.at.slice(0, 10)} ${x.status}${x.comment ? ' (' + x.comment + ')' : ''}`).join(' | ')]);
+      }
+    } else if (kind === 'coaching') {
+      rows.push(['visit_id', 'district', 'facility', 'visit_date', 'session', 'topic', 'method', 'male', 'female', 'total', 'demonstrated', 'key_issues']);
+      for (const v of visits) { const d = JSON.parse(v.data); (d.sessions || []).forEach((s, i) => { const t = sessionTotals(s, d.attendance); rows.push([v.id, v.district, v.facility_name, v.visit_date, i + 1, s.topic === 'Other (specify)' ? `Other: ${s.topicOther || ''}` : s.topic, s.method, t.male, t.female, t.total, s.demonstrated, s.keyIssues]); }); }
+    } else if (kind === 'attendance') {
+      // restricted: only rows for visits whose contacts the user may see
+      rows.push(['visit_id', 'district', 'facility', 'visit_date', 'name', 'cadre', 'sex', 'hmis_role', 'phone', 'sessions', 'acknowledged']);
+      let allowed = 0;
+      for (const v of visits) {
+        if (!canSeeRestricted(user, v, { id: v.facility_id, district: v.district })) continue;
+        allowed++;
+        const d = JSON.parse(v.data);
+        for (const p of (d.attendance || []).filter((x) => x.name)) rows.push([v.id, v.district, v.facility_name, v.visit_date, p.name, p.cadre, p.sex, p.hmisRole, p.phone, (p.sessions || []).map((sid) => d.sessions.findIndex((s) => s.id === sid) + 1).join(' '), p.ack?.signedAt ? 'yes' : 'no']);
+      }
+      if (!allowed && visits.length) throw new HttpError(403, 'Attendance registers contain staff contact details and are restricted to the visit team, the district M&E Officer and DPPI administrators');
+      audit(user, 'export', 'attendance', 'exported', { rows: rows.length - 1, district: q.district || null });
+    } else throw new HttpError(404, 'Unknown export');
+    audit(user, 'export', kind, 'exported', { rows: rows.length - 1 });
+    return toCsv(rows);
+  }
+
+  // ---------------------------------------------------------------------------
+  // HTTP
+  // ---------------------------------------------------------------------------
+  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+  function serveStatic(req, res, pathname) {
+    let base = path.join(ROOT, 'public'), rel = pathname;
+    if (pathname.startsWith('/shared/')) { base = path.join(ROOT, 'shared'); rel = pathname.slice(7); }
+    if (rel === '/') rel = '/index.html';
+    const file = path.normalize(path.join(base, rel));
+    if (!file.startsWith(base) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return false;
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+    fs.createReadStream(file).pipe(res);
+    return true;
+  }
+  const readBody = (req) => new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', (c) => { size += c.length; if (size > 15e6) { reject(new HttpError(413, 'Payload too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(new HttpError(400, 'Invalid JSON')); } });
+  });
+  function authenticate(req) {
+    const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
+    if (!m) throw new HttpError(401, 'Sign in required');
+    const t = db.prepare('SELECT * FROM auth_tokens WHERE token=?').get(crypto.createHash('sha256').update(m[1]).digest('hex'));
+    if (!t || t.expires_at < now()) throw new HttpError(401, 'Session expired — sign in again');
+    return userRow(db.prepare('SELECT * FROM users WHERE id=?').get(t.user_id));
+  }
+
+  const routes = [];
+  const route = (method, pattern, handler, opts = {}) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), handler, opts });
+
+  route('POST', '/api/login', async (req) => {
+    const { username, password } = await readBody(req);
+    const u = db.prepare('SELECT * FROM users WHERE username=?').get(String(username || '').toLowerCase());
+    if (!u || hashPassword(String(password || ''), u.pw_salt).hash !== u.pw_hash) { audit(null, 'auth', String(username), 'login_failed'); throw new HttpError(401, 'Wrong username or password'); }
+    const token = crypto.randomBytes(32).toString('base64url');
+    db.prepare('INSERT INTO auth_tokens(token,user_id,expires_at) VALUES(?,?,?)').run(crypto.createHash('sha256').update(token).digest('hex'), u.id, new Date(Date.now() + 30 * 864e5).toISOString());
+    audit(u, 'auth', u.id, 'login');
+    return { token, user: userRow(u) };
+  }, { public: true });
+
+  route('GET', '/api/health', () => ({ ok: true, time: now(), dhis2: dhis2Status() }), { public: true });
+
+  route('GET', '/api/bootstrap', (req, user) => {
+    const facs = facilitiesInScope(user);
+    const templates = db.prepare('SELECT key, active FROM templates').all();
+    const history = {};
+    for (const f of facs) history[f.id] = facilityHistory(f.id);
+    return {
+      user: { ...user, roleLabel: ROLE_LABELS[user.role] }, serverTime: now(), holidays: HOLIDAYS, dhis2: dhis2Status(),
+      activeTemplateKey: templates.find((t) => t.active)?.key,
+      templates: Object.fromEntries(templates.map((t) => [t.key, templateWithDecisions(t.key)])),
+      facilities: facs.map((f) => ({ id: f.id, name: f.name, district: f.district, chiefdom: f.chiefdom, type: f.type, ownership: f.ownership, mflCode: f.mfl_code, dhis2Uid: f.dhis2_uid, lat: f.lat, lng: f.lng })),
+      history,
+    };
+  });
+
+  route('GET', '/api/visits', (req, user, p, q) => scopedVisits(user, q).map((v) => ({ ...summary(v), facility: v.facility_name, district: v.district })));
+  route('GET', '/api/visits/:id', (req, user, p) => {
+    const row = db.prepare('SELECT * FROM visits WHERE id=?').get(p.id);
+    if (!row || !canAccessFacility(user, facility(row.facility_id))) throw new HttpError(404, 'Visit not found');
+    return visitDto(row, user);
+  });
+  route('PUT', '/api/visits/:id', async (req, user, p) => saveVisit(user, p.id, await readBody(req)));
+  route('POST', '/api/visits/:id/return', async (req, user, p) => reviewTransition(user, p.id, 'return', await readBody(req)));
+  route('POST', '/api/visits/:id/approve', async (req, user, p) => reviewTransition(user, p.id, 'approve', await readBody(req)));
+  route('GET', '/api/visits/:id/report', (req, user, p) => {
+    const row = db.prepare('SELECT * FROM visits WHERE id=?').get(p.id);
+    const f = row && facility(row.facility_id);
+    if (!row || !canAccessFacility(user, f)) throw new HttpError(404, 'Visit not found');
+    const restricted = canSeeRestricted(user, row, f);
+    audit(user, 'visit', p.id, 'report_viewed', { restricted });
+    return { html: renderReport(visitDto(row, user), getTemplate(row.template_key), { restricted, holidays: HOLIDAYS, today: today() }) };
+  }, { html: true });
+  route('GET', '/api/visits/:id/audit', (req, user, p) => {
+    const row = db.prepare('SELECT * FROM visits WHERE id=?').get(p.id);
+    if (!row || !(canReview(user, facility(row.facility_id)) || row.created_by === user.id)) throw new HttpError(403, 'Not allowed');
+    return db.prepare('SELECT a.at, a.event, a.detail, u.name AS user FROM audit_log a LEFT JOIN users u ON u.id=a.user_id WHERE entity_id=? ORDER BY a.id').all(p.id).map((r) => ({ ...r, detail: r.detail && JSON.parse(r.detail) }));
+  });
+  route('GET', '/api/facilities/:id/history', (req, user, p) => {
+    if (!canAccessFacility(user, facility(p.id))) throw new HttpError(404, 'Facility not found');
+    return facilityHistory(p.id);
+  });
+  route('GET', '/api/dashboard', (req, user, p, q) => dashboard(user, q));
+  route('GET', '/api/export/:kind', (req, user, p, q) => {
+    if (user.role === 'national_viewer' && p.kind.replace(/\.csv$/, '') === 'attendance') throw new HttpError(403, 'Attendance export is restricted');
+    return exportCsv(user, p.kind.replace(/\.csv$/, ''), q);
+  }, { csv: true });
+  route('GET', '/api/dhis2/values', async (req, user, p, q) => {
+    const f = facility(q.facilityId);
+    if (!canAccessFacility(user, f)) throw new HttpError(404, 'Facility not found');
+    const months = String(q.months || '').split(',').filter((m) => /^\d{4}-\d{2}$/.test(m));
+    const tpl = getTemplate(q.templateKey || 'HMIS-CM@1.0');
+    const r = await fetchFacilityValues(f, months, tpl);
+    if (r.available) {
+      tx(db, () => {
+        for (const [code, byM] of Object.entries(r.tracers)) for (const [m, v] of Object.entries(byM))
+          db.prepare('INSERT OR REPLACE INTO dhis2_values VALUES(?,?,?,?,?,?)').run(f.id, m.replace('-', ''), code, v, r.source, r.fetchedAt);
+        for (const [m, v] of Object.entries(r.reportingRates)) db.prepare('INSERT OR REPLACE INTO dhis2_values VALUES(?,?,?,?,?,?)').run(f.id, m.replace('-', ''), 'REPORTING_RATE', v, r.source, r.fetchedAt);
+      });
+      audit(user, 'dhis2', f.id, 'fetched', { months, source: r.source });
+    }
+    return r;
+  });
+  route('GET', '/api/templates', (req, user) => db.prepare('SELECT key,status,active,loaded_at FROM templates').all().map((t) => ({ ...t, decisions: db.prepare('SELECT * FROM twg_decisions WHERE template_key=?').all(t.key), visits: db.prepare('SELECT COUNT(*) n FROM visits WHERE template_key=?').get(t.key).n })));
+  route('POST', '/api/templates/:key/decisions', async (req, user, p) => {
+    if (user.role !== 'national_admin') throw new HttpError(403, 'Only DPPI administrators record TWG decisions');
+    if (!getTemplate(decodeURIComponent(p.key))) throw new HttpError(404, 'Unknown template');
+    const b = await readBody(req);
+    if (!b.topic || !b.decision) throw new HttpError(400, 'topic and decision are required');
+    const id = uuid();
+    db.prepare('INSERT INTO twg_decisions VALUES(?,?,?,?,?,?,?,?,?)').run(id, decodeURIComponent(p.key), b.topic, b.decision, b.detail || null, b.meetingDate || null, b.reference || null, user.id, now());
+    audit(user, 'template', decodeURIComponent(p.key), 'twg_decision', b);
+    return { id };
+  });
+  route('POST', '/api/templates/:key/activate', (req, user, p) => {
+    if (user.role !== 'national_admin') throw new HttpError(403, 'Only DPPI administrators change the active template');
+    const key = decodeURIComponent(p.key);
+    if (!getTemplate(key)) throw new HttpError(404, 'Unknown template');
+    tx(db, () => { db.prepare('UPDATE templates SET active=0').run(); db.prepare('UPDATE templates SET active=1 WHERE key=?').run(key); audit(user, 'template', key, 'activated'); });
+    return { active: key };
+  });
+
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    const send = (status, body, type = 'application/json; charset=utf-8', extra = {}) => {
+      res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra });
+      res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
+    };
+    try {
+      if (!url.pathname.startsWith('/api/')) {
+        if (req.method === 'GET' && serveStatic(req, res, url.pathname)) return;
+        return send(404, { error: 'Not found' });
+      }
+      for (const r of routes) {
+        const m = r.re.exec(url.pathname);
+        if (!m || r.method !== req.method) continue;
+        const user = r.opts.public ? null : authenticate(req);
+        const out = await r.handler(req, user, m.groups || {}, Object.fromEntries(url.searchParams));
+        if (r.opts.csv) return send(200, out, 'text/csv; charset=utf-8', { 'Content-Disposition': `attachment; filename="hmis-${m.groups.kind.replace(/\.csv$/, '')}-${today()}.csv"` });
+        if (r.opts.html && url.searchParams.get('format') === 'html') return send(200, out.html, 'text/html; charset=utf-8');
+        return send(200, out);
+      }
+      send(404, { error: 'Not found' });
+    } catch (e) {
+      if (!(e instanceof HttpError)) console.error(e);
+      send(e.status || 500, { error: e.message, ...(e.extra || {}) });
+    }
+  });
+  return { server, db, hashPassword };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { server } = createApp();
+  const port = Number(process.env.PORT || 8080);
+  server.listen(port, () => console.log(`HMIS mentorship server on http://localhost:${port}  (DHIS2: ${dhis2Status().mode})`));
+}

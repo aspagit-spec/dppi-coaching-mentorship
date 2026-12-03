@@ -1,0 +1,333 @@
+{
+  "_comment": "Synthetic acceptance scenarios. Each is filled into a copy of the workbook, recalculated by LibreOffice, and compared field-by-field with the app's engine (tests/workbook-parity.test.js).",
+  "scenarios": [
+    {
+      "name": "mixed responses with N/A and pending, partial verification coverage",
+      "assessment": {
+        "C1.1": "Yes",
+        "C1.2": "Partial",
+        "C1.3": "No",
+        "C1.4": "N/A",
+        "C2.1": "Yes",
+        "C2.2": "Yes",
+        "C2.3": "Partial",
+        "C3.1": "Yes",
+        "C3.2": "No",
+        "C3.3": "Partial",
+        "C3.4": "Yes",
+        "C4.1": "No",
+        "C4.2": "Partial",
+        "C4.3": "Yes",
+        "C4.4": "N/A",
+        "C5.1": "Yes",
+        "C5.2": "Yes",
+        "C5.3": "Partial",
+        "C5.4": "No",
+        "C5.5": "No",
+        "C5.6": "N/A",
+        "C6.1": "Yes",
+        "C6.2": "Yes",
+        "C6.3": "Yes",
+        "C6.4": "Partial",
+        "C7.1": "Yes",
+        "C7.2": "Partial",
+        "C7.3": "No",
+        "C7.5": "N/A",
+        "C7.6": "Yes",
+        "C7.7": "Yes",
+        "C7.8": "N/A",
+        "C8.1": "Yes",
+        "C8.2": "No",
+        "C8.3": "No",
+        "C8.4": "Partial"
+      },
+      "verification": {
+        "DV1.1": {
+          "a": 46,
+          "b": 50,
+          "c": 50
+        },
+        "DV1.2": {
+          "a": 60,
+          "b": 50,
+          "c": 50
+        },
+        "DV1.3": {
+          "a": 41,
+          "b": 40,
+          "c": 39
+        },
+        "DV2.1": {
+          "a": 12,
+          "b": 12,
+          "c": 12
+        }
+      }
+    },
+    {
+      "name": "all-N/A domain (C6) and all-N/A domain with auto item unscored (C4 no verification)",
+      "assessment": {
+        "C1.1": "Yes",
+        "C1.2": "Yes",
+        "C1.3": "Yes",
+        "C1.4": "Yes",
+        "C2.1": "No",
+        "C2.2": "No",
+        "C2.3": "No",
+        "C2.4": "No",
+        "C3.1": "Partial",
+        "C3.2": "Partial",
+        "C3.3": "Partial",
+        "C3.4": "Partial",
+        "C4.1": "N/A",
+        "C4.2": "N/A",
+        "C4.3": "N/A",
+        "C4.4": "N/A",
+        "C5.1": "Yes",
+        "C5.2": "No",
+        "C5.3": "Yes",
+        "C5.4": "No",
+        "C5.5": "Yes",
+        "C5.6": "No",
+        "C6.1": "N/A",
+        "C6.2": "N/A",
+        "C6.3": "N/A",
+        "C6.4": "N/A",
+        "C7.1": "Yes",
+        "C7.2": "Yes",
+        "C7.3": "Yes",
+        "C7.5": "Yes",
+        "C7.6": "Yes",
+        "C7.7": "Yes",
+        "C7.8": "Yes",
+        "C8.1": "N/A",
+        "C8.2": "N/A",
+        "C8.3": "N/A",
+        "C8.4": "N/A"
+      },
+      "verification": {}
+    },
+    {
+      "name": "exact 50% and 80% domain boundaries; 79% just below",
+      "assessment": {
+        "C1.1": "Yes",
+        "C1.2": "No",
+        "C1.3": "Partial",
+        "C1.4": "Partial",
+        "C2.1": "Yes",
+        "C2.2": "Yes",
+        "C2.3": "Yes",
+        "C2.4": "Partial",
+        "C3.1": "Partial",
+        "C3.2": "Partial",
+        "C3.3": "No",
+        "C3.4": "Yes",
+        "C4.1": "Yes",
+        "C4.2": "Yes",
+        "C4.3": "Yes",
+        "C4.4": "Partial",
+        "C5.1": "Yes",
+        "C5.2": "Yes",
+        "C5.3": "Yes",
+        "C5.4": "Partial",
+        "C5.5": "Partial",
+        "C5.6": "N/A",
+        "C6.1": "Yes",
+        "C6.2": "Yes",
+        "C6.3": "Partial",
+        "C6.4": "Partial",
+        "C7.1": "Yes",
+        "C7.2": "Yes",
+        "C7.3": "Yes",
+        "C7.5": "Yes",
+        "C7.6": "Yes",
+        "C7.7": "Partial",
+        "C7.8": "Yes",
+        "C8.1": "Partial",
+        "C8.2": "Partial",
+        "C8.3": "Partial",
+        "C8.4": "Partial"
+      },
+      "verification": {
+        "DV1.1": {
+          "a": 9,
+          "b": 10,
+          "c": 10
+        },
+        "DV1.2": {
+          "a": 11,
+          "b": 10,
+          "c": 10
+        },
+        "DV1.3": {
+          "a": 99,
+          "b": 110,
+          "c": 110
+        },
+        "DV2.1": {
+          "a": 99,
+          "b": 90,
+          "c": 90
+        },
+        "DV2.2": {
+          "a": 63,
+          "b": 70,
+          "c": 70
+        }
+      }
+    },
+    {
+      "name": "overall exactly 50% (all Partial; C4.5 Yes, C7.4 No)",
+      "assessment": {
+        "C1.1": "Partial",
+        "C1.2": "Partial",
+        "C1.3": "Partial",
+        "C1.4": "Partial",
+        "C2.1": "Partial",
+        "C2.2": "Partial",
+        "C2.3": "Partial",
+        "C2.4": "Partial",
+        "C3.1": "Partial",
+        "C3.2": "Partial",
+        "C3.3": "Partial",
+        "C3.4": "Partial",
+        "C4.1": "Partial",
+        "C4.2": "Partial",
+        "C4.3": "Partial",
+        "C4.4": "Partial",
+        "C5.1": "Partial",
+        "C5.2": "Partial",
+        "C5.3": "Partial",
+        "C5.4": "Partial",
+        "C5.5": "Partial",
+        "C5.6": "Partial",
+        "C6.1": "Partial",
+        "C6.2": "Partial",
+        "C6.3": "Partial",
+        "C6.4": "Partial",
+        "C7.1": "Partial",
+        "C7.2": "Partial",
+        "C7.3": "Partial",
+        "C7.5": "Partial",
+        "C7.6": "Partial",
+        "C7.7": "Partial",
+        "C7.8": "Partial",
+        "C8.1": "Partial",
+        "C8.2": "Partial",
+        "C8.3": "Partial",
+        "C8.4": "Partial"
+      },
+      "verification": {
+        "DV1.1": {
+          "a": 10,
+          "b": 10,
+          "c": 11
+        },
+        "DV2.1": {
+          "a": 30,
+          "b": 30,
+          "c": 30
+        }
+      }
+    },
+    {
+      "name": "overall exactly 80%",
+      "assessment": {
+        "C1.1": "Yes",
+        "C1.2": "Yes",
+        "C1.3": "Yes",
+        "C1.4": "Yes",
+        "C2.1": "Yes",
+        "C2.2": "Yes",
+        "C2.3": "Yes",
+        "C2.4": "Yes",
+        "C3.1": "Yes",
+        "C3.2": "Yes",
+        "C3.3": "Yes",
+        "C3.4": "Yes",
+        "C4.1": "No",
+        "C4.2": "No",
+        "C4.3": "No",
+        "C4.4": "No",
+        "C5.1": "No",
+        "C5.2": "No",
+        "C5.3": "Yes",
+        "C5.4": "Yes",
+        "C5.5": "Yes",
+        "C5.6": "Yes",
+        "C6.1": "Yes",
+        "C6.2": "Yes",
+        "C6.3": "Yes",
+        "C6.4": "Yes",
+        "C7.1": "N/A",
+        "C7.2": "N/A",
+        "C7.3": "N/A",
+        "C7.5": "N/A",
+        "C7.6": "N/A",
+        "C7.7": "N/A",
+        "C7.8": "N/A",
+        "C8.1": "Yes",
+        "C8.2": "Yes",
+        "C8.3": "Yes",
+        "C8.4": "Yes"
+      },
+      "verification": {}
+    },
+    {
+      "name": "verification edge cases: missing, explicit zeros, positive vs zero, 0=0 match, partial coverage",
+      "assessment": {},
+      "verification": {
+        "DV1.1": {
+          "a": null,
+          "b": 50,
+          "c": 50
+        },
+        "DV1.2": {
+          "a": 40,
+          "b": null,
+          "c": 40
+        },
+        "DV1.3": {
+          "a": 5,
+          "b": 0,
+          "c": 0
+        },
+        "DV2.1": {
+          "a": 0,
+          "b": 0,
+          "c": 0
+        },
+        "DV2.2": {
+          "a": 0,
+          "b": 10,
+          "c": 10
+        },
+        "DV2.3": {
+          "a": 10,
+          "b": 10,
+          "c": null
+        },
+        "DV3.1": {
+          "a": 100,
+          "b": 100,
+          "c": 100
+        },
+        "DV3.2": {
+          "a": 100,
+          "b": 100,
+          "c": 99
+        },
+        "DV3.3": {
+          "a": 100,
+          "b": 100,
+          "c": 100
+        },
+        "DV4.1": {
+          "a": 100,
+          "b": 100,
+          "c": 100
+        }
+      }
+    }
+  ]
+}

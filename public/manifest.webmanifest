@@ -1,0 +1,10 @@
+{
+  "name": "HMIS Coaching and Mentorship Tool",
+  "short_name": "HMIS Mentor",
+  "description": "MoHS Sierra Leone — DPPI / HMIS Unit facility coaching and mentorship visits",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d5c3a",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
