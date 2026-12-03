@@ -32,7 +32,9 @@ async function main() {
       if (fresh) {
         const statusChanged = fresh.status !== S.rec.status || fresh.sync?.state !== S.rec.sync?.state;
         const sameContent = fresh.localUpdatedAt === S.rec.localUpdatedAt;
-        if (sameContent) S.rec = fresh;
+        // Update in place: open dialogs and handlers hold a reference to S.rec, and replacing the
+        // object would send their changes (e.g. a signature) to a stale copy.
+        if (sameContent) { for (const k of Object.keys(S.rec)) if (!(k in fresh)) delete S.rec[k]; Object.assign(S.rec, fresh); }
         else Object.assign(S.rec, { sync: fresh.sync, serverRevision: fresh.serverRevision, status: fresh.status, submittedAt: fresh.submittedAt, submissionDue: fresh.submissionDue });
         renderVisitChrome();
         if (statusChanged && $('#vbody')) renderTab();
@@ -570,7 +572,9 @@ const ACTIONS = {
   async ackPerson(t, rec) {
     const p = rec.attendance[+t.dataset.i];
     const r = await signatureDialog({ title: `Attendance — ${p.name}`, name: p.name, showContact: false, ackText: 'I attended this mentorship visit.' });
-    if (r) { p.ack = { method: r.method, image: r.image, signedAt: r.signedAt }; rerender(); }
+    const cur = S.rec?.id === rec.id ? S.rec : rec;
+    const person = cur.attendance.find((x) => x.id === p.id);
+    if (r && person) { person.ack = { method: r.method, image: r.image, signedAt: r.signedAt }; rerender(); }
   },
   addLine(t, rec) { (rec.findings[t.dataset.key] ||= []).push(''); rerender(); },
   gps(t, rec) {
@@ -603,7 +607,9 @@ const ACTIONS = {
     const defaults = role === 'leadMentor' ? { name: S.session.user.name, contact: S.session.user.phone || '' } : { name: rec.header.inChargeName, contact: rec.header.inChargePhone };
     const r = await signatureDialog({ title: role === 'leadMentor' ? 'Lead mentor sign-off' : 'Facility in-charge sign-off', ...defaults });
     if (!r) return;
-    rec.signoff[role] = { ...r, contentHash: E.visitContentHash(rec), userId: role === 'leadMentor' ? S.session.user.id : null };
+    const cur = S.rec?.id === rec.id ? S.rec : rec;
+    cur.signoff ||= {};
+    cur.signoff[role] = { ...r, contentHash: E.visitContentHash(cur), userId: role === 'leadMentor' ? S.session.user.id : null };
     rerender();
   },
   async submit(t, rec, tpl) {
