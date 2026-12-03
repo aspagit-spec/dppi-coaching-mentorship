@@ -12,7 +12,7 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 const canReview = () => ['district_reviewer', 'national_admin'].includes(S.session?.user.role);
 
 // ---------------------------------------------------------------------------
@@ -460,9 +460,10 @@ function tabC(rec, tpl) {
 
 // ---- Data verification ----------------------------------------------------------
 function dvSummary(s, tpl) {
-  const sm = s.verification.summary, a = s.auto;
-  return `<div class="kpis"><div><span>Register vs summary form (A vs B)</span><b>${E.fmtPct(sm.abPct)}</b><small>${sm.abAccurate} accurate of ${sm.abValid} valid · ${sm.abValid} of ${sm.totalIndicatorMonths} indicator-months evaluated</small><small>C4.5 → <b>${esc(a['C4.5'].response || 'Not scored')}</b></small></div>
-    <div><span>Summary form vs DHIS2 (B = C)</span><b>${E.fmtPct(sm.bcPct)}</b><small>${sm.bcMatch} match of ${sm.bcCompared} compared · ${sm.bcCompared} of ${sm.totalIndicatorMonths} indicator-months evaluated</small><small>C7.4 → <b>${esc(a['C7.4'].response || 'Not scored')}</b></small></div></div>
+  const sm = s.verificationAll, a = s.auto;
+  const basis = sm.addedIndicatorMonths ? ` (${sm.tracerIndicatorMonths} tracer + ${sm.addedIndicatorMonths} added)` : '';
+  return `<div class="kpis"><div><span>Register vs summary form (A vs B)</span><b>${E.fmtPct(sm.abPct)}</b><small>${sm.abAccurate} accurate of ${sm.abValid} valid · ${sm.abValid} of ${sm.totalIndicatorMonths} indicator-months evaluated${basis}</small><small>C4.5 → <b>${esc(a['C4.5'].response || 'Not scored')}</b></small></div>
+    <div><span>Summary form vs DHIS2 (B = C)</span><b>${E.fmtPct(sm.bcPct)}</b><small>${sm.bcMatch} match of ${sm.bcCompared} compared · ${sm.bcCompared} of ${sm.totalIndicatorMonths} indicator-months evaluated${basis}</small><small>C7.4 → <b>${esc(a['C7.4'].response || 'Not scored')}</b></small></div></div>
     ${s.verification.flags.length ? `<p class="warn-text">Flagged for review: ${s.verification.flags.map((f) => esc(f.code)).join(', ')} (positive recount against a reported zero).</p>` : ''}`;
 }
 function tabDV(rec, tpl) {
@@ -486,7 +487,7 @@ function extraIndicatorsCard(rec, tpl, s) {
   const list = rec.extraIndicators || [];
   const xs = s.extraVerification;
   return `<section class="card" id="dv-extra"><div class="row-between"><h3>Additional indicators / data elements</h3>${editable(rec) ? '<button type="button" data-act="addIndicator">+ Add indicator</button>' : ''}</div>
-    <p class="small muted">Add any other indicator or data element you verified at this facility. The same checks apply (VF, accuracy, B = C). Added indicators are shown in the report and exports but are <b>not</b> counted in C4.5 or C7.4, so scores stay comparable between visits. Enter the DHIS2 data element UID to let <b>Fetch from DHIS2</b> fill column C.</p>
+    <p class="small muted">Add any other indicator or data element you verified at this facility. The same checks apply (VF, accuracy, B = C). Added indicators <b>are counted</b> in C4.5 and C7.4 together with the tracers, and appear in the report and exports. Enter the DHIS2 data element UID to let <b>Fetch from DHIS2</b> fill column C.</p>
     ${list.length && xs.summary.totalIndicatorMonths ? `<p class="small">Added indicators: register vs summary <b>${E.fmtPct(xs.summary.abPct)}</b> (${xs.summary.abAccurate} of ${xs.summary.abValid}) · summary vs DHIS2 <b>${E.fmtPct(xs.summary.bcPct)}</b> (${xs.summary.bcMatch} of ${xs.summary.bcCompared})</p>` : ''}
     ${list.length ? '' : '<p class="muted">No added indicators.</p>'}
     ${list.map((ind, i) => { const x = xs.indicators[i]; return `<div class="item"><div class="row-between"><b>X${i + 1}. ${esc(ind.name || 'New indicator')}</b>${editable(rec) ? `<button type="button" class="link danger" data-act="delIndicator" data-i="${i}">Remove</button>` : ''}</div>

@@ -132,9 +132,10 @@ function autoResponse(numer, denom, tpl) {
   return 'No';
 }
 
-/** C4.5 and C7.4 automatic responses with coverage. */
-export function computeAutoItems(verif, tpl) {
-  const s = verif.summary;
+/** C4.5 and C7.4 automatic responses with coverage. `summary` defaults to the template tracers only;
+ *  computeScores passes the combined summary (tracers + indicators added at the visit). */
+export function computeAutoItems(verif, tpl, summary = verif.summary) {
+  const s = summary;
   const out = {};
   for (const [code, cfg] of Object.entries(tpl.verification.autoItems)) {
     const [n, d] = cfg.basis === 'verification_accuracy' ? [s.abAccurate, s.abValid] : [s.bcMatch, s.bcCompared];
@@ -158,7 +159,12 @@ export function computeAutoItems(verif, tpl) {
 
 export function computeScores(visit, tpl) {
   const verif = computeVerification(visit.verification, tpl);
-  const auto = computeAutoItems(verif, tpl);
+  const extra = computeExtraVerification(visit.extraIndicators, tpl);
+  // C4.5 / C7.4 are scored on every verified indicator-month: template tracers plus added indicators.
+  const combined = summarise([...Object.values(verif.rows), ...extra.indicators.flatMap((x) => x.rows)], tpl);
+  combined.tracerIndicatorMonths = verif.summary.totalIndicatorMonths;
+  combined.addedIndicatorMonths = extra.summary.totalIndicatorMonths;
+  const auto = computeAutoItems(verif, tpl, combined);
   const items = {};
   const domains = [];
   let P = 0, M = 0, pendingAll = 0;
@@ -181,7 +187,8 @@ export function computeScores(visit, tpl) {
     domains,
     overall: { points: P, max: M, pct: M ? P / M : null, rating: rating(P, M, tpl), pending: pendingAll },
     verification: verif,
-    extraVerification: computeExtraVerification(visit.extraIndicators, tpl),
+    extraVerification: extra,
+    verificationAll: combined,
     auto,
   };
 }

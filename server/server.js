@@ -304,7 +304,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       const tplCodes = getTemplate('HMIS-CM@1.0').domains.map((d) => d.code);
       rows.push(['visit_id', 'template', 'status', 'district', 'chiefdom', 'facility', 'mfl_code', 'dhis2_uid', 'visit_date', 'visit_type', 'reporting_months', 'staff_mentored', 'female', 'male', ...tplCodes.map((c) => `${c}_pct`), 'overall_points', 'overall_max', 'overall_pct', 'overall_rating', 'dv_ab_valid', 'dv_ab_accurate', 'dv_bc_compared', 'dv_bc_match', 'submission_due', 'submitted_at', 'approved_at']);
       for (const v of visits) {
-        const d = JSON.parse(v.data), s = JSON.parse(v.scores), a = attendanceTotals(d.attendance), sm = s.verification.summary;
+        const d = JSON.parse(v.data), s = JSON.parse(v.scores), a = attendanceTotals(d.attendance), sm = s.verificationAll || s.verification.summary;
         rows.push([v.id, v.template_key, v.status, v.district, v.chiefdom, v.facility_name, d.header.mflCode, d.header.dhis2OrgUnit, v.visit_date, v.visit_type, (d.header.reportingMonths || []).join(' '), a.total, a.female, a.male,
           ...tplCodes.map((c) => s.domains.find((x) => x.code === c)?.pct ?? ''), s.overall.points, s.overall.max, s.overall.pct ?? '', s.overall.rating ?? 'Not scored', sm.abValid, sm.abAccurate, sm.bcCompared, sm.bcMatch, v.submission_due, v.submitted_at, v.approved_at]);
       }
@@ -316,7 +316,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       for (const v of visits) {
         const d = JSON.parse(v.data), s = JSON.parse(v.scores);
         for (const r of Object.values(s.verification.rows)) { const raw = d.verification?.[r.code] || {}; rows.push([v.id, v.district, v.facility_name, v.visit_date, r.code, raw.month, r.a, r.b, r.c, raw.cSource?.type || (r.c !== null ? 'manual' : ''), r.vfAB, r.vfAC, r.bEqualsC, r.status, r.notes.join('; '), raw.reason, '', '', 'yes']); }
-        (s.extraVerification?.indicators || []).forEach((x, i) => x.rows.forEach((r, j) => { const ind = d.extraIndicators?.[i] || {}, raw = ind.rows?.[j] || {}; rows.push([v.id, v.district, v.facility_name, v.visit_date, r.code, raw.month, r.a, r.b, r.c, raw.cSource?.type || (r.c !== null ? 'manual' : ''), r.vfAB, r.vfAC, r.bEqualsC, r.status, r.notes.join('; '), raw.reason, ind.name, ind.dataElement, 'no']); }));
+        (s.extraVerification?.indicators || []).forEach((x, i) => x.rows.forEach((r, j) => { const ind = d.extraIndicators?.[i] || {}, raw = ind.rows?.[j] || {}; rows.push([v.id, v.district, v.facility_name, v.visit_date, r.code, raw.month, r.a, r.b, r.c, raw.cSource?.type || (r.c !== null ? 'manual' : ''), r.vfAB, r.vfAC, r.bEqualsC, r.status, r.notes.join('; '), raw.reason, ind.name, ind.dataElement, 'yes']); }));
       }
     } else if (kind === 'actions') {
       rows.push(['action_id', 'district', 'facility', 'origin_visit_id', 'item_code', 'gap', 'action', 'responsible', 'level', 'due_date', 'status', 'effective_status', 'updates']);

@@ -117,13 +117,23 @@ test('signatures go stale when content changes after signing', () => {
   assert.deepEqual(E.staleSignatures(visit), ['leadMentor']);
 });
 
-test('added indicators: same VF rules, reported separately, never change C4.5 / C7.4', () => {
+test('added indicators: same VF rules, and counted in C4.5 / C7.4 together with the tracers', () => {
   const base = { header: {}, verification: { 'DV1.1': { a: '45', b: '50', c: '50' } } };
   const withExtra = { ...base, extraIndicators: [{ id: 'x', name: 'Malaria tested', rows: [
     { month: '2026-09', a: '100', b: '100', c: '90' }, { month: '2026-10', a: '80', b: '100', c: '' }, { month: '2026-11', a: '5', b: '0', c: '0' }] }] };
   const s0 = E.computeScores(base, tpl), s1 = E.computeScores(withExtra, tpl);
-  assert.deepEqual(s1.auto, s0.auto);
+  // tracer-only figures are unchanged (workbook parity) ...
   assert.deepEqual(s1.verification.summary, s0.verification.summary);
+  // ... without added indicators the combined basis is the tracer basis
+  assert.equal(s0.verificationAll.abValid, s0.verification.summary.abValid);
+  assert.equal(s0.auto['C4.5'].response, 'Yes'); // 1 of 1 accurate (VF 0.90)
+  assert.equal(s0.auto['C7.4'].response, 'Yes'); // 1 of 1 B = C
+  // ... with them, C4.5 = 2 accurate of 3 valid, C7.4 = 2 match of 3 compared
+  assert.deepEqual([s1.auto['C4.5'].numerator, s1.auto['C4.5'].denominator, s1.auto['C4.5'].response], [2, 3, 'No']);
+  assert.deepEqual([s1.auto['C7.4'].numerator, s1.auto['C7.4'].denominator, s1.auto['C7.4'].response], [2, 3, 'No']);
+  assert.equal(s1.verificationAll.totalIndicatorMonths, 18);
+  assert.equal(s1.verificationAll.addedIndicatorMonths, 3);
+  assert.notEqual(s1.overall.pct, s0.overall.pct);
   const x = s1.extraVerification.indicators[0];
   assert.equal(x.code, 'X1');
   assert.equal(x.rows[0].status, tpl.verification.statusLabels.accurate);
