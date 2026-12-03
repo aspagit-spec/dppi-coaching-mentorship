@@ -1,97 +1,150 @@
 # Deployment
 
-## Requirements
+## What you need
 
-- A Linux server (for example, Ubuntu 24.04, 2 vCPU, 2 GB RAM) with **Node.js 22.13 or later**. The app has no npm dependencies.
-- HTTPS. Browsers only allow the offline service worker, GPS and installing the app on a secure origin, so put the app behind a reverse proxy (nginx or Caddy) with a certificate, for example `hmis-mentor.example.gov.sl`.
-- For development only: Python 3 with `openpyxl` and LibreOffice to regenerate the template and parity fixtures, and Playwright with Chromium for `npm run demo`.
+- An **Ubuntu 22.04 or 24.04 server** with a public IP address (2 vCPU, 2 GB RAM and 20 GB disk is enough for national use). Any cloud provider or a MoHS/government data-centre VM works.
+- A **domain name** whose DNS **A record** points to the server, for example `hmis-mentor.health.gov.sl`. For a short pilot without a domain you can use the free `sslip.io` name for the server's IP: for IP `203.0.113.10`, use `203-0-113-10.sslip.io`.
+- **Ports 80 and 443 open** to the internet (in the cloud provider's firewall or security group). Port 80 is needed for the certificate check.
+- An e-mail address for certificate expiry notices.
 
-## Install
+HTTPS is required: phones only allow offline use, GPS and "Install app" on a secure site. The install script sets this up automatically with Caddy and a free Let's Encrypt certificate, which renews itself.
+
+## Install (one command)
+
+1. Copy the project to the server and unzip it:
+
+   ```bash
+   scp hmis-mentorship.zip ubuntu@SERVER_IP:~
+   ```
+
+   ```bash
+   ssh ubuntu@SERVER_IP
+   ```
+
+   ```bash
+   sudo apt-get install -y unzip && unzip hmis-mentorship.zip -d hmis-mentorship && cd hmis-mentorship
+   ```
+
+2. Run the installer:
+
+   ```bash
+   sudo bash deploy/install.sh --domain hmis-mentor.health.gov.sl --email hmis@example.org
+   ```
+
+   Add `--demo` to load the synthetic demonstration accounts and facilities instead (all passwords `demo1234`). Use demo mode only for training or the TWG demonstration, never for real visits.
+
+3. Without `--demo`, the script creates the first DPPI administrator, **`admin`**, and prints its password **once**. Write it down.
+
+4. Open `https://<your domain>` and sign in.
+
+The script installs Node.js 22, Caddy and SQLite; copies the app to `/opt/hmis-mentorship`; keeps the database in `/var/lib/hmis-mentorship`; runs the app as a locked-down `hmis` system service; adds security headers; and takes a daily database backup to `/var/backups/hmis-mentorship` (kept 30 days).
+
+## Load facilities and create accounts
+
+All administration is done on the server with the admin tool. The installer prints the exact command; it is:
 
 ```bash
-sudo useradd --system --create-home hmis
+sudo -u hmis env DB_FILE=/var/lib/hmis-mentorship/hmis.db node --disable-warning=ExperimentalWarning /opt/hmis-mentorship/server/admin.js <command>
 ```
 
-```bash
-sudo -u hmis git clone <repository-url> /opt/hmis-mentorship
-```
+Below, `ADMIN` stands for that command.
 
-```bash
-cd /opt/hmis-mentorship && sudo -u hmis npm test
-```
+**Facilities.** Export the facility list from the MFL (or DHIS2) into a CSV with these columns. `deploy/facilities-template.csv` is an example.
 
-Load facilities from the MFL into the `facilities` table, and create real user accounts in place of the demo seed. `server/seed.js` shows the format: run it once against an empty database, then adapt the `FACILITIES` and `USERS` arrays or write an import. **Do not run the demo seed in production.**
-
-## Environment
-
-| Variable | Default | Meaning |
+| Column | Required | Notes |
 |---|---|---|
-| `PORT` | 8080 | HTTP port (behind the proxy) |
-| `DB_FILE` | `data/hmis.db` | SQLite database file |
-| `DHIS2_MODE` | `off` | `off`, `mock` or `live` (see DHIS2-INTEGRATION.md) |
-| `DHIS2_URL`, `DHIS2_TOKEN`, `DHIS2_REPORTING_DATASET` | — | Live read-only DHIS2 access |
+| `id` | yes | Your stable facility code |
+| `name` | yes | |
+| `district` | yes | Must match a district in the template list, for example `Western Area Urban` |
+| `chiefdom`, `type`, `ownership`, `mfl_code` | no | |
+| `dhis2_uid` | no | 11-character DHIS2 org unit UID; needed for DHIS2 values |
+| `lat`, `lng` | no | |
 
-## systemd service
+```bash
+ADMIN import-facilities /path/to/facilities.csv
+```
+
+The import is all-or-nothing: if any row has a problem, nothing is imported and the problems are listed. Re-running it updates existing facilities.
+
+**Accounts.** One per person. A password is generated and printed once; pass it to the user privately.
+
+| Role | Use | Scope |
+|---|---|---|
+| `national_admin` | DPPI HMIS Unit; template activation | All |
+| `national_mentor` | National mentors | All facilities |
+| `national_viewer` | Read-only national oversight | All, without staff contact details |
+| `mentor` | District mentors | `--districts` and/or `--facilities` |
+| `district_reviewer` | District M&E Officer (DMEO): review, return, approve | `--districts` |
+
+```bash
+ADMIN add-user --username fsesay --name "Fatmata Sesay" --role mentor --level District --districts Bo --phone 076000000
+```
+
+```bash
+ADMIN add-user --username dmeo.bo --name "Bo DMEO" --role district_reviewer --level District --districts Bo
+```
+
+Other commands: `list-users`, `list-facilities`, `set-password --username X` (ends the person's sign-ins and prints a new password), and `disable-user --username X` (blocks the account and keeps their visits).
+
+## DHIS2 (optional)
+
+Edit `/etc/hmis-mentorship.env`, then restart:
 
 ```ini
-# /etc/systemd/system/hmis-mentorship.service
-[Unit]
-Description=HMIS Coaching and Mentorship Tool
-After=network.target
-
-[Service]
-User=hmis
-WorkingDirectory=/opt/hmis-mentorship
-Environment=PORT=8080
-Environment=DB_FILE=/var/lib/hmis-mentorship/hmis.db
-Environment=DHIS2_MODE=off
-ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server/server.js
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
+DHIS2_MODE=live
+DHIS2_URL=https://dhis2.example.gov.sl
+DHIS2_TOKEN=<personal access token of a read-only DHIS2 user>
+DHIS2_REPORTING_DATASET=<data set UID>
 ```
 
 ```bash
-sudo mkdir -p /var/lib/hmis-mentorship && sudo chown hmis /var/lib/hmis-mentorship
+sudo systemctl restart hmis-mentorship
 ```
 
-```bash
-sudo systemctl enable --now hmis-mentorship
-```
+The app only reads from DHIS2. See DHIS2-INTEGRATION.md.
 
-## nginx
+## Day-to-day operation
 
-```nginx
-server {
-  listen 443 ssl http2;
-  server_name hmis-mentor.example.gov.sl;
-  ssl_certificate     /etc/letsencrypt/live/hmis-mentor.example.gov.sl/fullchain.pem;
-  ssl_certificate_key /etc/letsencrypt/live/hmis-mentor.example.gov.sl/privkey.pem;
-  client_max_body_size 16m;   # visits with signature images
-  location / { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
-}
-```
+| Task | Command |
+|---|---|
+| Check the app is running | `systemctl status hmis-mentorship` |
+| Live logs | `journalctl -u hmis-mentorship -f` |
+| Certificate and proxy logs | `journalctl -u caddy -f` |
+| Restart | `sudo systemctl restart hmis-mentorship` |
+| Backup now | `sudo /etc/cron.daily/hmis-mentorship-backup` |
 
-## Backups
-
-SQLite runs in WAL mode. Take a consistent online backup daily and copy it off the server:
-
-```bash
-sqlite3 /var/lib/hmis-mentorship/hmis.db ".backup '/var/backups/hmis-$(date +%F).db'"
-```
+Copy the backups off the server regularly (for example, to MoHS storage). To restore, stop the service, copy a backup over `/var/lib/hmis-mentorship/hmis.db` (owned by `hmis`) and start it again.
 
 ## Upgrades
 
-1. `git pull`, then `npm test`.
-2. `sudo systemctl restart hmis-mentorship`.
-3. When files under `public/` or `shared/` change, increase `CACHE` in `public/sw.js` (for example, `hmis-cm-shell-v2`) so devices pick up the new app shell. Devices update in the background the next time they open the app online, and unsynced drafts in IndexedDB are not affected.
+Unzip the new version on the server and run the same install command again. It replaces the app files, keeps the database and accounts, and gives the phone app shell a new cache name so devices pick up the new version the next time they open it online. Unsynced drafts on phones are not affected.
 
-New template versions are added as files and activated in the app. See CONFIGURATION.md.
+New tool versions (templates) are added as files and activated in the app. See CONFIGURATION.md.
 
-## Before production (not covered by the prototype)
+## Troubleshooting
 
-- User administration screens. Accounts are created by script for now. Single sign-on with the MoHS identity provider could replace passwords.
-- Password reset and account lock-out after repeated failed sign-ins. Failed sign-ins are already logged.
-- An MFL import job and periodic refresh.
+| Problem | Likely cause |
+|---|---|
+| Browser shows a certificate error | DNS does not point at the server yet, or port 80/443 is closed. Check `journalctl -u caddy`. Let's Encrypt limits repeated failures, so fix DNS before retrying many times. |
+| "App did not start" during install | `journalctl -u hmis-mentorship -n 50` |
+| Phones still show the old version | Close and reopen the app while online; it updates in the background. |
+
+## Environment variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` | 8080 | HTTP port behind Caddy |
+| `DB_FILE` | `data/hmis.db` | SQLite database file |
+| `DHIS2_MODE` | `off` | `off`, `mock` or `live` |
+| `DHIS2_URL`, `DHIS2_TOKEN`, `DHIS2_REPORTING_DATASET` | — | Live read-only DHIS2 access |
+
+## Using nginx or another proxy instead
+
+The app is a plain HTTP service on `127.0.0.1:8080`. Any HTTPS reverse proxy works; with nginx, set `client_max_body_size 16m` (visits carry signature images) and pass the `Host` header.
+
+## Before national roll-out (not covered by the prototype)
+
+- Account administration screens and self-service password reset; or single sign-on with the MoHS identity provider.
+- Account lock-out after repeated failed sign-ins (failed sign-ins are already logged).
+- A scheduled MFL refresh in place of the CSV import.
 - A penetration test, and a data-protection review of staff contact data.

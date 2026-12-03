@@ -66,5 +66,6 @@ Drives the real app in headless Chromium through one complete initial visit and 
 - [Workflow, roles and privacy](docs/WORKFLOW-AND-ACCESS.md)
 - [DHIS2 and MFL integration](docs/DHIS2-INTEGRATION.md), including options for DHIS2 Events or the Supervision app
 - [Deployment](docs/DEPLOYMENT.md)
+- Server install with HTTPS: `sudo bash deploy/install.sh --domain <domain> --email <email>` (see the deployment guide); accounts and facilities via `server/admin.js`
 - [Guide for mentors and district reviewers](docs/USER-GUIDE.md)
 - [Acceptance results](docs/demo/RESULTS.md)
