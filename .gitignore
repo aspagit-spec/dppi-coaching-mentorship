@@ -5,3 +5,4 @@ node_modules/
 *.db-shm
 hmis-mentorship.zip
 hmis-mentorship-*.zip
+hmis-mentorship-*.tar.gz
