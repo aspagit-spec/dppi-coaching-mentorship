@@ -96,3 +96,4 @@ button.muted-btn{opacity:.6}
 table.list tr.subhead td{background:#eef3f0}
 table.list tr.total td{border-top:2px solid #9aa;font-weight:600}
 .export-added{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+.grid.checks{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px 14px}

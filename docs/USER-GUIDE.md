@@ -54,6 +54,6 @@ District M&E Officers (DHMT) can open their district's visits, reports and dashb
 ## Known limitations and next steps
 
 - The hospital ward-level module is waiting for the TWG decision. Adding a module shown only for hospitals is a template change plus a small filter in the form.
-- User accounts are created by an administrator script. There is no self-service password reset yet.
+- User accounts are created by a national administrator (**Users** screen for mentors and DPPI reviewers, or the administrator script). There is no self-service password reset yet.
 - Sharing the report from the phone sends an HTML file, and PDF needs the device's print-to-PDF. A server-generated PDF could be added.
 - Two people editing the same draft on different phones is detected and flagged; the mentor chooses which version to keep. Changes are not merged field by field.

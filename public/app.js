@@ -12,7 +12,7 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.7.0';
 const canReview = () => ['dppi_reviewer', 'national_admin'].includes(S.session?.user.role);
 const REVIEWER = 'DPPI HMIS Specialist / M&E Specialist';
 
@@ -844,15 +844,16 @@ async function renderAccounts() {
     const { accounts, districts } = await api('/api/accounts');
     if (!location.hash.startsWith('#/accounts') || S.session?.user.role !== 'national_admin') return;
     const labels = { mentor: 'District mentor', national_mentor: 'National mentor', national_admin: 'National administrator',
-      district_reviewer: 'District reviewer', national_viewer: 'National viewer' };
-    app.innerHTML = `<section class="card"><h2>Create mentor account</h2>
+      district_reviewer: 'District M&E Officer (DHMT, view only)', national_viewer: 'National viewer',
+      dppi_reviewer: 'DPPI HMIS Specialist / M&E Specialist (reviewer)' };
+    app.innerHTML = `<section class="card"><h2>Create account</h2>
       <form id="account-form"><div class="grid">
         <label>Full name<input name="name" required maxlength="120" autocomplete="off"></label>
         <label>Username<input name="username" required maxlength="64" autocomplete="off"></label>
-        <label>Role<select name="role"><option value="mentor">District mentor</option><option value="national_mentor">National mentor</option></select></label>
+        <label>Role<select name="role"><option value="mentor">District mentor</option><option value="national_mentor">National mentor</option><option value="dppi_reviewer">DPPI HMIS Specialist / M&amp;E Specialist (reviewer)</option></select></label>
       </div>
-      <fieldset id="account-districts"><legend>Assigned districts</legend><div class="grid">
-        ${districts.map((district) => `<label><input type="checkbox" name="districts" value="${esc(district)}"> ${esc(district)}</label>`).join('')}
+      <fieldset id="account-districts"><legend>Assigned districts</legend><p id="account-districts-hint" class="small muted" hidden>Reviewers receive completed visits and give the final sign-off. Leave every district unticked to cover all districts.</p><div class="grid checks">
+        ${districts.map((district) => `<label class="check"><input type="checkbox" name="districts" value="${esc(district)}"> ${esc(district)}</label>`).join('')}
       </div></fieldset>
       <button>Create account</button>
       <p id="account-error" class="err" role="alert"></p></form>
@@ -867,11 +868,12 @@ async function renderAccounts() {
     const rows = $('#account-list');
     function showAccounts() {
       rows.innerHTML = accounts.map((account) => `<tr><td>${esc(account.name)}</td><td>${esc(account.username)}</td>
-        <td>${esc(labels[account.role] || account.role)}</td><td>${esc(account.districts.join(', ') || '—')}</td></tr>`).join('');
+        <td>${esc(labels[account.role] || account.role)}</td><td>${esc(account.districts.join(', ') || (account.role === 'dppi_reviewer' ? 'All districts' : '—'))}</td></tr>`).join('');
     }
     showAccounts();
     form.elements.role.onchange = () => {
       districtFields.hidden = districtFields.disabled = form.elements.role.value === 'national_mentor';
+      $('#account-districts-hint').hidden = form.elements.role.value !== 'dppi_reviewer';
     };
     form.onsubmit = async (event) => {
       event.preventDefault();

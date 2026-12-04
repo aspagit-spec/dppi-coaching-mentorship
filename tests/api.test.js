@@ -173,7 +173,8 @@ test('only national admins create mentor accounts and district assignments const
   }
   for (const invalid of [
     { ...district, districts: [] }, { ...district, districts: ['Unknown'] },
-    { ...district, role: 'national_admin' }, { ...district, role: 'national_mentor' },
+    { ...district, role: 'national_admin' }, { ...district, role: 'national_mentor' }, { ...district, role: 'district_reviewer' },
+    { ...district, role: 'dppi_reviewer', districts: ['Unknown'] },
   ]) assert.equal((await call('admin', 'POST', '/api/accounts', invalid)).status, 400);
 
   for (const input of [district, { ...district, username: 'national.new', role: 'national_mentor', districts: [] }]) {
@@ -196,4 +197,27 @@ test('only national admins create mentor accounts and district assignments const
     username: 'new.mentor', name: 'Test Mentor', role: 'mentor', districts: ['Bo'],
   });
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE entity='user' AND event='created' AND user_id IS NOT NULL").get().n, 2);
+});
+
+test('national admins create DPPI reviewer accounts that can review visits', async () => {
+  const created = await call('admin', 'POST', '/api/accounts', { username: 'me.specialist', name: 'M&E Specialist', role: 'dppi_reviewer', districts: [] });
+  assert.equal(created.status, 200);
+  assert.deepEqual(created.body.account, { username: 'me.specialist', name: 'M&E Specialist', role: 'dppi_reviewer', districts: [] });
+  const login = await fetch(BASE + '/api/login', { method: 'POST', body: JSON.stringify({ username: 'me.specialist', password: created.body.password }) });
+  assert.equal(login.status, 200);
+  tok['me.specialist'] = (await login.json()).token;
+  // no districts = whole country, but cannot create visits or accounts
+  const boot = await call('me.specialist', 'GET', '/api/bootstrap');
+  assert.ok(new Set(boot.body.facilities.map((f) => f.district)).size > 1);
+  assert.equal((await call('me.specialist', 'POST', '/api/accounts', { username: 'x', name: 'x', role: 'mentor', districts: ['Bo'] })).status, 403);
+  const v = fullVisit('11111111-0000-0000-0000-0000000000a1', 'fac-006');
+  assert.equal((await call('me.specialist', 'PUT', `/api/visits/${v.id}`, { mutationId: 'r1', baseRevision: 0, visit: v })).status, 403);
+  // a reviewer limited to Kenema cannot see Bo visits
+  const ke = await call('admin', 'POST', '/api/accounts', { username: 'ke.specialist', name: 'Kenema Specialist', role: 'dppi_reviewer', districts: ['Kenema'] });
+  assert.equal(ke.status, 200);
+  tok['ke.specialist'] = (await (await fetch(BASE + '/api/login', { method: 'POST', body: JSON.stringify({ username: 'ke.specialist', password: ke.body.password }) })).json()).token;
+  assert.equal((await call('ke.specialist', 'GET', '/api/visits/11111111-0000-0000-0000-000000000001')).status, 404);
+  assert.ok((await call('ke.specialist', 'GET', '/api/visits')).body.every((x) => x.district === 'Kenema'));
+  const list = (await call('admin', 'GET', '/api/accounts')).body.accounts;
+  assert.equal(list.find((a) => a.username === 'me.specialist').role, 'dppi_reviewer');
 });

@@ -512,12 +512,12 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     const role = body?.role;
     if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(username)) throw new HttpError(400, 'Enter a username using letters, numbers, dots, underscores or hyphens');
     if (!name || name.length > 120) throw new HttpError(400, 'Enter a name of up to 120 characters');
-    if (!['mentor', 'national_mentor'].includes(role)) throw new HttpError(400, 'Select a mentor role');
+    if (!['mentor', 'national_mentor', 'dppi_reviewer'].includes(role)) throw new HttpError(400, 'Select a mentor or reviewer role');
     const districts = body.districts ?? [];
     if (!Array.isArray(districts) || districts.some((district) => !DISTRICTS.includes(district))) throw new HttpError(400, 'Select valid districts');
     if (role === 'mentor' && !districts.length) throw new HttpError(400, 'Select at least one district');
     if (role === 'national_mentor' && districts.length) throw new HttpError(400, 'National mentors do not need district assignments');
-    const scope = [...new Set(districts)];
+    const scope = [...new Set(districts)]; // for dppi_reviewer, none selected = all districts
     const password = crypto.randomBytes(12).toString('base64url');
     const { salt, hash } = hashPassword(password);
     const id = uuid();

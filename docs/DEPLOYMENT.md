@@ -78,7 +78,7 @@ ADMIN import-facilities /path/to/facilities.csv
 
 The import is all-or-nothing: if any row has a problem, nothing is imported and the problems are listed. Re-running it updates existing facilities.
 
-**Accounts.** After creating the first national administrator with the CLI, sign in and open **Users** to create national and district mentor accounts. Select the assigned districts for a district mentor. The initial password is shown once and should be shared privately. Use the CLI for the other roles.
+**Accounts.** After creating the first national administrator with the CLI, sign in and open **Users** to create national and district mentor accounts and **DPPI HMIS Specialist / M&E Specialist (reviewer)** accounts. Select the assigned districts for a district mentor. For a reviewer, leave every district unticked to cover the whole country, or tick the districts they cover. The initial password is shown once and should be shared privately. Use the CLI for the other roles.
 
 | Role | Use | Scope |
 |---|---|---|
