@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-03T19:59:53.654Z",
+  "ranAt": "2026-12-04T07:52:09.491Z",
   "results": [
     {
       "scenario": 1,
@@ -33,7 +33,7 @@
       "claim": "Visit completed and submitted while offline (queued on device)",
       "ok": true,
       "evidence": {
-        "submitRequested": "2026-12-03T19:59:37.479Z",
+        "submitRequested": "2026-12-04T07:51:53.538Z",
         "dirty": true
       }
     },
@@ -74,7 +74,7 @@
       "ok": true,
       "evidence": {
         "pending": true,
-        "mutationId": "25a2e2dd-2ac9-451a-bd9a-9224ec7b1aa3"
+        "mutationId": "e074b14c-f3fd-43b4-8d92-0f838e240160"
       }
     },
     {
@@ -85,7 +85,7 @@
         "status": "submitted",
         "dirty": false,
         "replayed": true,
-        "lastMutationId": "25a2e2dd-2ac9-451a-bd9a-9224ec7b1aa3"
+        "lastMutationId": "e074b14c-f3fd-43b4-8d92-0f838e240160"
       }
     },
     {
@@ -106,7 +106,7 @@
       "ok": true,
       "evidence": {
         "status": "submitted",
-        "submitted_at": "2026-12-03T19:59:37.479Z",
+        "submitted_at": "2026-12-04T07:51:53.538Z",
         "submission_due": "2026-12-01",
         "overall_pct": 0.5,
         "overall_rating": "Fair"
@@ -119,7 +119,7 @@
     },
     {
       "scenario": 6,
-      "claim": "District M&E Officer returned the visit with a reason",
+      "claim": "DPPI HMIS / M&E Specialist returned the visit with a reason",
       "ok": true
     },
     {
@@ -139,12 +139,12 @@
     },
     {
       "scenario": 6,
-      "claim": "All three sign-off roles recorded (lead mentor, facility in-charge, District M&E Officer)",
+      "claim": "All three sign-off roles recorded (lead mentor, facility in-charge, DPPI HMIS / M&E Specialist)",
       "ok": true,
       "evidence": {
         "leadMentor": "Demo Mentor Bo (Kakua) (acknowledgement)",
         "facilityInCharge": "Demo In-charge Hilltop (acknowledgement)",
-        "districtMEO": "Demo District M&E Officer Bo (acknowledgement)"
+        "districtMEO": "Demo DPPI HMIS Specialist (acknowledgement)"
       }
     },
     {

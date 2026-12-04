@@ -24,8 +24,9 @@ Open http://localhost:8080 and sign in with one of the demo accounts (password `
 |---|---|---|
 | `mentor.bo` | Chiefdom mentor | 3 assigned facilities in Bo |
 | `mentor.kenema` | District mentor | All Kenema facilities |
-| `dmeo.bo` | District M&E Officer (reviewer) | Bo district |
-| `dmeo.kenema` | District M&E Officer (reviewer) | Kenema district |
+| `dppi` | DPPI HMIS Specialist / M&E Specialist (reviewer: return or approve) | All districts |
+| `dmeo.bo` | District M&E Officer (DHMT, view only) | Bo district |
+| `dmeo.kenema` | District M&E Officer (DHMT, view only) | Kenema district |
 | `natmentor` | National mentor | All facilities |
 | `viewer` | National M&E viewer | Aggregates and redacted reports only |
 | `admin` | DPPI administrator | Everything, plus templates and TWG decisions |
@@ -69,5 +70,5 @@ Drives the real app in headless Chromium through one complete initial visit and 
 - [DHIS2 and MFL integration](docs/DHIS2-INTEGRATION.md), including options for DHIS2 Events or the Supervision app
 - [Deployment](docs/DEPLOYMENT.md)
 - Server install with HTTPS: `sudo bash deploy/install.sh --domain <domain> --email <email>` (see the deployment guide); accounts and facilities via `server/admin.js`
-- [Guide for mentors and district reviewers](docs/USER-GUIDE.md)
+- [Guide for mentors and DPPI reviewers](docs/USER-GUIDE.md)
 - [Acceptance results](docs/demo/RESULTS.md)

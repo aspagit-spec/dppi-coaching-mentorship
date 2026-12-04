@@ -1,6 +1,6 @@
 // Service worker: app shell is cached so the tool opens with no network.
 // API calls are never cached here — offline data lives in IndexedDB.
-const CACHE = 'hmis-cm-shell-1.5.0';
+const CACHE = 'hmis-cm-shell-1.6.0';
 const SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/store.js', '/sync.js', '/ui.js', '/icon.svg', '/manifest.webmanifest',
   '/shared/engine.js', '/shared/report.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));

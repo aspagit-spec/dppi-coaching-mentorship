@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
   id           TEXT PRIMARY KEY,
   username     TEXT UNIQUE NOT NULL,
   name         TEXT NOT NULL,
-  role         TEXT NOT NULL,               -- national_admin | national_mentor | national_viewer | mentor | district_reviewer
+  role         TEXT NOT NULL,               -- national_admin | national_mentor | national_viewer | mentor | dppi_reviewer | district_reviewer
   level        TEXT,                        -- National | District | Chiefdom
   districts    TEXT NOT NULL DEFAULT '[]',  -- JSON array of district names in scope
   facilities   TEXT NOT NULL DEFAULT '[]',  -- JSON array of facility ids assigned (mentors)

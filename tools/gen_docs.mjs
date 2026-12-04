@@ -117,8 +117,8 @@ md.push('## Section J — Sign-off', '');
 head('Workbook cell', 'Role', 'Visit JSON path', 'How');
 row("'Mentorship Tool'!B131:G131", 'Lead mentor', 'signoff.leadMentor = {name, contact, method, image, signedAt, contentHash}', 'On device; drawn signature or digital acknowledgement');
 row("'Mentorship Tool'!B132:G132", 'Facility in-charge', 'signoff.facilityInCharge', 'On mentor device');
-row("'Mentorship Tool'!B133:G133", 'District M&E Officer (DHMT)', 'signoff.districtMEO', 'Only via district review (server-side approve); cannot be set by mentor');
-row('Instructions!C18', 'Submit to DHMT within 5 working days', 'visits.submission_due / submitted_at', 'Working days exclude weekends and config/holidays.json');
+row("'Mentorship Tool'!B133:G133", 'District M&E Officer (DHMT) → now DPPI HMIS Specialist / M&E Specialist', 'signoff.districtMEO (key kept for compatibility)', 'Only via DPPI review (server-side approve); cannot be set by mentor');
+row('Instructions!C18', 'Submit within 5 working days (to the DPPI HMIS Specialist / M&E Specialist, not the DHMT)', 'visits.submission_due / submitted_at', 'Working days exclude weekends and config/holidays.json');
 md.push('');
 
 md.push('## Lists sheet', '');

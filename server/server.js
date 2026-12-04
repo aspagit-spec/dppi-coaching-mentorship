@@ -31,7 +31,8 @@ export const ROLE_LABELS = {
   national_mentor: 'National mentor',
   national_viewer: 'National M&E viewer (aggregate only)',
   mentor: 'District / chiefdom mentor',
-  district_reviewer: 'District M&E Officer (DHMT reviewer)',
+  district_reviewer: 'District M&E Officer (DHMT, view only)',
+  dppi_reviewer: 'DPPI HMIS Specialist / M&E Specialist (reviewer)',
 };
 
 class HttpError extends Error {
@@ -69,11 +70,14 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
   const userRow = (r) => r && { ...r, districts: JSON.parse(r.districts), facilities: JSON.parse(r.facilities), pw_hash: undefined, pw_salt: undefined };
   const facility = (id) => db.prepare('SELECT * FROM facilities WHERE id=?').get(id);
 
-  const canAccessFacility = (u, f) => !!f && (NATIONAL.includes(u.role) || u.districts.includes(f.district) || (u.role === 'mentor' && u.facilities.includes(f.id)));
+  // A DPPI reviewer with no districts covers the whole country; with --districts, only those districts.
+  const dppiCovers = (u, f) => u.role === 'dppi_reviewer' && (!u.districts.length || u.districts.includes(f.district));
+  const canAccessFacility = (u, f) => !!f && (NATIONAL.includes(u.role) || dppiCovers(u, f) || u.districts.includes(f.district) || (u.role === 'mentor' && u.facilities.includes(f.id)));
   const canEditVisit = (u, f) => ['mentor', 'national_mentor', 'national_admin'].includes(u.role) && canAccessFacility(u, f);
-  const canReview = (u, f) => (u.role === 'district_reviewer' && u.districts.includes(f.district)) || u.role === 'national_admin';
+  // Completed visits go to the DPPI HMIS Specialist / M&E Specialist (not the DHMT) for return or final sign-off.
+  const canReview = (u, f) => dppiCovers(u, f) || u.role === 'national_admin';
   /** Staff contacts, attendance names and signatures. */
-  const canSeeRestricted = (u, v, f) => u.role === 'national_admin' || (u.role === 'district_reviewer' && u.districts.includes(f.district)) ||
+  const canSeeRestricted = (u, v, f) => u.role === 'national_admin' || dppiCovers(u, f) || (u.role === 'district_reviewer' && u.districts.includes(f.district)) ||
     v.created_by === u.id || (u.role === 'mentor' && (u.facilities.includes(f.id) || u.districts.includes(f.district)));
   const facilitiesInScope = (u) => db.prepare('SELECT * FROM facilities ORDER BY district, name').all().filter((f) => canAccessFacility(u, f));
 
@@ -220,7 +224,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     const row = db.prepare('SELECT * FROM visits WHERE id=?').get(id);
     if (!row) throw new HttpError(404, 'Visit not found');
     const f = facility(row.facility_id);
-    if (!canReview(user, f)) throw new HttpError(403, 'Only the District M&E Officer for this district can review this visit');
+    if (!canReview(user, f)) throw new HttpError(403, 'Only the DPPI HMIS Specialist / M&E Specialist can review this visit');
     if (row.status !== 'submitted') throw new HttpError(409, `Visit is ${row.status}; only submitted visits can be reviewed`);
     const data = JSON.parse(row.data);
     const ts = now();
@@ -232,7 +236,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       });
     } else {
       const s = body?.signature || {};
-      if (!s.name || !s.signedAt || !(s.image || s.method === 'acknowledgement')) throw new HttpError(400, 'District M&E Officer signature or acknowledgement is required');
+      if (!s.name || !s.signedAt || !(s.image || s.method === 'acknowledgement')) throw new HttpError(400, 'DPPI HMIS Specialist / M&E Specialist signature or acknowledgement is required');
       data.signoff = { ...(data.signoff || {}), districtMEO: { name: s.name, contact: s.contact || null, method: s.method, image: s.image || null, signedAt: s.signedAt, contentHash: visitContentHash(data), userId: user.id } };
       tx(db, () => {
         db.prepare("UPDATE visits SET status='approved', data=?, approved_at=?, revision=revision+1, updated_at=? WHERE id=?").run(JSON.stringify(data), ts, ts, id);

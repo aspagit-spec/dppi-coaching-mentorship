@@ -14,7 +14,7 @@ Everything the HMIS TWG is asked to validate lives in the template file `shared/
 | DHIS2 mapping per tracer | `tracers[].dhis2.dataElement`, `categoryOptionCombo` | Not yet mapped (null) |
 | Items, wording, means of verification | `domains[].items[]` | 39 items, C1.1 to C8.4 |
 | Dropdown lists | `lists` | Imported from the Lists sheet |
-| DHMT submission deadline | `sopDeadlines.submitToDhmtWorkingDays` | 5 |
+| Submission deadline (to DPPI HMIS / M&E Specialist) | `sopDeadlines.submitToDhmtWorkingDays` | 5 |
 
 Thresholds are written as decimals and compared exactly as fractions against the unrounded score, so 80% means exactly 80%.
 

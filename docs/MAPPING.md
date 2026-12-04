@@ -187,8 +187,8 @@ Responses: Yes / Partial / No / N/A (Lists!E2:E5). Points: Yes = 2, Partial = 1,
 |---|---|---|---|
 | 'Mentorship Tool'!B131:G131 | Lead mentor | signoff.leadMentor = {name, contact, method, image, signedAt, contentHash} | On device; drawn signature or digital acknowledgement |
 | 'Mentorship Tool'!B132:G132 | Facility in-charge | signoff.facilityInCharge | On mentor device |
-| 'Mentorship Tool'!B133:G133 | District M&E Officer (DHMT) | signoff.districtMEO | Only via district review (server-side approve); cannot be set by mentor |
-| Instructions!C18 | Submit to DHMT within 5 working days | visits.submission_due / submitted_at | Working days exclude weekends and config/holidays.json |
+| 'Mentorship Tool'!B133:G133 | District M&E Officer (DHMT) → now DPPI HMIS Specialist / M&E Specialist | signoff.districtMEO (key kept for compatibility) | Only via DPPI review (server-side approve); cannot be set by mentor |
+| Instructions!C18 | Submit within 5 working days (to the DPPI HMIS Specialist / M&E Specialist, not the DHMT) | visits.submission_due / submitted_at | Working days exclude weekends and config/holidays.json |
 
 ## Lists sheet
 

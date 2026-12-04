@@ -33,6 +33,7 @@ export const USERS = [
   ['u-viewer', 'viewer', 'Demo National M&E Analyst', 'national_viewer', 'National', [], []],
   ['u-mentor-bo', 'mentor.bo', 'Demo Mentor Bo (Kakua)', 'mentor', 'Chiefdom', [], ['fac-001', 'fac-002', 'fac-005']],
   ['u-mentor-ke', 'mentor.kenema', 'Demo Mentor Kenema', 'mentor', 'District', ['Kenema'], []],
+  ['u-dppi', 'dppi', 'Demo DPPI HMIS Specialist', 'dppi_reviewer', 'National', [], []],
   ['u-dmeo-bo', 'dmeo.bo', 'Demo District M&E Officer Bo', 'district_reviewer', 'District', ['Bo'], []],
   ['u-dmeo-ke', 'dmeo.kenema', 'Demo District M&E Officer Kenema', 'district_reviewer', 'District', ['Kenema'], []],
 ];

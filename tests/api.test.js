@@ -14,7 +14,7 @@ before(async () => {
   seed(db);
   await new Promise((r) => server.listen(0, r));
   BASE = `http://localhost:${server.address().port}`;
-  for (const u of ['mentor.bo', 'mentor.kenema', 'dmeo.bo', 'dmeo.kenema', 'viewer', 'admin'])
+  for (const u of ['mentor.bo', 'mentor.kenema', 'dmeo.bo', 'dmeo.kenema', 'dppi', 'viewer', 'admin'])
     tok[u] = (await (await fetch(`${BASE}/api/login`, { method: 'POST', body: JSON.stringify({ username: u, password: 'demo1234' }) })).json()).token;
 });
 after(() => server.close());
@@ -55,19 +55,23 @@ test('submission requires sign-offs; workflow submit → return → resubmit →
   // submitted visit is locked for the mentor
   r = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'w3', baseRevision: 1, visit: v });
   assert.equal(r.status, 409);
-  // wrong district reviewer and mentors cannot review
+  // reports go to the DPPI HMIS / M&E Specialist: DHMT officers and mentors cannot review
   assert.equal((await call('dmeo.kenema', 'POST', `/api/visits/${v.id}/return`, { reason: 'x' })).status, 403);
+  assert.equal((await call('dmeo.bo', 'POST', `/api/visits/${v.id}/return`, { reason: 'x' })).status, 403);
+  assert.equal((await call('dmeo.bo', 'POST', `/api/visits/${v.id}/approve`, { signature: { name: 'D', method: 'acknowledgement', signedAt: new Date().toISOString() } })).status, 403);
   assert.equal((await call('mentor.bo', 'POST', `/api/visits/${v.id}/approve`, {})).status, 403);
-  assert.equal((await call('dmeo.bo', 'POST', `/api/visits/${v.id}/return`, {})).status, 400);
-  r = await call('dmeo.bo', 'POST', `/api/visits/${v.id}/return`, { reason: 'Fix DV' });
+  assert.equal((await call('dppi', 'POST', `/api/visits/${v.id}/return`, {})).status, 400);
+  r = await call('dppi', 'POST', `/api/visits/${v.id}/return`, { reason: 'Fix DV' });
   assert.equal(r.body.status, 'returned');
   r = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'w4', baseRevision: 2, visit: v, intent: 'submit' });
   assert.equal(r.body.status, 'submitted');
-  r = await call('dmeo.bo', 'POST', `/api/visits/${v.id}/approve`, { signature: { name: 'DMEO', method: 'acknowledgement', signedAt: new Date().toISOString() } });
+  r = await call('dppi', 'POST', `/api/visits/${v.id}/approve`, { signature: { name: 'DPPI Specialist', method: 'acknowledgement', signedAt: new Date().toISOString() } });
   assert.equal(r.body.status, 'approved'); assert.ok(r.body.signoff.districtMEO.signedAt);
   const events = db.prepare('SELECT event FROM audit_log WHERE entity_id=? ORDER BY id').all(v.id).map((e) => e.event);
   for (const e of ['created', 'signed', 'submitted', 'returned', 'approved']) assert.ok(events.includes(e), e);
-  // mentor cannot forge the DMEO signature
+  // the DHMT officer can still read the visit in their district
+  assert.equal((await call('dmeo.bo', 'GET', `/api/visits/${v.id}`)).status, 200);
+  // mentor cannot forge the DPPI reviewer signature
   const forged = fullVisit('11111111-0000-0000-0000-000000000003');
   forged.signoff = { districtMEO: { name: 'fake', signedAt: 'x' } };
   await call('mentor.bo', 'PUT', `/api/visits/${forged.id}`, { mutationId: 'f1', baseRevision: 0, visit: forged });

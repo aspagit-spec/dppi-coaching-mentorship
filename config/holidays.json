@@ -1,5 +1,5 @@
 {
-  "_comment": "Public holidays excluded when counting the 5-working-day DHMT submission deadline. Fixed-date holidays only; add Eid/Easter dates each year once gazetted. Confirm with MoHS HR before go-live.",
+  "_comment": "Public holidays excluded when counting the 5-working-day submission deadline (to the DPPI HMIS Specialist / M&E Specialist). Fixed-date holidays only; add Eid/Easter dates each year once gazetted. Confirm with MoHS HR before go-live.",
   "dates": [
     "2026-01-01", "2026-02-18", "2026-03-08", "2026-04-27", "2026-12-25", "2026-12-26",
     "2027-01-01", "2027-02-18", "2027-03-08", "2027-04-27", "2027-12-25", "2027-12-26"

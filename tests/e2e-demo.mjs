@@ -258,22 +258,22 @@ await page.goto(BASE + '/'); await page.waitForSelector('text=Visits on this dev
 await shot(page, '10-synced');
 
 // ===========================================================================
-// 6. District review: return for correction, resubmit, approve with DMEO signature
+// 6. DPPI review: return for correction, resubmit, approve with DPPI HMIS / M&E Specialist signature
 // ===========================================================================
 const rctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-const rpage = await login(rctx, 'dmeo.bo');
-await rpage.goto(BASE + '/#/review'); await rpage.waitForSelector('text=Awaiting district review');
+const rpage = await login(rctx, 'dppi');
+await rpage.goto(BASE + '/#/review'); await rpage.waitForSelector('text=Awaiting DPPI review');
 await rpage.click('table.list a:has-text("Open")');
 await rpage.waitForSelector('#rv-return');
 await rpage.click('#rv-return');
 await rpage.waitForSelector('.status.s-returned');
-check(6, 'District M&E Officer returned the visit with a reason', q('SELECT status, returned_reason FROM visits WHERE id=?', visitId)[0].status === 'returned');
+check(6, 'DPPI HMIS / M&E Specialist returned the visit with a reason', q('SELECT status, returned_reason FROM visits WHERE id=?', visitId)[0].status === 'returned');
 
 // mentor pulls the decision, corrects, re-signs and resubmits
 await page.click('#sync-btn'); await page.waitForTimeout(1200);
 await page.goto(`${BASE}/#/visit/${visitId}/DV`); await page.waitForSelector('.banner.warn');
 const banner = await page.textContent('.banner.warn');
-check(6, 'Mentor sees the return reason on the device', /Returned by district reviewer/.test(banner));
+check(6, 'Mentor sees the return reason on the device', /Returned by the DPPI HMIS \/ M&E Specialist/.test(banner));
 await page.fill('[data-path="verification|DV2.1|reason"]', 'Recount confirmed 11; DHIS2 has 12 due to data-entry error — DHIS2 focal person to correct.');
 await page.waitForTimeout(400);
 await tab(page, 'Sign-off');
@@ -283,23 +283,23 @@ await sign(page, 'leadMentor'); await sign(page, 'facilityInCharge');
 await page.click('[data-act=submit]'); await page.waitForTimeout(1200);
 check(6, 'Resubmitted after correction', q('SELECT status FROM visits WHERE id=?', visitId)[0].status === 'submitted');
 
-await rpage.goto(BASE + '/#/review'); await rpage.waitForSelector('text=Awaiting district review');
+await rpage.goto(BASE + '/#/review'); await rpage.waitForSelector('text=Awaiting DPPI review');
 await rpage.click('table.list a:has-text("Open")'); await rpage.waitForSelector('#rv-approve');
 await rpage.click('#rv-approve');
-await rpage.click('.modal .seg button[data-m=acknowledgement]'); await rpage.fill('#sg-contact', 'dmeo.bo@example.org'); await rpage.check('#sg-ack-box'); await rpage.click('#sg-ok');
+await rpage.click('.modal .seg button[data-m=acknowledgement]'); await rpage.fill('#sg-contact', 'dppi@example.org'); await rpage.check('#sg-ack-box'); await rpage.click('#sg-ok');
 await rpage.waitForSelector('.status.s-approved');
-await rpage.screenshot({ path: path.join(OUT, '11-district-review-approved.png') });
+await rpage.screenshot({ path: path.join(OUT, '11-dppi-review-approved.png') });
 const approved = JSON.parse(q('SELECT data FROM visits WHERE id=?', visitId)[0].data).signoff;
-check(6, 'All three sign-off roles recorded (lead mentor, facility in-charge, District M&E Officer)', ['leadMentor', 'facilityInCharge', 'districtMEO'].every((r) => approved[r]?.signedAt), Object.fromEntries(Object.entries(approved).map(([k, v]) => [k, `${v.name} (${v.method})`])));
+check(6, 'All three sign-off roles recorded (lead mentor, facility in-charge, DPPI HMIS / M&E Specialist)', ['leadMentor', 'facilityInCharge', 'districtMEO'].every((r) => approved[r]?.signedAt), Object.fromEntries(Object.entries(approved).map(([k, v]) => [k, `${v.name} (${v.method})`])));
 
 // exports & access control
 const tokenOf = async (u) => (await (await fetch(`${BASE}/api/login`, { method: 'POST', body: JSON.stringify({ username: u, password: 'demo1234' }) })).json()).token;
 const get = async (u, p) => { const r = await fetch(BASE + p, { headers: { Authorization: `Bearer ${await tokenOf(u)}` } }); return { status: r.status, text: await r.text() }; };
-const rep = await get('dmeo.bo', `/api/visits/${visitId}/report?format=html`);
+const rep = await get('dppi', `/api/visits/${visitId}/report?format=html`);
 fs.writeFileSync(path.join(OUT, 'visit-report-initial.html'), rep.text);
 check(6, 'Authorised reviewer can export the printable visit report', rep.status === 200 && rep.text.includes('Facility Visit Report') && rep.text.includes('Demo In-charge Hilltop'));
-const csvV = await get('dmeo.bo', '/api/export/visits.csv');
-const csvA = await get('dmeo.bo', '/api/export/attendance.csv');
+const csvV = await get('dppi', '/api/export/visits.csv');
+const csvA = await get('dppi', '/api/export/attendance.csv');
 check(6, 'Authorised reviewer can export visits and attendance CSV (Excel)', csvV.status === 200 && csvV.text.includes(visitId) && csvA.status === 200 && csvA.text.includes('Demo Mentee One'));
 const ke1 = await get('dmeo.kenema', `/api/visits/${visitId}`);
 const ke2 = await get('mentor.kenema', `/api/visits/${visitId}/report`);
@@ -348,7 +348,7 @@ const hist = q("SELECT a.id, a.action, a.responsible, a.due_date, a.status, a.or
   .map((a) => ({ ...a, history: q('SELECT visit_id, status, comment FROM action_updates WHERE action_id=? ORDER BY at', a.id) }));
 check(2, 'Actions keep original owner, deadline and origin visit; follow-up adds history rather than overwriting', hist.length === 2 && hist[0].responsible === 'Demo In-charge Hilltop' && hist[0].due_date === '2026-12-10' && hist[0].origin_visit_id === visitId &&
   hist[0].history.length === 2 && hist[0].history[0].status === 'Not started' && hist[0].history[1].status === 'Completed' && hist[0].history[1].visit_id === fuId && hist[1].status === 'In progress', hist.map((h) => ({ action: h.action.slice(0, 30), due: h.due_date, owner: h.responsible, history: h.history.map((x) => x.status) })));
-await rpage.goto(BASE + '/#/review'); await rpage.waitForSelector('text=Awaiting district review');
+await rpage.goto(BASE + '/#/review'); await rpage.waitForSelector('text=Awaiting DPPI review');
 await rpage.click('table.list a:has-text("Open")'); await rpage.waitForSelector('#rv-approve');
 await rpage.click('#rv-approve'); await rpage.click('.modal .seg button[data-m=acknowledgement]'); await rpage.check('#sg-ack-box'); await rpage.click('#sg-ok');
 await rpage.waitForSelector('.status.s-approved');

@@ -8,7 +8,9 @@
 //   node server/admin.js import-facilities [facilities.csv]   (default: the bundled DHIS2 list, deploy/facilities-dhis2.csv)
 //   node server/admin.js list-facilities
 //
-// Roles: national_admin, national_mentor, national_viewer, mentor, district_reviewer.
+// Roles: national_admin, national_mentor, national_viewer, mentor, dppi_reviewer, district_reviewer.
+// dppi_reviewer = DPPI HMIS Specialist / M&E Specialist: reviews and gives final sign-off on completed visits
+// (all districts, or only --districts if given). district_reviewer = DHMT M&E Officer, view only.
 // When --password is omitted a strong random password is generated and printed once.
 // Uses DB_FILE (default data/hmis.db), the same database as the server.
 import fs from 'node:fs';

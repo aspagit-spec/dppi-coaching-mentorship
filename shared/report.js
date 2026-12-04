@@ -126,8 +126,8 @@ ${extraSection}
 <h2>H. Actions taken during the visit</h2><ol>${list(f.actionsTaken)}</ol>
 <h2>I. Agreed action plan</h2><table><tr><th>Code</th><th>Gap</th><th>Agreed action</th><th>Responsible</th><th>Level</th><th>Due</th><th>Status</th><th>Resources / support</th></tr>${actions}</table>
 <h2>J. Sign-off</h2><table><tr><th>Role</th><th>Name</th><th>Signature</th><th>Date</th><th>Phone / e-mail</th></tr>
-${sigRow('Lead mentor', so.leadMentor)}${sigRow('Facility in-charge', so.facilityInCharge)}${sigRow('District M&amp;E Officer (DHMT)', so.districtMEO)}</table>
-<p>Submission to DHMT due by <b>${esc(due || '—')}</b> (5 working days after the visit). ${visit.submittedAt ? `Submitted ${esc(visit.submittedAt.slice(0, 10))} — ${visit.submittedAt.slice(0, 10) <= due ? 'on time' : 'LATE'}.` : 'Not yet submitted.'}</p>
-<p class="muted">Generated ${esc(new Date().toISOString().slice(0, 16).replace('T', ' '))} UTC. Contains no patient identifiers. ${restricted ? 'Contains staff contact details — do not circulate beyond the facility and DHMT.' : ''}</p>
+${sigRow('Lead mentor', so.leadMentor)}${sigRow('Facility in-charge', so.facilityInCharge)}${sigRow('DPPI HMIS Specialist / M&amp;E Specialist', so.districtMEO)}</table>
+<p>Submission to the DPPI HMIS Specialist / M&amp;E Specialist due by <b>${esc(due || '—')}</b> (5 working days after the visit). ${visit.submittedAt ? `Submitted ${esc(visit.submittedAt.slice(0, 10))} — ${visit.submittedAt.slice(0, 10) <= due ? 'on time' : 'LATE'}.` : 'Not yet submitted.'}</p>
+<p class="muted">Generated ${esc(new Date().toISOString().slice(0, 16).replace('T', ' '))} UTC. Contains no patient identifiers. ${restricted ? 'Contains staff contact details — do not circulate beyond the facility, DHMT and DPPI.' : ''}</p>
 </body></html>`;
 }

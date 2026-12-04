@@ -86,13 +86,15 @@ The import is all-or-nothing: if any row has a problem, nothing is imported and 
 | `national_mentor` | National mentors | All facilities |
 | `national_viewer` | Read-only national oversight | All, without staff contact details |
 | `mentor` | District mentors | `--districts` and/or `--facilities` |
-| `district_reviewer` | District M&E Officer (DMEO): review, return, approve | `--districts` |
+| `dppi_reviewer` | DPPI HMIS Specialist / M&E Specialist: receives completed visits; returns or approves (final sign-off) | optional `--districts` (none = all districts) |
+| `district_reviewer` | District M&E Officer (DHMT): views own district's visits, reports and dashboard; cannot return or approve | `--districts` |
 
 ```bash
 ADMIN add-user --username fsesay --name "Fatmata Sesay" --role mentor --level District --districts Bo --phone 076000000
 ```
 
 ```bash
+ADMIN add-user --username hmis.specialist --name "DPPI HMIS Specialist" --role dppi_reviewer --level National
 ADMIN add-user --username dmeo.bo --name "Bo DMEO" --role district_reviewer --level District --districts Bo
 ```
 

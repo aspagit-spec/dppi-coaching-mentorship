@@ -1,4 +1,4 @@
-# Guide for mentors and district reviewers
+# Guide for mentors and DPPI reviewers
 
 ## For mentors
 
@@ -38,16 +38,18 @@ Work through the tabs in any order. Everything saves on the phone as you type, s
 
 ### After the visit
 
-Submit within **5 working days**; the deadline is shown on the Sign-off tab. If you submitted offline, the time you pressed **Complete/Submit** is recorded and uploaded when you reconnect. If the district returns the visit, the reason appears at the top of the visit. Correct it, sign again with the in-charge (or use the digital acknowledgement by phone), and submit again.
+Submit within **5 working days**; the deadline is shown on the Sign-off tab. If you submitted offline, the time you pressed **Complete/Submit** is recorded and uploaded when you reconnect. Completed visits go to the DPPI HMIS Specialist / M&E Specialist (not the DHMT). If they return the visit, the reason appears at the top of the visit. Correct it, sign again with the in-charge (or use the digital acknowledgement by phone), and submit again.
 
-## For District M&E Officers (reviewers)
+## For the DPPI HMIS Specialist / M&E Specialist (reviewers)
 
-1. Open **Review** to see visits awaiting review, returned visits and approved visits for your district, with each visit's score and whether it was submitted on time.
+1. Open **Review** to see visits awaiting review, returned visits and approved visits (all districts, or the districts assigned to you), with each visit's score and whether it was submitted on time.
 2. Open a visit to read the full report and its audit trail.
 3. Choose one of:
    - **Return for correction**: write what needs fixing. The mentor sees it on their device.
-   - **Approve & sign**: sign or acknowledge as the District M&E Officer. This is the final sign-off, and the visit becomes read-only.
-4. **Dashboard** shows, for your district and the selected quarter: visit coverage, repeat-visit score trends, data discrepancies by indicator (the 5 tracers, every indicator added at visits, and a combined total that is the basis of C4.5 and C7.4), coaching topics, mentees reached, submission timeliness and overdue actions. Use the export buttons for CSV files that open in Excel. **Export added indicators** gives one row per month for every indicator added at visits; choose a district in the box beside it (it starts on the dashboard's district). Attendance export includes staff names and phone numbers: keep it within the DHMT, and note that every export is logged.
+   - **Approve & sign**: sign or acknowledge as the DPPI HMIS Specialist / M&E Specialist. This is the final sign-off, and the visit becomes read-only.
+District M&E Officers (DHMT) can open their district's visits, reports and dashboard, but do not return or approve visits.
+
+4. **Dashboard** shows, for your district and the selected quarter: visit coverage, repeat-visit score trends, data discrepancies by indicator (the 5 tracers, every indicator added at visits, and a combined total that is the basis of C4.5 and C7.4), coaching topics, mentees reached, submission timeliness and overdue actions. Use the export buttons for CSV files that open in Excel. **Export added indicators** gives one row per month for every indicator added at visits; choose a district in the box beside it (it starts on the dashboard's district). Attendance export includes staff names and phone numbers: keep it within DPPI and the DHMT, and note that every export is logged.
 
 ## Known limitations and next steps
 

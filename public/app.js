@@ -12,8 +12,9 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.5.0';
-const canReview = () => ['district_reviewer', 'national_admin'].includes(S.session?.user.role);
+export const APP_VERSION = '1.6.0';
+const canReview = () => ['dppi_reviewer', 'national_admin'].includes(S.session?.user.role);
+const REVIEWER = 'DPPI HMIS Specialist / M&E Specialist';
 
 // ---------------------------------------------------------------------------
 // Boot
@@ -262,7 +263,7 @@ function renderVisitChrome() {
     <div><h2>${esc(rec.header.facilityName)}</h2><div class="muted small">${esc(rec.header.district)} · ${esc(rec.header.visitType)} · ${esc(rec.header.visitDate)} · ${esc(tpl.versionLabel)}</div></div>
     <div class="score r-${(s.overall.rating || 'none').toLowerCase()}" aria-live="polite"><b id="live-overall">${E.fmtPct(s.overall.pct)}</b><span>${s.overall.rating || ''}${s.overall.pending ? ` · ${s.overall.pending} pending` : ''}</span></div>
     <div class="small"><span class="status s-${esc(rec.status || 'draft')}">${esc(rec.status || 'draft')}</span>${rec.submitRequested ? ' <span class="badge">Submitted on device — waiting to upload</span>' : ''} <span class="sync sync-${l.key}">${esc(l.text)}</span></div></section>
-    ${rec.status === 'returned' ? `<div class="banner warn">Returned by district reviewer: ${esc(rec.returnedReason)}. Correct and resubmit.</div>` : ''}
+    ${rec.status === 'returned' ? `<div class="banner warn">Returned by the DPPI HMIS / M&amp;E Specialist: ${esc(rec.returnedReason)}. Correct and resubmit.</div>` : ''}
     ${rec.redacted ? '<div class="banner">Read-only copy: staff contacts and signatures are restricted for your role.</div>' : ''}
     ${!editable(rec) && !rec.redacted && rec.sync?.state !== 'conflict' ? `<div class="banner">This visit is ${esc(rec.status)} and is read-only.</div>` : ''}
     ${rec.sync?.state === 'conflict' ? conflictBanner(rec) : ''}
@@ -580,7 +581,7 @@ function tabJ(rec, tpl) {
     ${hint ? `<p class="small muted">${hint}</p>` : `<button type="button" class="secondary" data-act="sign" data-role="${key}">${x?.signedAt ? 'Sign again' : 'Sign'}</button>`}</div>`; };
   return `<section class="card"><h3>J. Sign-off</h3>
     ${role('leadMentor', 'Lead mentor')}${role('facilityInCharge', 'Facility in-charge')}
-    ${role('districtMEO', 'District M&amp;E Officer (DHMT)', so.districtMEO?.signedAt ? '' : 'Signs in the district review step after submission (can be done remotely).')}</section>
+    ${role('districtMEO', 'DPPI HMIS Specialist / M&amp;E Specialist', so.districtMEO?.signedAt ? '' : 'Signs in the DPPI review step after submission (can be done remotely).')}</section>
     <section class="card"><h3>Complete / Submit</h3>
     <p>Due within 5 working days of the visit: <b>${esc(due || '—')}</b>${rec.submittedAt ? ` · submitted ${esc(rec.submittedAt.slice(0, 10))} (${rec.submittedAt.slice(0, 10) <= due ? 'on time' : 'late'})` : rec.submitRequested ? ` · submitted on this device ${esc(rec.submitRequested.slice(0, 10))}, waiting to sync` : ''}</p>
     ${pii.length ? `<div class="banner warn">Possible patient identifiers found: ${pii.map((p) => `${esc(p.field)} (${esc(p.why)})`).join('; ')}. Remove them. <label class="check"><input type="checkbox" data-path="piiAcknowledged" ${rec.piiAcknowledged ? 'checked' : ''}> I have checked — these are not patient identifiers</label></div>` : ''}
@@ -684,11 +685,11 @@ const ACTIONS = {
       ($('#submit-issues') || $('.banner.warn'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    if (!confirm('Complete and submit this visit to the DHMT for review? It becomes read-only unless the district returns it for correction.')) return;
+    if (!confirm(`Complete and submit this visit to the ${REVIEWER} for review? It becomes read-only unless it is returned for correction.`)) return;
     rec.submitRequested = new Date().toISOString();
     markChanged(); await flushSave(); renderTab();
     if (navigator.onLine) {
-      try { await pushVisit(rec.id); S.rec = await visitGet(rec.id); toast(S.rec.status === 'submitted' ? 'Completed and submitted to the DHMT' : 'Saved; see messages'); }
+      try { await pushVisit(rec.id); S.rec = await visitGet(rec.id); toast(S.rec.status === 'submitted' ? `Completed and submitted to the ${REVIEWER}` : 'Saved; see messages'); }
       catch (e) { if (e instanceof NetworkError) toast('Offline — submission will upload when you are online', 'warn'); else toast(e.message, 'warn'); S.rec = await visitGet(rec.id); }
       renderVisitChrome(); renderTab();
     } else toast('Offline — submission saved on this device and will upload automatically', 'warn');
@@ -713,16 +714,16 @@ document.addEventListener('change', (e) => {
 });
 
 // ---------------------------------------------------------------------------
-// District review
+// DPPI review (HMIS Specialist / M&E Specialist)
 // ---------------------------------------------------------------------------
 async function renderReviewQueue() {
-  app.innerHTML = '<section class="card"><h2>District review</h2><p class="muted">Loading…</p></section>';
+  app.innerHTML = '<section class="card"><h2>DPPI review</h2><p class="muted">Loading…</p></section>';
   try {
     const all = await api('/api/visits');
     const by = (st) => all.filter((v) => v.status === st);
     const row = (v) => `<tr><td>${esc(v.facility)}</td><td>${esc(v.district)}</td><td>${esc(v.visitDate)}</td><td>${esc(v.visitType)}</td><td class="r-${(v.overallRating || 'none').toLowerCase()}">${E.fmtPct(v.overallPct)}</td><td>${esc(v.submittedAt?.slice(0, 10) || '')} ${v.submittedAt ? (v.submittedAt.slice(0, 10) <= v.submissionDue ? '<span class="badge ok">on time</span>' : '<span class="badge warn">late</span>') : `<span class="small muted">due ${esc(v.submissionDue || '')}</span>`}</td><td><a href="#/review/${v.id}">Open</a></td></tr>`;
     const table = (rows) => rows.length ? `<div class="table-wrap"><table class="list"><thead><tr><th>Facility</th><th>District</th><th>Visit date</th><th>Type</th><th>Score</th><th>Submitted</th><th></th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>` : '<p class="muted">None</p>';
-    app.innerHTML = `<section class="card"><h2>Awaiting district review</h2>${table(by('submitted'))}</section>
+    app.innerHTML = `<section class="card"><h2>Awaiting DPPI review</h2>${table(by('submitted'))}</section>
       <section class="card"><h2>Returned for correction</h2>${table(by('returned'))}</section>
       <section class="card"><h2>Approved (final)</h2>${table(by('approved'))}</section>`;
   } catch (e) { app.innerHTML = `<section class="card"><p class="err">${esc(e instanceof NetworkError ? 'Review needs a connection.' : e.message)}</p></section>`; }
@@ -747,7 +748,7 @@ async function renderReviewOne(id) {
       try { await api(`/api/visits/${id}/return`, { method: 'POST', body: { reason } }); toast('Returned to mentor'); renderReviewOne(id); } catch (e) { toast(e.message, 'warn'); }
     };
     if (apr) apr.onclick = async () => {
-      const sig = await signatureDialog({ title: 'District M&E Officer sign-off', name: S.session.user.name, contact: S.session.user.phone || '' });
+      const sig = await signatureDialog({ title: `${REVIEWER} sign-off`, name: S.session.user.name, contact: S.session.user.phone || '' });
       if (!sig) return;
       try { await api(`/api/visits/${id}/approve`, { method: 'POST', body: { signature: sig } }); toast('Approved and signed'); renderReviewOne(id); } catch (e) { toast(e.message, 'warn'); }
     };
