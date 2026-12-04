@@ -12,7 +12,7 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.4.0';
+export const APP_VERSION = '1.5.0';
 const canReview = () => ['district_reviewer', 'national_admin'].includes(S.session?.user.role);
 
 // ---------------------------------------------------------------------------
@@ -72,6 +72,7 @@ function route() {
   if (parts[0] === 'review' && parts[1]) return renderReviewOne(parts[1]);
   if (parts[0] === 'review') return renderReviewQueue();
   if (parts[0] === 'dashboard') return renderDashboard(q);
+  if (parts[0] === 'accounts') return renderAccounts();
   if (parts[0] === 'admin') return renderAdmin();
   return renderHome();
 }
@@ -87,7 +88,7 @@ async function renderTopbar() {
     <nav>
       ${canReview() ? '<a href="#/review">Review</a>' : ''}
       <a href="#/dashboard">Dashboard</a>
-      ${S.session.user.role === 'national_admin' ? '<a href="#/admin">Templates</a>' : ''}
+      ${S.session.user.role === 'national_admin' ? '<a href="#/admin">Templates</a> <a href="#/accounts">Users</a>' : ''}
     </nav>
     <span class="net ${navigator.onLine ? 'on' : 'off'}" title="Connection">${navigator.onLine ? 'Online' : 'Offline'}</span>
     <button class="chip ${attention ? 'warn' : pending ? 'pend' : ''}" id="sync-btn" title="Sync now">${attention ? `${attention} need attention` : pending ? `${pending} to sync` : 'All synced'}</button>
@@ -830,6 +831,77 @@ async function renderAdmin() {
       try { await api(`/api/templates/${encodeURIComponent(f.key)}/decisions`, { method: 'POST', body: f }); toast('Decision recorded'); renderAdmin(); } catch (err) { toast(err.message, 'warn'); }
     };
   } catch (e) { app.innerHTML = `<section class="card"><p class="err">${esc(e.message)}</p></section>`; }
+}
+
+async function renderAccounts() {
+  if (S.session.user.role !== 'national_admin') {
+    app.innerHTML = '<section class="card"><p>Only national administrators can manage accounts.</p></section>';
+    return;
+  }
+  app.innerHTML = '<section class="card"><h2>Users</h2><p role="status">Loading accounts…</p></section>';
+  try {
+    const { accounts, districts } = await api('/api/accounts');
+    if (!location.hash.startsWith('#/accounts') || S.session?.user.role !== 'national_admin') return;
+    const labels = { mentor: 'District mentor', national_mentor: 'National mentor', national_admin: 'National administrator',
+      district_reviewer: 'District reviewer', national_viewer: 'National viewer' };
+    app.innerHTML = `<section class="card"><h2>Create mentor account</h2>
+      <form id="account-form"><div class="grid">
+        <label>Full name<input name="name" required maxlength="120" autocomplete="off"></label>
+        <label>Username<input name="username" required maxlength="64" autocomplete="off"></label>
+        <label>Role<select name="role"><option value="mentor">District mentor</option><option value="national_mentor">National mentor</option></select></label>
+      </div>
+      <fieldset id="account-districts"><legend>Assigned districts</legend><div class="grid">
+        ${districts.map((district) => `<label><input type="checkbox" name="districts" value="${esc(district)}"> ${esc(district)}</label>`).join('')}
+      </div></fieldset>
+      <button>Create account</button>
+      <p id="account-error" class="err" role="alert"></p></form>
+      <div id="account-result" aria-live="polite"></div></section>
+      <section class="card"><h2>Existing accounts</h2><div class="table-wrap"><table class="list">
+        <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Districts</th></tr></thead><tbody id="account-list"></tbody>
+      </table></div></section>`;
+    const form = $('#account-form');
+    const districtFields = $('#account-districts');
+    const error = $('#account-error');
+    const result = $('#account-result');
+    const rows = $('#account-list');
+    function showAccounts() {
+      rows.innerHTML = accounts.map((account) => `<tr><td>${esc(account.name)}</td><td>${esc(account.username)}</td>
+        <td>${esc(labels[account.role] || account.role)}</td><td>${esc(account.districts.join(', ') || '—')}</td></tr>`).join('');
+    }
+    showAccounts();
+    form.elements.role.onchange = () => {
+      districtFields.hidden = districtFields.disabled = form.elements.role.value === 'national_mentor';
+    };
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const selected = data.getAll('districts');
+      if (data.get('role') === 'mentor' && !selected.length) {
+        error.textContent = 'Select at least one district.';
+        return;
+      }
+      const button = form.querySelector('button');
+      button.disabled = true;
+      error.textContent = '';
+      try {
+        const { account, password } = await api('/api/accounts', { method: 'POST', body: {
+          name: data.get('name'), username: data.get('username'), role: data.get('role'), districts: selected,
+        } });
+        accounts.push(account);
+        showAccounts();
+        form.reset();
+        form.elements.role.onchange();
+        result.innerHTML = `<p>Created <strong>${esc(account.username)}</strong>. Copy the initial password and share it privately with the user.</p>
+          <label>Initial password<input readonly value="${esc(password)}"></label>`;
+      } catch (err) {
+        error.textContent = err instanceof NetworkError ? 'Account creation needs a connection. Reload Users to check whether the account was created before retrying.' : err.message;
+      } finally {
+        button.disabled = false;
+      }
+    };
+  } catch (err) {
+    if (location.hash.startsWith('#/accounts') && S.session) app.innerHTML = `<section class="card"><p class="err">${esc(err instanceof NetworkError ? 'User management needs a connection.' : err.message)}</p></section>`;
+  }
 }
 
 main();

@@ -1,6 +1,6 @@
 // HMIS Coaching & Mentorship — sync / review / reporting server.
 // Plain node:http + node:sqlite; no framework so it deploys on a bare Ubuntu VM.
-import { ensureDefaultFacilities } from './facilities.js';
+import { DISTRICTS, ensureDefaultFacilities } from './facilities.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -494,6 +494,38 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     }
     return r;
   });
+  route('GET', '/api/accounts', (req, user) => {
+    if (user.role !== 'national_admin') throw new HttpError(403, 'Only national administrators can manage accounts');
+    const accounts = db.prepare('SELECT username, name, role, districts FROM users ORDER BY name, username').all()
+      .map((account) => ({ ...account, districts: JSON.parse(account.districts) }));
+    return { accounts, districts: DISTRICTS };
+  });
+  route('POST', '/api/accounts', async (req, user) => {
+    if (user.role !== 'national_admin') throw new HttpError(403, 'Only national administrators can create accounts');
+    const body = await readBody(req);
+    const username = typeof body?.username === 'string' ? body.username.trim().toLowerCase() : '';
+    const name = typeof body?.name === 'string' ? body.name.trim() : '';
+    const role = body?.role;
+    if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(username)) throw new HttpError(400, 'Enter a username using letters, numbers, dots, underscores or hyphens');
+    if (!name || name.length > 120) throw new HttpError(400, 'Enter a name of up to 120 characters');
+    if (!['mentor', 'national_mentor'].includes(role)) throw new HttpError(400, 'Select a mentor role');
+    const districts = body.districts ?? [];
+    if (!Array.isArray(districts) || districts.some((district) => !DISTRICTS.includes(district))) throw new HttpError(400, 'Select valid districts');
+    if (role === 'mentor' && !districts.length) throw new HttpError(400, 'Select at least one district');
+    if (role === 'national_mentor' && districts.length) throw new HttpError(400, 'National mentors do not need district assignments');
+    const scope = [...new Set(districts)];
+    const password = crypto.randomBytes(12).toString('base64url');
+    const { salt, hash } = hashPassword(password);
+    const id = uuid();
+    tx(db, () => {
+      if (db.prepare('SELECT 1 FROM users WHERE username=?').get(username)) throw new HttpError(409, 'Username already exists');
+      db.prepare('INSERT INTO users(id,username,name,role,level,districts,facilities,pw_salt,pw_hash) VALUES(?,?,?,?,?,?,?,?,?)')
+        .run(id, username, name, role, role === 'mentor' ? 'District' : 'National', JSON.stringify(scope), '[]', salt, hash);
+      audit(user, 'user', id, 'created', { username, role, districts: scope });
+    });
+    return { account: { username, name, role, districts: scope }, password };
+  });
+
   route('GET', '/api/templates', (req, user) => db.prepare('SELECT key,status,active,loaded_at FROM templates').all().map((t) => ({ ...t, decisions: db.prepare('SELECT * FROM twg_decisions WHERE template_key=?').all(t.key), visits: db.prepare('SELECT COUNT(*) n FROM visits WHERE template_key=?').get(t.key).n })));
   route('POST', '/api/templates/:key/decisions', async (req, user, p) => {
     if (user.role !== 'national_admin') throw new HttpError(403, 'Only DPPI administrators record TWG decisions');

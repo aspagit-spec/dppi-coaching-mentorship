@@ -78,7 +78,7 @@ ADMIN import-facilities /path/to/facilities.csv
 
 The import is all-or-nothing: if any row has a problem, nothing is imported and the problems are listed. Re-running it updates existing facilities.
 
-**Accounts.** One per person. A password is generated and printed once; pass it to the user privately.
+**Accounts.** After creating the first national administrator with the CLI, sign in and open **Users** to create national and district mentor accounts. Select the assigned districts for a district mentor. The initial password is shown once and should be shared privately. Use the CLI for the other roles.
 
 | Role | Use | Scope |
 |---|---|---|

@@ -159,3 +159,37 @@ test('added indicators export: district filter, scope and validation', async () 
   assert.equal((await csv('admin', '?district=Atlantis')).status, 400);
   assert.equal((await csv('dmeo.kenema', '')).lines.length, 1);
 });
+
+test('only national admins create mentor accounts and district assignments constrain access', async () => {
+  const district = { username: 'New.Mentor', name: 'Test Mentor', role: 'mentor', districts: ['Bo'] };
+  assert.equal((await fetch(BASE + '/api/accounts')).status, 401);
+  for (const actor of ['mentor.bo', 'dmeo.bo', 'viewer']) {
+    assert.equal((await call(actor, 'GET', '/api/accounts')).status, 403);
+    assert.equal((await call(actor, 'POST', '/api/accounts', district)).status, 403);
+  }
+  for (const invalid of [
+    { ...district, districts: [] }, { ...district, districts: ['Unknown'] },
+    { ...district, role: 'national_admin' }, { ...district, role: 'national_mentor' },
+  ]) assert.equal((await call('admin', 'POST', '/api/accounts', invalid)).status, 400);
+
+  for (const input of [district, { ...district, username: 'national.new', role: 'national_mentor', districts: [] }]) {
+    const created = await call('admin', 'POST', '/api/accounts', input);
+    assert.equal(created.status, 200);
+    const { account, password } = created.body;
+    const login = await fetch(BASE + '/api/login', { method: 'POST', body: JSON.stringify({ username: account.username, password }) });
+    assert.equal(login.status, 200);
+    tok[account.username] = (await login.json()).token;
+    const boot = await call(account.username, 'GET', '/api/bootstrap');
+    assert.deepEqual(boot.body.user.districts, input.districts);
+    assert.equal(boot.body.facilities.some((f) => f.district !== 'Bo'), input.role === 'national_mentor');
+    assert.equal((await call(account.username, 'POST', '/api/accounts', district)).status, 403);
+  }
+
+  assert.equal((await call('admin', 'POST', '/api/accounts', { ...district, username: 'new.mentor' })).status, 409);
+  const list = await call('admin', 'GET', '/api/accounts');
+  assert.equal(list.status, 200);
+  assert.deepEqual(list.body.accounts.find((a) => a.username === 'new.mentor'), {
+    username: 'new.mentor', name: 'Test Mentor', role: 'mentor', districts: ['Bo'],
+  });
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE entity='user' AND event='created' AND user_id IS NOT NULL").get().n, 2);
+});

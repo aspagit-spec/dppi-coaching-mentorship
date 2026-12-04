@@ -1,6 +1,6 @@
 {
   "name": "hmis-mentorship",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "private": true,
   "description": "HMIS Coaching and Mentorship Tool — MoHS Sierra Leone, DPPI / HMIS Unit (offline-capable PWA + sync server)",
   "type": "module",
