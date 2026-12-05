@@ -261,10 +261,10 @@ test('an existing server with draft v1.0 active switches new visits to the valid
   second.db.close?.();
 });
 
-test('rounds and targets: only national admins set them; the dashboard shows coverage against targets', async () => {
+test('rounds and targets: national admins set them (mentors, DHMT and viewers cannot); the dashboard shows coverage against targets', async () => {
   const body = { name: 'Round 1 — 2026-Q4', startDate: '2026-10-01', endDate: '2026-12-31', notes: 'Pilot round',
     targets: { Bo: { targetFacilities: 2, targetMentees: 10 }, Kenema: { targetFacilities: 1, targetMentees: null } } };
-  for (const actor of ['mentor.bo', 'dmeo.bo', 'viewer', 'dppi']) assert.equal((await call(actor, 'POST', '/api/rounds', body)).status, 403);
+  for (const actor of ['mentor.bo', 'dmeo.bo', 'viewer']) assert.equal((await call(actor, 'POST', '/api/rounds', body)).status, 403);
   for (const bad of [{ ...body, name: '' }, { ...body, endDate: '2026-09-01' }, { ...body, startDate: 'soon' },
     { ...body, targets: { Atlantis: { targetFacilities: 1 } } }, { ...body, targets: { Bo: { targetFacilities: -1 } } },
     { ...body, targets: { Bo: { targetFacilities: 1.5 } } }, { ...body, targets: { Bo: { targetFacilities: 99999 } } }])
@@ -303,4 +303,29 @@ test('rounds and targets: only national admins set them; the dashboard shows cov
   assert.equal(db.prepare('SELECT COUNT(*) n FROM round_targets WHERE round_id=?').get(id).n, 0);
   const events = db.prepare("SELECT event FROM audit_log WHERE entity='round' AND entity_id=? ORDER BY id").all(id).map((e) => e.event);
   assert.deepEqual(events, ['created', 'updated', 'deleted']);
+});
+
+test('DPPI reviewers set targets: country-wide reviewers fully; district-limited reviewers only their districts', async () => {
+  // country-wide reviewer: create, edit, delete
+  const body = { name: 'Reviewer round', startDate: '2027-01-01', endDate: '2027-03-31', targets: { Bo: { targetFacilities: 2, targetMentees: 9 }, Kenema: { targetFacilities: 1 } } };
+  const c = await call('dppi', 'POST', '/api/rounds', body);
+  assert.equal(c.status, 200);
+  const id = c.body.id;
+  assert.equal((await call('dppi', 'PUT', `/api/rounds/${id}`, { ...body, name: 'Reviewer round 1' })).body.name, 'Reviewer round 1');
+  // district-limited reviewer (Kenema only)
+  const acct = await call('admin', 'POST', '/api/accounts', { username: 'kn.reviewer', name: 'Kenema Reviewer', role: 'dppi_reviewer', districts: ['Kenema'] });
+  tok['kn.reviewer'] = (await (await fetch(`${BASE}/api/login`, { method: 'POST', body: JSON.stringify({ username: 'kn.reviewer', password: acct.body.password }) })).json()).token;
+  assert.equal((await call('kn.reviewer', 'POST', '/api/rounds', body)).status, 403);
+  assert.equal((await call('kn.reviewer', 'PUT', `/api/rounds/${id}`, { targets: { Bo: { targetFacilities: 1 } } })).status, 403);
+  const k = await call('kn.reviewer', 'PUT', `/api/rounds/${id}`, { name: 'Renamed', startDate: '2020-01-01', endDate: '2020-01-02', targets: { Kenema: { targetFacilities: 2, targetMentees: 20 } } });
+  assert.equal(k.status, 200);
+  assert.equal(k.body.name, 'Reviewer round 1'); assert.equal(k.body.startDate, '2027-01-01'); // name and dates unchanged
+  assert.deepEqual(k.body.targets.Kenema, { targetFacilities: 2, targetMentees: 20 });
+  assert.deepEqual(k.body.targets.Bo, { targetFacilities: 2, targetMentees: 9 }); // other districts kept
+  // clearing their own district leaves the others
+  const cleared = await call('kn.reviewer', 'PUT', `/api/rounds/${id}`, { targets: {} });
+  assert.deepEqual(Object.keys(cleared.body.targets), ['Bo']);
+  assert.equal((await call('kn.reviewer', 'DELETE', `/api/rounds/${id}`)).status, 403);
+  for (const actor of ['mentor.bo', 'dmeo.bo', 'viewer']) assert.equal((await call(actor, 'PUT', `/api/rounds/${id}`, body)).status, 403);
+  assert.equal((await call('dppi', 'DELETE', `/api/rounds/${id}`)).status, 200);
 });

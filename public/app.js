@@ -12,8 +12,9 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.9.0';
+export const APP_VERSION = '1.10.0';
 const canReview = () => ['dppi_reviewer', 'national_admin'].includes(S.session?.user.role);
+const canSetTargets = () => ['dppi_reviewer', 'national_admin'].includes(S.session?.user.role);
 const REVIEWER = 'DPPI HMIS Specialist / M&E Specialist';
 
 // ---------------------------------------------------------------------------
@@ -799,14 +800,16 @@ function quarterDates(qs) {
 }
 const nextQuarter = (qs) => { const [y, n] = qs.split('-Q').map(Number); return n === 4 ? `${y + 1}-Q1` : `${y}-Q${n + 1}`; };
 async function renderRounds(q) {
-  if (S.session.user.role !== 'national_admin') { app.innerHTML = '<section class="card"><p>Only national administrators set rounds and targets.</p></section>'; return; }
+  if (!canSetTargets()) { app.innerHTML = '<section class="card"><p>Only national administrators and DPPI reviewers set rounds and targets.</p></section>'; return; }
+  const limit = S.session.user.role === 'dppi_reviewer' && S.session.user.districts?.length ? S.session.user.districts : null;
   app.innerHTML = '<section class="card"><h2>Rounds &amp; targets</h2><p role="status">Loading…</p></section>';
   let data;
   try { data = await api('/api/rounds'); } catch (e) { app.innerHTML = `<section class="card"><p class="err">${esc(e instanceof NetworkError ? 'Setting targets needs a connection.' : e.message)}</p></section>`; return; }
   if (!location.hash.startsWith('#/dashboard/rounds')) return;
   const { rounds, facilitiesByDistrict: fc } = data;
-  const districts = data.districts.filter((x) => fc[x]);
-  const cur = rounds.find((r) => r.id === q.edit) || null;
+  const districts = data.districts.filter((x) => fc[x] && (!limit || limit.includes(x)));
+  const cur = rounds.find((r) => r.id === q.edit) || (limit ? rounds[0] || null : null);
+  if (limit && !cur) { app.innerHTML = `<section class="card"><h2>Rounds &amp; targets</h2><p>No rounds yet. A national administrator or a country-wide DPPI reviewer creates rounds; you can then set targets for ${esc(limit.join(', '))}.</p><a class="btn secondary" href="#/dashboard">Back to dashboard</a></section>`; return; }
   const qn = quarterNow(), [qs, qe] = quarterDates(qn), [nqs, nqe] = quarterDates(nextQuarter(qn));
   const totalT = (r) => Object.values(r.targets).reduce((a, t) => a + (t.targetFacilities || 0), 0);
   const tv = (d, k) => cur?.targets[d]?.[k] ?? '';
@@ -814,15 +817,15 @@ async function renderRounds(q) {
     <p class="small muted">A round is a period of coaching and mentorship visits (for example one quarter). For each district, set how many facilities should be visited (the coverage target) and how many staff should be mentored. The dashboard compares completed visits in the round with these targets.</p>
     ${rounds.length ? `<div class="table-wrap"><table class="list"><thead><tr><th>Round</th><th>From</th><th>To</th><th>Districts with targets</th><th>Target facilities</th><th></th></tr></thead><tbody>
     ${rounds.map((r) => `<tr class="${r.id === cur?.id ? 'subhead' : ''}"><td>${esc(r.name)}</td><td>${esc(r.startDate)}</td><td>${esc(r.endDate)}</td><td>${Object.keys(r.targets).length}</td><td>${totalT(r)}</td>
-      <td><a href="#/dashboard/rounds?edit=${encodeURIComponent(r.id)}">Edit</a> · <a href="#/dashboard?round=${encodeURIComponent(r.id)}">View</a> · <button type="button" class="linklike" data-del="${esc(r.id)}" data-name="${esc(r.name)}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No rounds yet.</p>'}
-    ${cur ? '<p><a href="#/dashboard/rounds">+ New round</a></p>' : ''}</section>
+      <td><a href="#/dashboard/rounds?edit=${encodeURIComponent(r.id)}">Edit</a> · <a href="#/dashboard?round=${encodeURIComponent(r.id)}">View</a>${limit ? '' : ` · <button type="button" class="linklike" data-del="${esc(r.id)}" data-name="${esc(r.name)}">Delete</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No rounds yet.</p>'}
+    ${cur && !limit ? '<p><a href="#/dashboard/rounds">+ New round</a></p>' : ''}${limit ? `<p class="small muted">You can set targets for ${esc(limit.join(', '))}. The round's name and dates are set by a national administrator or a country-wide DPPI reviewer.</p>` : ''}</section>
     <section class="card"><h2>${cur ? `Edit ${esc(cur.name)}` : 'New round'}</h2>
-    <form id="round-form"><div class="grid">
+    <form id="round-form"><fieldset class="plain" ${limit ? 'disabled' : ''}><div class="grid">
       <label>Round name<input name="name" required maxlength="80" value="${esc(cur?.name || '')}" placeholder="e.g. Round 1 — ${esc(qn)}"></label>
       <label>Start date<input name="startDate" type="date" required value="${esc(cur?.startDate || '')}"></label>
       <label>End date<input name="endDate" type="date" required value="${esc(cur?.endDate || '')}"></label></div>
       <p class="inline small"><button type="button" class="secondary" data-period="${qs},${qe}">This quarter (${esc(qn)})</button> <button type="button" class="secondary" data-period="${nqs},${nqe}">Next quarter (${esc(nextQuarter(qn))})</button></p>
-      <label>Notes (optional)<input name="notes" maxlength="500" value="${esc(cur?.notes || '')}"></label>
+      <label>Notes (optional)<input name="notes" maxlength="500" value="${esc(cur?.notes || '')}"></label></fieldset>
       <h3>Targets by district</h3>
       <div class="inline export-added"><label>Coverage target for every district (%)<input id="all-pct" type="number" min="0" max="100" step="1" inputmode="numeric" size="5"></label>
       <button type="button" class="secondary" id="apply-pct">Apply to all districts</button></div>
@@ -831,7 +834,7 @@ async function renderRounds(q) {
         <td><input type="number" min="0" max="${fc[d]}" step="1" inputmode="numeric" data-tf aria-label="${esc(d)} target facilities" value="${esc(tv(d, 'targetFacilities'))}"></td>
         <td><input type="number" min="0" max="100" step="1" inputmode="numeric" data-tp aria-label="${esc(d)} coverage target percent" value="${tv(d, 'targetFacilities') === '' ? '' : Math.round(tv(d, 'targetFacilities') / fc[d] * 100)}"></td>
         <td><input type="number" min="0" step="1" inputmode="numeric" data-tm aria-label="${esc(d)} target staff mentored" value="${esc(tv(d, 'targetMentees'))}"></td></tr>`).join('')}
-      <tr class="total"><td>Total</td><td>${districts.reduce((a, d) => a + fc[d], 0)}</td><td id="t-tf"></td><td id="t-tp"></td><td id="t-tm"></td></tr></tbody></table></div>
+      <tr class="total"><td>${limit ? 'Total (your districts)' : 'Total'}</td><td>${districts.reduce((a, d) => a + fc[d], 0)}</td><td id="t-tf"></td><td id="t-tp"></td><td id="t-tm"></td></tr></tbody></table></div>
       <p class="small muted">Leave a district blank for no target. Coverage target % and target facilities fill each other in.</p>
       <button>${cur ? 'Save changes' : 'Create round'}</button> <span id="round-err" class="err" role="alert"></span></form></section>`;
   const form = $('#round-form');
@@ -883,7 +886,7 @@ async function renderRounds(q) {
 async function renderDashboard(q) {
   const districts = [...new Set((S.boot?.facilities || []).map((f) => f.district))].sort();
   const quarter = q.quarter || quarterNow();
-  const isAdmin = S.session.user.role === 'national_admin';
+  const isAdmin = canSetTargets();
   let rounds = [];
   try { rounds = (await api('/api/rounds')).rounds; } catch {}
   if (!location.hash.startsWith('#/dashboard')) return;

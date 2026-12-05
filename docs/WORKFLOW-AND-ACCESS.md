@@ -31,7 +31,7 @@ Completed visits are submitted to the **DPPI HMIS Specialist / M&E Specialist**,
 | Staff contacts, attendance names, signatures | Visits in scope or created by them | Own visits only | Own district | ✓ (in scope) | ✗ (redacted) | ✓ |
 | Dashboards and aggregate CSV | ✓ (scope) | ✓ | ✓ (district) | ✓ | ✓ | ✓ |
 | Attendance CSV (restricted) | ✓ (scope) | Own visits | ✓ (district) | ✓ (scope) | ✗ | ✓ |
-| Set rounds and coverage targets (Dashboard) | — | — | — | — | — | ✓ |
+| Set rounds and coverage targets (Dashboard) | — | — | — | ✓ (district-limited reviewers: targets for their districts only) | — | ✓ |
 | See rounds and targets on the Dashboard | ✓ (scope) | ✓ | ✓ (district) | ✓ | ✓ | ✓ |
 | Templates and TWG decisions | — | — | — | — | — | ✓ |
 

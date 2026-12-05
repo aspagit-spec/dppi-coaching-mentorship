@@ -310,8 +310,21 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     }
     return { name, startDate: body.startDate, endDate: body.endDate, notes: typeof body.notes === 'string' ? body.notes.trim().slice(0, 500) : '', targets };
   }
+  // National administrators and DPPI reviewers set rounds and targets. A DPPI reviewer limited to some districts
+  // may only change the targets of those districts in an existing round (not its name, dates or other districts).
+  const canSetTargets = (u) => u.role === 'national_admin' || u.role === 'dppi_reviewer';
+  const limitedTo = (u) => (u.role === 'dppi_reviewer' && u.districts.length ? u.districts : null);
   function saveRound(user, id, body) {
-    if (user.role !== 'national_admin') throw new HttpError(403, 'Only national administrators set rounds and targets');
+    if (!canSetTargets(user)) throw new HttpError(403, 'Only national administrators and DPPI reviewers set rounds and targets');
+    const limit = limitedTo(user);
+    if (limit) {
+      if (!id) throw new HttpError(403, 'Reviewers assigned to specific districts can set targets in existing rounds only');
+      const old = db.prepare('SELECT * FROM rounds WHERE id=?').get(id);
+      if (!old) throw new HttpError(404, 'Round not found');
+      const outside = Object.keys(body?.targets || {}).filter((d) => !limit.includes(d));
+      if (outside.length) throw new HttpError(403, `You can set targets only for ${limit.join(', ')}`);
+      body = { ...body, name: old.name, startDate: old.start_date, endDate: old.end_date, notes: old.notes || '' };
+    }
     const r = validRound(body), ts = now();
     const clash = db.prepare('SELECT id FROM rounds WHERE lower(name)=lower(?)').get(r.name);
     if (clash && clash.id !== id) throw new HttpError(409, `A round called "${r.name}" already exists`);
@@ -319,13 +332,14 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       if (id) {
         if (!db.prepare('SELECT 1 FROM rounds WHERE id=?').get(id)) throw new HttpError(404, 'Round not found');
         db.prepare('UPDATE rounds SET name=?, start_date=?, end_date=?, notes=?, updated_at=? WHERE id=?').run(r.name, r.startDate, r.endDate, r.notes, ts, id);
-        db.prepare('DELETE FROM round_targets WHERE round_id=?').run(id);
+        if (limit) db.prepare(`DELETE FROM round_targets WHERE round_id=? AND district IN (${limit.map(() => '?').join(',')})`).run(id, ...limit);
+        else db.prepare('DELETE FROM round_targets WHERE round_id=?').run(id);
       } else {
         id = uuid();
         db.prepare('INSERT INTO rounds(id,name,start_date,end_date,notes,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(id, r.name, r.startDate, r.endDate, r.notes, user.id, ts, ts);
       }
       for (const [district, tf, tm] of r.targets) db.prepare('INSERT INTO round_targets(round_id,district,target_facilities,target_mentees) VALUES(?,?,?,?)').run(id, district, tf, tm);
-      audit(user, 'round', id, body.__existing ? 'updated' : 'created', { name: r.name, startDate: r.startDate, endDate: r.endDate, targets: r.targets.length });
+      audit(user, 'round', id, body.__existing ? 'updated' : 'created', { name: r.name, startDate: r.startDate, endDate: r.endDate, targets: r.targets.length, districts: limit || 'all' });
     });
     return roundDto(db.prepare('SELECT * FROM rounds WHERE id=?').get(id));
   }
@@ -587,7 +601,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
   route('POST', '/api/rounds', async (req, user) => saveRound(user, null, await readBody(req)));
   route('PUT', '/api/rounds/:id', async (req, user, p) => saveRound(user, p.id, { ...(await readBody(req)), __existing: true }));
   route('DELETE', '/api/rounds/:id', (req, user, p) => {
-    if (user.role !== 'national_admin') throw new HttpError(403, 'Only national administrators set rounds and targets');
+    if (!canSetTargets(user) || limitedTo(user)) throw new HttpError(403, 'Only national administrators and country-wide DPPI reviewers delete rounds');
     const r = db.prepare('SELECT * FROM rounds WHERE id=?').get(p.id);
     if (!r) throw new HttpError(404, 'Round not found');
     tx(db, () => { db.prepare('DELETE FROM rounds WHERE id=?').run(p.id); audit(user, 'round', p.id, 'deleted', { name: r.name }); });

@@ -102,3 +102,4 @@ button.linklike{background:none;border:0;padding:0;color:var(--bad,#b00020);text
 table.pin1 th:first-child,table.pin1 td:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line);max-width:8.5em}
 table.pin1 tr.total td:first-child{background:#f3f6f4}
 table.pin1 tr.subhead td:first-child{background:#eef3f0}
+fieldset.plain{border:0;padding:0;margin:0;min-width:0}
