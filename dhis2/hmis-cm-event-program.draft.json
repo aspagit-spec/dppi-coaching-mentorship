@@ -1,5 +1,5 @@
 {
-  "_comment": "DRAFT generated from HMIS-CM v1.0 for HMIS TWG discussion. Item and option codes are stable; UIDs are deterministic placeholders. Scoring needs program rules / program indicators (see docs/DHIS2-INTEGRATION.md). Not validated against a DHIS2 instance.",
+  "_comment": "DRAFT generated from HMIS-CM v1.1 for HMIS TWG discussion. Item and option codes are stable; UIDs are deterministic placeholders. Scoring needs program rules / program indicators (see docs/DHIS2-INTEGRATION.md). Not validated against a DHIS2 instance.",
   "optionSets": [
     {
       "id": "H6l5uxGGMQJ",
@@ -51,7 +51,7 @@
           "id": "HsrjpSr6FQQ"
         },
         {
-          "id": "HwqwM5bwPLQ"
+          "id": "HrRHaZiPgKg"
         },
         {
           "id": "Hw2h3IQcuNf"
@@ -255,9 +255,9 @@
       }
     },
     {
-      "id": "HwqwM5bwPLQ",
-      "code": "USE_OF_REVISED_REGISTERS_TALLY_SHEETS",
-      "name": "Use of revised registers & tally sheets",
+      "id": "HrRHaZiPgKg",
+      "code": "USE_OF_REVISED_REGISTERS",
+      "name": "Use of revised registers",
       "sortOrder": 2,
       "optionSet": {
         "id": "HdjxkloX80Z"
@@ -541,7 +541,7 @@
     {
       "id": "H5RdQqN8XBU",
       "code": "HMIS_CM_C1_2",
-      "name": "HMIS-CM C1.2 No stock-out of registers, tally sheets or summary forms in the last 3 months",
+      "name": "HMIS-CM C1.2 No stock-out of HMIS Tools (Registers, Summary Forms) in the last 3 months",
       "shortName": "HMIS-CM C1.2",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
@@ -660,27 +660,6 @@
       "code": "HMIS_CM_C2_3_F",
       "name": "HMIS-CM C2.3.F C2.3 findings",
       "shortName": "HMIS-CM C2.3.F",
-      "domainType": "TRACKER",
-      "aggregationType": "NONE",
-      "valueType": "LONG_TEXT"
-    },
-    {
-      "id": "HonvDBOv6Va",
-      "code": "HMIS_CM_C2_4",
-      "name": "HMIS-CM C2.4 Tally sheets used and totals correctly transferred to summary form",
-      "shortName": "HMIS-CM C2.4",
-      "domainType": "TRACKER",
-      "aggregationType": "NONE",
-      "valueType": "TEXT",
-      "optionSet": {
-        "id": "H6l5uxGGMQJ"
-      }
-    },
-    {
-      "id": "Hf2lM76sYwq",
-      "code": "HMIS_CM_C2_4_F",
-      "name": "HMIS-CM C2.4.F C2.4 findings",
-      "shortName": "HMIS-CM C2.4.F",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "LONG_TEXT"
@@ -1903,793 +1882,779 @@
         },
         {
           "dataElement": {
-            "id": "HonvDBOv6Va"
+            "id": "HqYDJydKcQH"
           },
           "sortOrder": 15,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hf2lM76sYwq"
+            "id": "HlsCg3NUo1T"
           },
           "sortOrder": 16,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HqYDJydKcQH"
+            "id": "HYInuBoxWPm"
           },
           "sortOrder": 17,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HlsCg3NUo1T"
+            "id": "HQtQY24ziGp"
           },
           "sortOrder": 18,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HYInuBoxWPm"
+            "id": "HS66xKdhLRJ"
           },
           "sortOrder": 19,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HQtQY24ziGp"
+            "id": "HWNa8zm4qjq"
           },
           "sortOrder": 20,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HS66xKdhLRJ"
+            "id": "H4ivO81XzfL"
           },
           "sortOrder": 21,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HWNa8zm4qjq"
+            "id": "HbH0rw3MEg4"
           },
           "sortOrder": 22,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H4ivO81XzfL"
+            "id": "HBTmncSwxXP"
           },
           "sortOrder": 23,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HbH0rw3MEg4"
+            "id": "H2QHtzjxJtg"
           },
           "sortOrder": 24,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HBTmncSwxXP"
+            "id": "HikHWSvoq2L"
           },
           "sortOrder": 25,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H2QHtzjxJtg"
+            "id": "HGBxLrhaAuy"
           },
           "sortOrder": 26,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HikHWSvoq2L"
+            "id": "H8uAqQQYBsH"
           },
           "sortOrder": 27,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HGBxLrhaAuy"
+            "id": "H2wHJ8iO2Sh"
           },
           "sortOrder": 28,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H8uAqQQYBsH"
+            "id": "H3YXVH4d5MJ"
           },
           "sortOrder": 29,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H2wHJ8iO2Sh"
+            "id": "HJj6T8eij6o"
           },
           "sortOrder": 30,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H3YXVH4d5MJ"
+            "id": "HFs0YbDHA9f"
           },
           "sortOrder": 31,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HJj6T8eij6o"
+            "id": "HHHKdxns63x"
           },
           "sortOrder": 32,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HFs0YbDHA9f"
+            "id": "H0NiKXn0Ifw"
           },
           "sortOrder": 33,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HHHKdxns63x"
+            "id": "H08kNYsc7bX"
           },
           "sortOrder": 34,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H0NiKXn0Ifw"
+            "id": "H2d5pwsZIBY"
           },
           "sortOrder": 35,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H08kNYsc7bX"
+            "id": "HhwiFMGMPmh"
           },
           "sortOrder": 36,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H2d5pwsZIBY"
+            "id": "Hlk6FWjWhos"
           },
           "sortOrder": 37,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HhwiFMGMPmh"
+            "id": "H0bfWwcqVzX"
           },
           "sortOrder": 38,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hlk6FWjWhos"
+            "id": "HrWNm1nqduM"
           },
           "sortOrder": 39,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H0bfWwcqVzX"
+            "id": "H3r1fnB5nnS"
           },
           "sortOrder": 40,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HrWNm1nqduM"
+            "id": "HXmQgPBgcpR"
           },
           "sortOrder": 41,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H3r1fnB5nnS"
+            "id": "HMuiALLjHaN"
           },
           "sortOrder": 42,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HXmQgPBgcpR"
+            "id": "HVCfSkbgiv1"
           },
           "sortOrder": 43,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HMuiALLjHaN"
+            "id": "Hi0MJFBBkM4"
           },
           "sortOrder": 44,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HVCfSkbgiv1"
+            "id": "Ham0MJBD3zE"
           },
           "sortOrder": 45,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hi0MJFBBkM4"
+            "id": "HmcU5JLhSd3"
           },
           "sortOrder": 46,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Ham0MJBD3zE"
+            "id": "HzuZIGBAJfW"
           },
           "sortOrder": 47,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HmcU5JLhSd3"
+            "id": "HOCJtGDS4lF"
           },
           "sortOrder": 48,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HzuZIGBAJfW"
+            "id": "H3ZEA8r2xPM"
           },
           "sortOrder": 49,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HOCJtGDS4lF"
+            "id": "HSYUAXzIujg"
           },
           "sortOrder": 50,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H3ZEA8r2xPM"
+            "id": "HLUzNi9npt8"
           },
           "sortOrder": 51,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HSYUAXzIujg"
+            "id": "Hlhza9EASM4"
           },
           "sortOrder": 52,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HLUzNi9npt8"
+            "id": "HnsJMCPtpxT"
           },
           "sortOrder": 53,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hlhza9EASM4"
+            "id": "HOrEW7k39RB"
           },
           "sortOrder": 54,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HnsJMCPtpxT"
+            "id": "HIDXypUFWz3"
           },
           "sortOrder": 55,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HOrEW7k39RB"
+            "id": "HPxKcxDkZOz"
           },
           "sortOrder": 56,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HIDXypUFWz3"
+            "id": "H2kI7KLZ96f"
           },
           "sortOrder": 57,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HPxKcxDkZOz"
+            "id": "HOx6MoMY6Ih"
           },
           "sortOrder": 58,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H2kI7KLZ96f"
+            "id": "HFoSFRdKegL"
           },
           "sortOrder": 59,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HOx6MoMY6Ih"
+            "id": "HTlaFYR38kc"
           },
           "sortOrder": 60,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HFoSFRdKegL"
+            "id": "HqIaibmD37d"
           },
           "sortOrder": 61,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HTlaFYR38kc"
+            "id": "HonioeERZJC"
           },
           "sortOrder": 62,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HqIaibmD37d"
+            "id": "H0CHU69EcGu"
           },
           "sortOrder": 63,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HonioeERZJC"
+            "id": "HQuB8PWkv6T"
           },
           "sortOrder": 64,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H0CHU69EcGu"
+            "id": "HdxLLs9TWvU"
           },
           "sortOrder": 65,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HQuB8PWkv6T"
+            "id": "HY97pEpVpny"
           },
           "sortOrder": 66,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HdxLLs9TWvU"
+            "id": "HoZUkBFO1Nj"
           },
           "sortOrder": 67,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HY97pEpVpny"
+            "id": "Hyz6hOFPROd"
           },
           "sortOrder": 68,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HoZUkBFO1Nj"
+            "id": "HVlMPZzpA3W"
           },
           "sortOrder": 69,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hyz6hOFPROd"
+            "id": "HFMBuNgqjGZ"
           },
           "sortOrder": 70,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HVlMPZzpA3W"
+            "id": "Hk4tOk8rcbP"
           },
           "sortOrder": 71,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HFMBuNgqjGZ"
+            "id": "HjipagDk164"
           },
           "sortOrder": 72,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hk4tOk8rcbP"
+            "id": "HNjdd8xow9o"
           },
           "sortOrder": 73,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HjipagDk164"
+            "id": "HBW0v14T6mY"
           },
           "sortOrder": 74,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HNjdd8xow9o"
+            "id": "HERGBWr93lN"
           },
           "sortOrder": 75,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HBW0v14T6mY"
+            "id": "H9whvWYEjLF"
           },
           "sortOrder": 76,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HERGBWr93lN"
+            "id": "Hx38nSB7UNL"
           },
           "sortOrder": 77,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H9whvWYEjLF"
+            "id": "H8UzGCoIZhp"
           },
           "sortOrder": 78,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hx38nSB7UNL"
+            "id": "HFxzpKRhA72"
           },
           "sortOrder": 79,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H8UzGCoIZhp"
+            "id": "Hh0uhCgeUNe"
           },
           "sortOrder": 80,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HFxzpKRhA72"
+            "id": "HfDUWseJqJF"
           },
           "sortOrder": 81,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hh0uhCgeUNe"
+            "id": "HWxYaCfo5o0"
           },
           "sortOrder": 82,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HfDUWseJqJF"
+            "id": "He4QO2LveND"
           },
           "sortOrder": 83,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HWxYaCfo5o0"
+            "id": "HzEaUJVHBDh"
           },
           "sortOrder": 84,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "He4QO2LveND"
+            "id": "HRWRQnXGzFe"
           },
           "sortOrder": 85,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HzEaUJVHBDh"
+            "id": "HE8qtBLIv7e"
           },
           "sortOrder": 86,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HRWRQnXGzFe"
+            "id": "HRRbNHV7yd9"
           },
           "sortOrder": 87,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HE8qtBLIv7e"
+            "id": "HG71Cse8cFl"
           },
           "sortOrder": 88,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HRRbNHV7yd9"
+            "id": "HZhQd4niHmK"
           },
           "sortOrder": 89,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HG71Cse8cFl"
+            "id": "HisjcQsks7J"
           },
           "sortOrder": 90,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HZhQd4niHmK"
+            "id": "HDIlj6lG5T2"
           },
           "sortOrder": 91,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HisjcQsks7J"
+            "id": "HV5cr7GlDbC"
           },
           "sortOrder": 92,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HDIlj6lG5T2"
+            "id": "HkJ6ECf4REp"
           },
           "sortOrder": 93,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HV5cr7GlDbC"
+            "id": "HiGDd3xKt3I"
           },
           "sortOrder": 94,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HkJ6ECf4REp"
+            "id": "H729H7w3rHX"
           },
           "sortOrder": 95,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HiGDd3xKt3I"
+            "id": "HXdsflbvRO6"
           },
           "sortOrder": 96,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H729H7w3rHX"
+            "id": "HNRfGARyorg"
           },
           "sortOrder": 97,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HXdsflbvRO6"
+            "id": "HFgbY9MTPMB"
           },
           "sortOrder": 98,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HNRfGARyorg"
+            "id": "HBF1qENin6D"
           },
           "sortOrder": 99,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HFgbY9MTPMB"
+            "id": "H3QkuIrIrYg"
           },
           "sortOrder": 100,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HBF1qENin6D"
+            "id": "HMatQpJXZ2l"
           },
           "sortOrder": 101,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H3QkuIrIrYg"
+            "id": "HvF6nOqs6DF"
           },
           "sortOrder": 102,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HMatQpJXZ2l"
+            "id": "HSZv77XXbI9"
           },
           "sortOrder": 103,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HvF6nOqs6DF"
+            "id": "HHY9l4LDsbt"
           },
           "sortOrder": 104,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HSZv77XXbI9"
+            "id": "HqX5QHxIsmv"
           },
           "sortOrder": 105,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HHY9l4LDsbt"
+            "id": "Hn0WtZy9FHA"
           },
           "sortOrder": 106,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HqX5QHxIsmv"
+            "id": "HYhmoalb77d"
           },
           "sortOrder": 107,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hn0WtZy9FHA"
+            "id": "HcsLxv1NibS"
           },
           "sortOrder": 108,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HYhmoalb77d"
+            "id": "HGVWp3a458N"
           },
           "sortOrder": 109,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HcsLxv1NibS"
+            "id": "HP64kVcIVVA"
           },
           "sortOrder": 110,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HGVWp3a458N"
+            "id": "H1TX3xsYM5k"
           },
           "sortOrder": 111,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HP64kVcIVVA"
+            "id": "H8Qjb084gEp"
           },
           "sortOrder": 112,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H1TX3xsYM5k"
+            "id": "H9nz74eICEr"
           },
           "sortOrder": 113,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H8Qjb084gEp"
+            "id": "HqpuCxXnMW0"
           },
           "sortOrder": 114,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H9nz74eICEr"
+            "id": "Hv3CxMGtaBh"
           },
           "sortOrder": 115,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HqpuCxXnMW0"
+            "id": "HbDuVszsq75"
           },
           "sortOrder": 116,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hv3CxMGtaBh"
+            "id": "Ha00fWmcypd"
           },
           "sortOrder": 117,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HbDuVszsq75"
+            "id": "Hnr89SStJtt"
           },
           "sortOrder": 118,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Ha00fWmcypd"
+            "id": "H8mqdFsjr97"
           },
           "sortOrder": 119,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hnr89SStJtt"
+            "id": "HBCZlPAGprt"
           },
           "sortOrder": 120,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H8mqdFsjr97"
+            "id": "H4Uoq2NkrK5"
           },
           "sortOrder": 121,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HBCZlPAGprt"
+            "id": "HHisjvhCQpk"
           },
           "sortOrder": 122,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H4Uoq2NkrK5"
+            "id": "Hnnf8dbJWQZ"
           },
           "sortOrder": 123,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HHisjvhCQpk"
+            "id": "HGqEpw9Oefh"
           },
           "sortOrder": 124,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hnnf8dbJWQZ"
-          },
-          "sortOrder": 125,
-          "compulsory": false
-        },
-        {
-          "dataElement": {
-            "id": "HGqEpw9Oefh"
-          },
-          "sortOrder": 126,
-          "compulsory": false
-        },
-        {
-          "dataElement": {
             "id": "HbWMwXeSvbI"
           },
-          "sortOrder": 127,
+          "sortOrder": 125,
           "compulsory": false
         }
       ],
@@ -2715,7 +2680,7 @@
         },
         {
           "id": "HcT4nCIvEfS",
-          "name": "C1 Data collection tools (registers, tally sheets, summary forms)",
+          "name": "C1 Data collection tools (registers, summary forms)",
           "sortOrder": 1,
           "dataElements": [
             {
@@ -2766,12 +2731,6 @@
             },
             {
               "id": "HeoUKDfLUfQ"
-            },
-            {
-              "id": "HonvDBOv6Va"
-            },
-            {
-              "id": "Hf2lM76sYwq"
             }
           ]
         },

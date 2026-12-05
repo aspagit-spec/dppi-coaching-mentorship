@@ -152,3 +152,19 @@ test('added indicators: a name is required, bad numbers block submission, empty 
   assert.equal(E.visitContentHash({ ...plain, extraIndicators: [] }), E.visitContentHash(plain));
   assert.notEqual(E.visitContentHash({ ...plain, extraIndicators: [{ name: 'n', rows: [] }] }), E.visitContentHash(plain));
 });
+
+test('template v1.1 (validated): C2.4 and tally sheets removed, C1.2 reworded, item codes otherwise unchanged', () => {
+  const t11 = JSON.parse(fs.readFileSync(new URL('../shared/templates/HMIS-CM-1.1.json', import.meta.url)));
+  assert.equal(t11.status, 'approved');
+  const raw = JSON.stringify(t11).toLowerCase();
+  assert.ok(!raw.includes('tally') && !raw.includes('draft'));
+  const items = t11.domains.flatMap((d) => d.items);
+  assert.equal(items.length, 38);
+  assert.ok(!items.some((i) => i.code === 'C2.4'));
+  assert.equal(items.find((i) => i.code === 'C1.2').text, 'No stock-out of HMIS Tools (Registers, Summary Forms) in the last 3 months');
+  assert.deepEqual(items.map((i) => i.code), tpl.domains.flatMap((d) => d.items).map((i) => i.code).filter((c) => c !== 'C2.4'));
+  // C2 is scored out of 3 items: an old C2.4 answer is ignored
+  const s = E.computeScores({ assessment: { 'C2.1': { response: 'Yes' }, 'C2.2': { response: 'Yes' }, 'C2.3': { response: 'Yes' }, 'C2.4': { response: 'No' } } }, t11);
+  const c2 = s.domains.find((d) => d.code === 'C2');
+  assert.equal(c2.max, 6); assert.equal(c2.pct, 1);
+});

@@ -1,8 +1,8 @@
 {
   "templateId": "HMIS-CM",
   "version": "1.0",
-  "versionLabel": "Version 1.0 (Draft for validation) — December 2026",
-  "status": "draft",
+  "versionLabel": "Version 1.0 — December 2026",
+  "status": "retired",
   "effectiveFrom": "2026-12-01",
   "title": "HMIS Coaching and Mentorship Tool (Health Facility Level)",
   "owner": "MINISTRY OF HEALTH, SIERRA LEONE — DPPI / HMIS UNIT",

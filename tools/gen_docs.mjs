@@ -65,7 +65,7 @@ row('H = IF(OR(E="",F="",F=0),"",E/F)', 'vfAB = A ÷ B only when A and B present
 row('I = IF(OR(E="",G="",G=0),"",E/G)', 'vfAC = A ÷ C under the same rule');
 row('J = IF(OR(F="",G=""),"",IF(F=G,"Yes","No"))', 'bEqualsC runs whenever B and C are present, including 0 = 0');
 row('K = IF(H>1.1,"Under-reported",IF(H<0.9,"Over-reported","Accurate"))', '0.90 ≤ A÷B ≤ 1.10 (inclusive) Accurate; > 1.10 Under-reported; < 0.90 Over-reported (exact rational comparison)');
-row('K24 = COUNT(H5:H19); K25 = COUNTIF(K,"Accurate"); K26 = K25/K24', 'summary.abValid / abAccurate / abPct, shown as “n of 15 indicator-months evaluated”');
+row('K24 = COUNT(H5:H19); K25 = COUNTIF(K,"Accurate"); K26 = K25/K24', 'summary.abValid / abAccurate / abPct, shown as “n of 15 indicator-months evaluated”. Extension: indicators added at the visit (X1, X2…) are added to these counts for C4.5 / C7.4 (`verificationAll`); with none added the result equals the workbook.');
 row('K27 = COUNTIF(J,"Yes")+COUNTIF(J,"No"); K28; K29 = K28/K27', 'summary.bcCompared / bcMatch / bcPct with coverage');
 row("C4.5 D43 = IF(K24=0,\"\",IF(K26=1,\"Yes\",IF(K26>=0.8,\"Partial\",\"No\")))", 'Auto item; unscored with a reason when no valid comparisons');
 row("C7.4 D60 = IF(K27=0,\"\",IF(K29=1,\"Yes\",IF(K29>=0.8,\"Partial\",\"No\")))", 'Auto item; unscored with a reason when no valid comparisons');

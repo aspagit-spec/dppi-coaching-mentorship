@@ -2,7 +2,7 @@
 
 Ministry of Health, Sierra Leone — Directorate of Policy, Planning and Information (DPPI), HMIS Unit.
 
-An offline-capable, mobile-friendly web application (installable PWA) for national, district and chiefdom HMIS mentors to prepare for a facility visit, assess HMIS practices, verify reported data, document coaching, agree corrective actions, and share the signed visit report with the facility and the DHMT. It implements **Version 1.0 (draft for validation), December 2026** of the standardised workbook, which is kept in `source/` and used as the functional specification.
+An offline-capable, mobile-friendly web application (installable PWA) for national, district and chiefdom HMIS mentors to prepare for a facility visit, assess HMIS practices, verify reported data, document coaching, agree corrective actions, and share the signed visit report with the facility and the DHMT. It implements **Version 1.1, December 2026** of the tool, validated by the HMIS TWG. Version 1.1 is the standardised workbook (kept in `source/` as the functional specification) with item C2.4 and tally sheets removed and C1.2 reworded to "No stock-out of HMIS Tools (Registers, Summary Forms) in the last 3 months".
 
 ## Quick start (demo with synthetic data)
 
@@ -52,7 +52,8 @@ Drives the real app in headless Chromium through one complete initial visit and 
 | Path | Contents |
 |---|---|
 | `source/` | The workbook (functional specification) |
-| `shared/templates/HMIS-CM-1.0.json` | Versioned template generated from the workbook: 39 items, wording, means of verification, tracers, lists, thresholds |
+| `shared/templates/HMIS-CM-1.1.json` | Active, validated template: 38 items, wording, means of verification, tracers, lists, thresholds |
+| `shared/templates/HMIS-CM-1.0.json` | Original template generated from the workbook (39 items); retired, kept so earlier visits keep their scores |
 | `shared/engine.js` | Calculation engine, used unchanged on the phone and on the server |
 | `shared/report.js` | Printable facility visit report |
 | `public/` | Offline PWA (IndexedDB storage, service worker, sync outbox) |

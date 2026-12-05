@@ -52,8 +52,25 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     const used = db.prepare('SELECT 1 FROM visits WHERE template_key=? LIMIT 1').get(key);
     if (!existing) db.prepare('INSERT INTO templates(key,template_id,version,status,active,json,loaded_at) VALUES(?,?,?,?,0,?,?)').run(key, t.templateId, t.version, t.status, JSON.stringify(t), now());
     else if (!used && existing.json !== JSON.stringify(t)) db.prepare('UPDATE templates SET json=?, status=? WHERE key=?').run(JSON.stringify(t), t.status, key);
+    else if (used) {
+      // Items and scoring of a template in use never change; only its label and status (e.g. draft → retired) may.
+      const stored = JSON.parse(existing.json);
+      if (stored.versionLabel !== t.versionLabel || stored.status !== t.status)
+        db.prepare('UPDATE templates SET json=?, status=? WHERE key=?').run(JSON.stringify({ ...stored, versionLabel: t.versionLabel, status: t.status }), t.status, key);
+    }
   }
-  if (!db.prepare('SELECT 1 FROM templates WHERE active=1').get()) db.prepare("UPDATE templates SET active=1 WHERE key='HMIS-CM@1.0'").run();
+  // New visits use an approved (validated) template: when the active one is not approved, switch to the newest approved version.
+  {
+    const verNum = (v) => v.split('.').map(Number).reduce((a, n) => a * 1000 + n, 0);
+    const approved = db.prepare("SELECT key, version FROM templates WHERE status='approved'").all().sort((a, b) => verNum(b.version) - verNum(a.version));
+    const active = db.prepare('SELECT key, status FROM templates WHERE active=1').get();
+    const target = active?.status === 'approved' ? null : approved[0]?.key || (!active ? 'HMIS-CM@1.0' : null);
+    if (target) tx(db, () => {
+      db.prepare('UPDATE templates SET active=0').run(); db.prepare('UPDATE templates SET active=1 WHERE key=?').run(target);
+      db.prepare('INSERT INTO audit_log(at,user_id,entity,entity_id,event,detail) VALUES(?,?,?,?,?,?)').run(now(), null, 'template', target, 'activated', JSON.stringify({ reason: 'newest approved template', previous: active?.key || null }));
+    });
+  }
+  const activeKey = () => db.prepare('SELECT key FROM templates WHERE active=1').get()?.key || 'HMIS-CM@1.0';
   const getTemplate = (key) => {
     if (!tplCache.has(key)) {
       const row = db.prepare('SELECT json FROM templates WHERE key=?').get(key);
@@ -133,6 +150,8 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       if (existing.facility_id !== visit.facilityId) throw new HttpError(409, 'Visit belongs to another facility');
       if (!['draft', 'returned'].includes(existing.status))
         throw new HttpError(409, `Visit is ${existing.status} and can no longer be edited`, { conflict: true, server: visitDto(existing, user) });
+      if (existing.template_key !== visit.templateKey && existing.status !== 'draft')
+        throw new HttpError(409, 'Only a draft visit can move to a new template version');
       if (existing.revision !== baseRevision)
         throw new HttpError(409, 'This visit was changed on another device or by a reviewer', { conflict: true, server: visitDto(existing, user) });
     }
@@ -162,9 +181,9 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     const revision = (existing?.revision || 0) + 1;
     const response = tx(db, () => {
       if (existing) {
-        db.prepare(`UPDATE visits SET data=?, scores=?, overall_pct=?, overall_rating=?, revision=?, status=?, visit_date=?, visit_type=?, previous_visit_id=?,
+        db.prepare(`UPDATE visits SET template_key=?, data=?, scores=?, overall_pct=?, overall_rating=?, revision=?, status=?, visit_date=?, visit_type=?, previous_visit_id=?,
           submitted_at=?, submission_due=?, returned_reason=CASE WHEN ?='submitted' THEN NULL ELSE returned_reason END, updated_at=? WHERE id=?`)
-          .run(JSON.stringify(clean), JSON.stringify(scores), scores.overall.pct, scores.overall.rating, revision, status, clean.header.visitDate || null,
+          .run(clean.templateKey, JSON.stringify(clean), JSON.stringify(scores), scores.overall.pct, scores.overall.rating, revision, status, clean.header.visitDate || null,
             clean.header.visitType || null, clean.previousVisitId, submittedAt, due, status, ts, id);
       } else {
         db.prepare(`INSERT INTO visits(id,facility_id,template_key,status,revision,visit_date,visit_type,previous_visit_id,created_by,data,scores,overall_pct,overall_rating,submitted_at,submission_due,created_at,updated_at)
@@ -327,7 +346,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     const visits = scopedVisits(user, q).filter((v) => v.status !== 'draft' || q.includeDrafts === '1');
     const rows = [];
     if (kind === 'visits') {
-      const tplCodes = getTemplate('HMIS-CM@1.0').domains.map((d) => d.code);
+      const tplCodes = getTemplate(activeKey()).domains.map((d) => d.code);
       rows.push(['visit_id', 'template', 'status', 'district', 'chiefdom', 'facility', 'mfl_code', 'dhis2_uid', 'visit_date', 'visit_type', 'reporting_months', 'staff_mentored', 'female', 'male', ...tplCodes.map((c) => `${c}_pct`), 'overall_points', 'overall_max', 'overall_pct', 'overall_rating', 'dv_ab_valid', 'dv_ab_accurate', 'dv_bc_compared', 'dv_bc_match', 'submission_due', 'submitted_at', 'approved_at']);
       for (const v of visits) {
         const d = JSON.parse(v.data), s = JSON.parse(v.scores), a = attendanceTotals(d.attendance), sm = s.verificationAll || s.verification.summary;
@@ -354,7 +373,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     } else if (kind === 'added-indicators') {
       // One row per indicator-month for indicators added at visits; filter with ?district=
       if (q.district) {
-        const known = getTemplate('HMIS-CM@1.0').lists.Districts.values;
+        const known = getTemplate(activeKey()).lists.Districts.values;
         if (!known.includes(q.district)) throw new HttpError(400, `Unknown district "${q.district}"`);
         if (!facilitiesInScope(user).some((f) => f.district === q.district)) throw new HttpError(403, `${q.district} is outside your assigned districts`);
       }
@@ -485,7 +504,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     const f = facility(q.facilityId);
     if (!canAccessFacility(user, f)) throw new HttpError(404, 'Facility not found');
     const months = String(q.months || '').split(',').filter((m) => /^\d{4}-\d{2}$/.test(m));
-    const tpl = getTemplate(q.templateKey || 'HMIS-CM@1.0');
+    const tpl = getTemplate(q.templateKey || activeKey());
     const extra = [...new Set(String(q.extra || '').split(',').map((x) => x.trim()).filter((x) => /^[A-Za-z][A-Za-z0-9]{10}(\.[A-Za-z][A-Za-z0-9]{10})?$/.test(x)))].slice(0, 20);
     const r = await fetchFacilityValues(f, months, tpl, extra);
     if (r.available) {

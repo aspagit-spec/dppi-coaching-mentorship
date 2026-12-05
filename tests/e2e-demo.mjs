@@ -97,7 +97,7 @@ await shot(page, '02-section-a-offline');
 await tab(page, 'Assessment');
 const answers1 = {
   'C1.1': 'Yes', 'C1.2': 'Partial', 'C1.3': 'No', 'C1.4': 'N/A',
-  'C2.1': 'Yes', 'C2.2': 'Yes', 'C2.3': 'Partial', 'C2.4': 'Partial',
+  'C2.1': 'Yes', 'C2.2': 'Yes', 'C2.3': 'Partial',
   'C3.1': 'Yes', 'C3.2': 'No', 'C3.3': 'Partial', 'C3.4': 'Partial',
   'C4.1': 'No', 'C4.2': 'Partial', 'C4.3': 'Yes', 'C4.4': 'No',
   'C5.1': 'Yes', 'C5.2': 'No', 'C5.3': 'Partial', 'C5.4': 'No', 'C5.5': 'No', 'C5.6': 'N/A',
@@ -150,10 +150,10 @@ await tab(page, 'Coaching');
 for (const [i, topic, method, demo] of [[0, 'Completing the monthly summary form', 'Hands-on practice with own data', 'Yes'], [1, 'Other (specify)', 'On-the-job demonstration', 'Partly']]) {
   await page.click('[data-act=addSession]');
   await page.selectOption(`[data-path="sessions|${i}|topic"]`, topic);
-  if (topic.startsWith('Other')) await page.fill(`[data-path="sessions|${i}|topicOther"]`, 'Outreach tally reconciliation');
+  if (topic.startsWith('Other')) await page.fill(`[data-path="sessions|${i}|topicOther"]`, 'Outreach register reconciliation');
   await page.selectOption(`[data-path="sessions|${i}|method"]`, method);
   await page.selectOption(`[data-path="sessions|${i}|demonstrated"]`, demo);
-  await page.fill(`[data-path="sessions|${i}|keyIssues"]`, i === 0 ? 'Transferring tally totals; recording zeros' : 'Adding outreach tallies to facility totals');
+  await page.fill(`[data-path="sessions|${i}|keyIssues"]`, i === 0 ? 'Transferring register totals; recording zeros' : 'Adding outreach records to facility totals');
 }
 const sessIds = await page.$$eval('[data-act=link]', (els) => [...new Set(els.map((e) => e.dataset.session))]);
 const personIds = await page.$$eval('[data-act=link]', (els) => [...new Set(els.map((e) => e.dataset.person))]);
@@ -176,7 +176,7 @@ await page.fill('[data-path="findings|gaps|0"]', 'Indicator charts not updated s
 await page.fill('[data-path="findings|gaps|1"]', 'Summary form values not reconciled with registers before submission');
 await page.fill('[data-path="findings|challengesDistrict|0"]', 'Summary form stock-outs at district store');
 await page.fill('[data-path="findings|challengesNational|0"]', 'Revised Penta register columns differ from DHIS2 data set');
-await page.fill('[data-path="findings|actionsTaken|0"]', 'Corrected October ANC1 summary value with in-charge; demonstrated tally transfer');
+await page.fill('[data-path="findings|actionsTaken|0"]', 'Corrected October ANC1 summary value with in-charge; demonstrated register-to-summary transfer');
 await tab(page, 'Action plan');
 const actionsIn = [
   ['C5.2', 'Charts not updated since June', 'Update ANC1 and Penta 3 charts monthly by the 10th, starting December', 'Demo In-charge Hilltop', 'Facility', '2026-12-10', 'Chart paper and markers'],
@@ -219,7 +219,9 @@ await shot(page, '09-reopened-offline');
 await page.click('table.list a:has-text("Open")');
 await tab(page, 'Assessment');
 const resumedScore = await page.textContent('#live-overall');
-const engineScore = computeScores({ assessment: Object.fromEntries(Object.entries(answers1).map(([k, v]) => [k, { response: v }])), verification: Object.fromEntries(Object.entries(dv).map(([k, [a, b, c]]) => [k, { a, b, c }])) }, JSON.parse(fs.readFileSync(path.join(ROOT, 'shared/templates/HMIS-CM-1.0.json'))));
+const engineScore = computeScores({ assessment: Object.fromEntries(Object.entries(answers1).map(([k, v]) => [k, { response: v }])), verification: Object.fromEntries(Object.entries(dv).map(([k, [a, b, c]]) => [k, { a, b, c }])) }, JSON.parse(fs.readFileSync(path.join(ROOT, 'shared/templates/HMIS-CM-1.1.json'))));
+const assessText = await page.textContent('#vbody');
+check(1, 'Validated template v1.1: no C2.4, no tally sheets, C1.2 reworded, no draft label', !assessText.includes('C2.4') && !/tally/i.test(assessText) && assessText.includes('No stock-out of HMIS Tools (Registers, Summary Forms) in the last 3 months') && !/draft for validation/i.test(await page.textContent('#vchrome')));
 check(1, 'Resumed draft shows the same answers and score', resumedScore.trim() === `${(engineScore.overall.pct * 100).toFixed(1)}%`, { shown: resumedScore.trim(), engine: engineScore.overall });
 check(3, 'All-N/A domain C6 is shown as Not scored', (await page.textContent('#dom-C6')).includes('Not scored'));
 

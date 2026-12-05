@@ -1,8 +1,8 @@
 # Acceptance demonstration — results
 
-Run: `npm run demo` on 2026-12-04 07:52 UTC against a fresh database with synthetic data (DHIS2 in mock mode). Screenshots are in this folder.
+Run: `npm run demo` on 2026-12-05 01:13 UTC against a fresh database with synthetic data (DHIS2 in mock mode). Screenshots are in this folder.
 
-**32 of 32 checks passed.**
+**33 of 33 checks passed.**
 
 | # | Acceptance scenario | Check | Result | Evidence |
 |---|---|---|---|---|
@@ -11,15 +11,16 @@ Run: `npm run demo` on 2026-12-04 07:52 UTC against a fresh database with synthe
 | 4 | Verification rules | Coverage is shown with percentages (register vs summary) | PASS | `"Register vs summary form (A vs B)83.3%5 accurate of 6 valid · 6 of 15 indicator-months evaluatedC4.5 → Partial Summary form vs DHIS2 (B = C)87.5%7 match of 8 co"` |
 | 4 | Verification rules | Positive recount against a reported zero is flagged for review | PASS |  |
 | 5 | Sessions vs attendance | Mentee linked to two sessions is counted once in visit attendance (3 people, 4 session places) | PASS | `"Total mentees3Female2Male1"` |
-| 1 | Offline initial visit, resume, sync exactly once | Visit completed and submitted while offline (queued on device) | PASS | `{"submitRequested":"2026-12-04T07:51:53.538Z","dirty":true}` |
+| 1 | Offline initial visit, resume, sync exactly once | Visit completed and submitted while offline (queued on device) | PASS | `{"submitRequested":"2026-12-05T01:13:30.667Z","dirty":true}` |
 | 1 | Offline initial visit, resume, sync exactly once | Nothing reached the server while offline | PASS |  |
 | 1 | Offline initial visit, resume, sync exactly once | After closing and reopening offline, the draft is listed with its local status | PASS | `"FacilityDateTypeStatusSync Hilltop Road CHC2026-11-24Initial visit draftSubmitted on device — waiting to upload Saved on this device (offlin"` |
-| 1 | Offline initial visit, resume, sync exactly once | Resumed draft shows the same answers and score | PASS | `{"shown":"50.0%","engine":{"points":31,"max":62,"pct":0.5,"rating":"Fair","pending":0}}` |
+| 1 | Offline initial visit, resume, sync exactly once | Validated template v1.1: no C2.4, no tally sheets, C1.2 reworded, no draft label | PASS |  |
+| 1 | Offline initial visit, resume, sync exactly once | Resumed draft shows the same answers and score | PASS | `{"shown":"50.0%","engine":{"points":30,"max":60,"pct":0.5,"rating":"Fair","pending":0}}` |
 | 3 | Scores match the workbook | All-N/A domain C6 is shown as Not scored | PASS |  |
-| 1 | Offline initial visit, resume, sync exactly once | Interrupted upload: server committed but device still holds the pending upload | PASS | `{"pending":true,"mutationId":"e074b14c-f3fd-43b4-8d92-0f838e240160"}` |
-| 1 | Offline initial visit, resume, sync exactly once | Retry re-sent the same upload id and the server replayed its answer (no second write) | PASS | `{"status":"submitted","dirty":false,"replayed":true,"lastMutationId":"e074b14c-f3fd-43b4-8d92-0f838e240160"}` |
+| 1 | Offline initial visit, resume, sync exactly once | Interrupted upload: server committed but device still holds the pending upload | PASS | `{"pending":true,"mutationId":"02ff063f-f749-4c71-a91c-58f8518adc70"}` |
+| 1 | Offline initial visit, resume, sync exactly once | Retry re-sent the same upload id and the server replayed its answer (no second write) | PASS | `{"status":"submitted","dirty":false,"replayed":true,"lastMutationId":"02ff063f-f749-4c71-a91c-58f8518adc70"}` |
 | 1 | Offline initial visit, resume, sync exactly once | Synced exactly once: 1 visit, 1 upload, 2 actions, 1 created + 1 submitted audit event | PASS | `{"visits":1,"mutations":1,"actions":2,"createdEvents":1,"submittedEvents":1}` |
-| 1 | Offline initial visit, resume, sync exactly once | Status submitted; submission time is when the mentor pressed Submit offline; due 5 working days after visit | PASS | `{"status":"submitted","submitted_at":"2026-12-04T07:51:53.538Z","submission_due":"2026-12-01","overall_pct":0.5,"overall_rating":"Fair"}` |
+| 1 | Offline initial visit, resume, sync exactly once | Status submitted; submission time is when the mentor pressed Submit offline; due 5 working days after visit | PASS | `{"status":"submitted","submitted_at":"2026-12-05T01:13:30.667Z","submission_due":"2026-12-01","overall_pct":0.5,"overall_rating":"Fair"}` |
 | 3 | Scores match the workbook | Server score equals device score | PASS |  |
 | 6 | Sign-off workflow, export, access | DPPI HMIS / M&E Specialist returned the visit with a reason | PASS |  |
 | 6 | Sign-off workflow, export, access | Mentor sees the return reason on the device | PASS |  |
@@ -36,5 +37,5 @@ Run: `npm run demo` on 2026-12-04 07:52 UTC against a fresh database with synthe
 | 2 | Follow-up visit loads unfinished actions | Section B shows original action, owner, due date and status | PASS |  |
 | 2 | Follow-up visit loads unfinished actions | Follow-up visit submitted | PASS |  |
 | 2 | Follow-up visit loads unfinished actions | Actions keep original owner, deadline and origin visit; follow-up adds history rather than overwriting | PASS | `[{"action":"Update ANC1 and Penta 3 charts","due":"2026-12-10","owner":"Demo In-charge Hilltop","history":["Not started","Completed"]},{"action":"Hold a monthly data validation","due":"2026-12-31","owner":"Demo Mentee Tw` |
-| 2 | Follow-up visit loads unfinished actions | Dashboard shows the repeat-visit score trend for the facility | PASS | `["2026-11-24 50.0%","2026-12-02 63.8%"]` |
+| 2 | Follow-up visit loads unfinished actions | Dashboard shows the repeat-visit score trend for the facility | PASS | `["2026-11-24 50.0%","2026-12-02 64.3%"]` |
 | 5 | Sessions vs attendance | Dashboard mentee total counts people once per visit (3 + 1) | PASS | `{"total":4,"female":3,"male":1}` |

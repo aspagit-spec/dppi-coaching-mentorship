@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-04T07:52:09.491Z",
+  "ranAt": "2026-12-05T01:13:46.145Z",
   "results": [
     {
       "scenario": 1,
@@ -33,7 +33,7 @@
       "claim": "Visit completed and submitted while offline (queued on device)",
       "ok": true,
       "evidence": {
-        "submitRequested": "2026-12-04T07:51:53.538Z",
+        "submitRequested": "2026-12-05T01:13:30.667Z",
         "dirty": true
       }
     },
@@ -50,13 +50,18 @@
     },
     {
       "scenario": 1,
+      "claim": "Validated template v1.1: no C2.4, no tally sheets, C1.2 reworded, no draft label",
+      "ok": true
+    },
+    {
+      "scenario": 1,
       "claim": "Resumed draft shows the same answers and score",
       "ok": true,
       "evidence": {
         "shown": "50.0%",
         "engine": {
-          "points": 31,
-          "max": 62,
+          "points": 30,
+          "max": 60,
           "pct": 0.5,
           "rating": "Fair",
           "pending": 0
@@ -74,7 +79,7 @@
       "ok": true,
       "evidence": {
         "pending": true,
-        "mutationId": "e074b14c-f3fd-43b4-8d92-0f838e240160"
+        "mutationId": "02ff063f-f749-4c71-a91c-58f8518adc70"
       }
     },
     {
@@ -85,7 +90,7 @@
         "status": "submitted",
         "dirty": false,
         "replayed": true,
-        "lastMutationId": "e074b14c-f3fd-43b4-8d92-0f838e240160"
+        "lastMutationId": "02ff063f-f749-4c71-a91c-58f8518adc70"
       }
     },
     {
@@ -106,7 +111,7 @@
       "ok": true,
       "evidence": {
         "status": "submitted",
-        "submitted_at": "2026-12-04T07:51:53.538Z",
+        "submitted_at": "2026-12-05T01:13:30.667Z",
         "submission_due": "2026-12-01",
         "overall_pct": 0.5,
         "overall_rating": "Fair"
@@ -228,7 +233,7 @@
       "ok": true,
       "evidence": [
         "2026-11-24 50.0%",
-        "2026-12-02 63.8%"
+        "2026-12-02 64.3%"
       ]
     },
     {

@@ -35,7 +35,7 @@ The workbook was designed to be DHIS2-ready: stable item codes and fixed option 
 
 | Requirement | Fit | Gap and mitigation |
 |---|---|---|
-| 39 items with wording and means of verification | Good | Put the means of verification in the data element description or form name. A custom form may be needed for the side-by-side layout. |
+| 38 items (v1.1) with wording and means of verification | Good | Put the means of verification in the data element description or form name. A custom form may be needed for the side-by-side layout. |
 | Item, domain and overall scores; ratings | Partial | Use program rules to calculate item points, and hidden data elements or program indicators for domain and overall scores. Excluding N/A from the denominator needs one rule per domain. Rule expressions are hard to maintain across template versions. |
 | Data verification (VF, B = C, C4.5 and C7.4 from coverage) | Partial | Possible with program rules (`d2:` functions). Treating explicit zero and blank differently, and the exact boundaries, need careful testing. Counting coverage across 15 rows in rules is verbose. |
 | Repeating sessions and attendance (count a person once) | **Weak** | Event programs have no repeating groups. Either cap the number of sessions and mentees with numbered data elements, or model a tracker program with mentees and sessions as separate stages or entities. Linking one mentee to several sessions is awkward. |
@@ -50,7 +50,7 @@ The workbook was designed to be DHIS2-ready: stable item codes and fixed option 
 
 The Supervision app already handles scheduling, assigning supervisors, offline checklist capture on a tracker program, and action follow-up for supervision visits. Moving to it means:
 
-- configuring the 39 items as a checklist stage, with the data verification as an eRDQA-style stage;
+- configuring the 38 items as a checklist stage, with the data verification as an eRDQA-style stage;
 - keeping the score and coverage calculations in program rules (same limits as Option A);
 - coaching sessions and per-mentee attendance (with signatures and the count-once rule) have no direct equivalent and would be simplified to counts;
 - the printable facility report and three-role sign-off would need a custom report or a small companion app.

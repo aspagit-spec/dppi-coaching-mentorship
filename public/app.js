@@ -12,7 +12,7 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.8.0';
 const canReview = () => ['dppi_reviewer', 'national_admin'].includes(S.session?.user.role);
 const REVIEWER = 'DPPI HMIS Specialist / M&E Specialist';
 
@@ -249,10 +249,24 @@ async function openVisit(id, tab) {
     if (!S.rec && navigator.onLine) { try { const full = await api(`/api/visits/${id}`); S.rec = fromServer(full); await visitPut(S.rec); } catch {} }
   }
   if (!S.rec) { app.innerHTML = '<section class="card">Visit not found on this device.</section>'; return; }
+  upgradeDraftTemplate(S.rec);
   S.tab = tab;
   app.innerHTML = `<div id="vchrome"></div><nav class="tabs" role="tablist">${TABS.map(([k, l]) => `<a role="tab" href="#/visit/${id}/${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${l}</a>`).join('')}</nav><div id="vbody"></div>`;
   renderVisitChrome();
   renderTab();
+}
+
+/** A visit still in draft (never submitted) on a superseded, unapproved template moves to the active approved one.
+ *  Answers to items that no longer exist (e.g. C2.4 in v1.1) are dropped; submitted, returned and approved visits keep their template. */
+function upgradeDraftTemplate(rec) {
+  const key = S.boot?.activeTemplateKey, act = S.boot?.templates?.[key], cur = tplOf(rec);
+  if (!act || !cur || rec.templateKey === key || cur.status === 'approved' || act.status !== 'approved') return;
+  if ((rec.status || 'draft') !== 'draft' || rec.submittedAt || !editable(rec)) return;
+  const codes = new Set(act.domains.flatMap((d) => d.items.map((i) => i.code)));
+  for (const k of Object.keys(rec.assessment || {})) if (!codes.has(k)) delete rec.assessment[k];
+  rec.templateKey = key;
+  markChanged();
+  toast(`This draft now uses ${act.versionLabel}. Items removed from the tool were dropped${Object.values(rec.signoff || {}).some(Boolean) ? '; please sign again' : ''}.`);
 }
 
 function renderVisitChrome() {
@@ -825,7 +839,7 @@ async function renderAdmin() {
         <label>Decision<select name="decision">${opts(['approved', 'amended', 'rejected', 'deferred'], '')}</select></label>
         <label>Meeting date<input name="meetingDate" type="date"></label><label>Reference (minutes)<input name="reference"></label></div>
         <label>Detail<textarea name="detail" rows="2"></textarea></label><button>Record decision</button></form>
-      <p class="small muted">Items for TWG validation: ${tpl.twgValidationItems.map((i) => esc(i.text)).join('; ')}.</p></section>`;
+</section>`;
     $$('[data-activate]').forEach((b) => b.onclick = async () => { if (confirm(`Use ${b.dataset.activate} for all new visits?`)) { await api(`/api/templates/${encodeURIComponent(b.dataset.activate)}/activate`, { method: 'POST' }); S.boot = await downloadBootstrap(); renderAdmin(); } });
     $('#twg').onsubmit = async (e) => {
       e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));

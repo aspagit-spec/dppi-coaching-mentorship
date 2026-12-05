@@ -4,7 +4,7 @@
 
 Everything the HMIS TWG is asked to validate lives in the template file `shared/templates/HMIS-CM-<version>.json`, not in code:
 
-| Setting | Template key | v1.0 value |
+| Setting | Template key | v1.1 value (active) |
 |---|---|---|
 | Response points | `scoring.responsePoints`, `excludedResponses` | Yes 2, Partial 1, No 0; N/A excluded |
 | Rating thresholds | `scoring.ratingThresholds` | Good ≥ 0.80, Fair ≥ 0.50, Poor below 0.50 |
@@ -12,13 +12,22 @@ Everything the HMIS TWG is asked to validate lives in the template file `shared/
 | Auto-item rule for C4.5 and C7.4 | `verification.autoItemRules` | Yes at 100%, Partial from 80% |
 | Tracer indicators and source registers | `tracers[]` (`code`, `name`, `sourceRegister`, `rows[]`) | DV1 to DV5, each with three months |
 | DHIS2 mapping per tracer | `tracers[].dhis2.dataElement`, `categoryOptionCombo` | Not yet mapped (null) |
-| Items, wording, means of verification | `domains[].items[]` | 39 items, C1.1 to C8.4 |
+| Items, wording, means of verification | `domains[].items[]` | 38 items, C1.1 to C8.4 (C2.4 removed in v1.1; v1.0 had 39) |
 | Dropdown lists | `lists` | Imported from the Lists sheet |
 | Submission deadline (to DPPI HMIS / M&E Specialist) | `sopDeadlines.submitToDhmtWorkingDays` | 5 |
 
 Thresholds are written as decimals and compared exactly as fractions against the unrounded score, so 80% means exactly 80%.
 
 Public holidays for the working-day calculation are in `config/holidays.json`. They are server configuration and not tied to a template version.
+
+## Version history
+
+| Version | Status | Changes |
+|---|---|---|
+| 1.1 (December 2026) | **Approved** — validated by the HMIS TWG; active for new visits | C2.4 "Tally sheets used and totals correctly transferred to summary form" removed (tally sheets are not in use). C1.2 now reads "No stock-out of HMIS Tools (Registers, Summary Forms) in the last 3 months". C1 title and the coaching topic "Use of revised registers" no longer mention tally sheets. "Draft" wording removed. |
+| 1.0 (December 2026) | Retired | Original standardised workbook (39 items). Visits completed under it keep its items and scores. |
+
+When the server starts and the active template is not approved, it switches new visits to the newest approved version (logged in the audit trail). A visit still in draft on v1.0 moves to v1.1 the next time it is opened: its C2.4 answer is dropped, and any signatures must be given again. Submitted, returned and approved visits stay on v1.0.
 
 ## How historical visits keep their rules
 

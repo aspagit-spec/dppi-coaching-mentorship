@@ -221,3 +221,42 @@ test('national admins create DPPI reviewer accounts that can review visits', asy
   const list = (await call('admin', 'GET', '/api/accounts')).body.accounts;
   assert.equal(list.find((a) => a.username === 'me.specialist').role, 'dppi_reviewer');
 });
+
+test('validated template v1.1 is active for new visits; drafts may move to it, returned visits may not', async () => {
+  const boot = await call('mentor.bo', 'GET', '/api/bootstrap');
+  assert.equal(boot.body.activeTemplateKey, 'HMIS-CM@1.1');
+  assert.equal(boot.body.templates['HMIS-CM@1.1'].status, 'approved');
+  assert.ok(!/draft/i.test(boot.body.templates['HMIS-CM@1.0'].versionLabel));
+  const v = fullVisit('11111111-0000-0000-0000-0000000000b1');
+  let r = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'u1', baseRevision: 0, visit: v });
+  assert.equal(r.status, 200);
+  delete v.assessment['C2.4']; v.templateKey = 'HMIS-CM@1.1';
+  r = await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'u2', baseRevision: 1, visit: v });
+  assert.equal(r.status, 200);
+  const row = db.prepare('SELECT template_key, scores FROM visits WHERE id=?').get(v.id);
+  assert.equal(row.template_key, 'HMIS-CM@1.1');
+  assert.equal(JSON.parse(row.scores).domains.find((d) => d.code === 'C2').max, 6);
+  // a returned visit keeps the template it was submitted under
+  db.prepare("UPDATE visits SET status='returned' WHERE id=?").run(v.id);
+  v.templateKey = 'HMIS-CM@1.0';
+  assert.equal((await call('mentor.bo', 'PUT', `/api/visits/${v.id}`, { mutationId: 'u3', baseRevision: 2, visit: v })).status, 409);
+});
+
+test('an existing server with draft v1.0 active switches new visits to the validated v1.1 on start', async () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hmis-tpl-')), 't.db');
+  const first = createApp({ dbFile: file });
+  first.db.prepare("UPDATE templates SET active=0").run();
+  // as before this release: v1.0 stored as a draft and already used by a visit
+  const old = JSON.parse(first.db.prepare("SELECT json FROM templates WHERE key='HMIS-CM@1.0'").get().json);
+  first.db.prepare("UPDATE templates SET active=1, status='draft', json=? WHERE key='HMIS-CM@1.0'").run(JSON.stringify({ ...old, status: 'draft', versionLabel: 'Version 1.0 (Draft for validation) — December 2026' }));
+  seed(first.db);
+  first.db.prepare("INSERT INTO visits(id,facility_id,template_key,status,revision,created_by,data,created_at,updated_at) VALUES('t1','fac-001','HMIS-CM@1.0','approved',1,'u-admin','{}','x','x')").run();
+  first.db.close?.();
+  const second = createApp({ dbFile: file });
+  assert.equal(second.db.prepare('SELECT key FROM templates WHERE active=1').get().key, 'HMIS-CM@1.1');
+  assert.equal(second.db.prepare("SELECT status FROM templates WHERE key='HMIS-CM@1.0'").get().status, 'retired');
+  const kept = JSON.parse(second.db.prepare("SELECT json FROM templates WHERE key='HMIS-CM@1.0'").get().json);
+  assert.equal(kept.versionLabel, 'Version 1.0 — December 2026');
+  assert.ok(kept.domains.flatMap((d) => d.items).some((i) => i.code === 'C2.4')); // items of a used template never change
+  second.db.close?.();
+});
