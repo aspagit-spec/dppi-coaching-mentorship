@@ -31,6 +31,8 @@ Completed visits are submitted to the **DPPI HMIS Specialist / M&E Specialist**,
 | Staff contacts, attendance names, signatures | Visits in scope or created by them | Own visits only | Own district | ✓ (in scope) | ✗ (redacted) | ✓ |
 | Dashboards and aggregate CSV | ✓ (scope) | ✓ | ✓ (district) | ✓ | ✓ | ✓ |
 | Attendance CSV (restricted) | ✓ (scope) | Own visits | ✓ (district) | ✓ (scope) | ✗ | ✓ |
+| Set rounds and coverage targets (Dashboard) | — | — | — | — | — | ✓ |
+| See rounds and targets on the Dashboard | ✓ (scope) | ✓ | ✓ (district) | ✓ | ✓ | ✓ |
 | Templates and TWG decisions | — | — | — | — | — | ✓ |
 
 A user outside a facility's scope gets "not found" rather than "forbidden", so the API does not reveal which visits exist.

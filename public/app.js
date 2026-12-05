@@ -12,7 +12,7 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.9.0';
 const canReview = () => ['dppi_reviewer', 'national_admin'].includes(S.session?.user.role);
 const REVIEWER = 'DPPI HMIS Specialist / M&E Specialist';
 
@@ -72,6 +72,7 @@ function route() {
   if (parts[0] === 'new') return renderNew(q);
   if (parts[0] === 'review' && parts[1]) return renderReviewOne(parts[1]);
   if (parts[0] === 'review') return renderReviewQueue();
+  if (parts[0] === 'dashboard' && parts[1] === 'rounds') return renderRounds(q);
   if (parts[0] === 'dashboard') return renderDashboard(q);
   if (parts[0] === 'accounts') return renderAccounts();
   if (parts[0] === 'admin') return renderAdmin();
@@ -774,21 +775,135 @@ async function renderReviewOne(id) {
 // ---------------------------------------------------------------------------
 function quarterNow() { const d = new Date(); return `${d.getUTCFullYear()}-Q${Math.ceil((d.getUTCMonth() + 1) / 3)}`; }
 const discRow = (label, x) => `<tr><td>${label}</td><td>${x.valid}</td><td>${x.accurate} (${E.fmtPct(x.valid ? x.accurate / x.valid : null)})</td><td>${x.underReported}</td><td>${x.overReported}</td><td>${x.bcMatch} of ${x.bcCompared} (${E.fmtPct(x.bcCompared ? x.bcMatch / x.bcCompared : null)})</td><td>${x.reviewFlags}</td></tr>`;
+const n0 = (x) => (x === null || x === undefined ? '—' : x);
+/** Coverage for the quarter or the selected round; with a round, targets and achievement per district. */
+function coverageTable(d, bar, isAdmin) {
+  const r = d.round;
+  const row = (label, c, cls = '') => r
+    ? `<tr class="${cls}"><td>${label}</td><td>${c.facilities}</td><td>${n0(c.targetFacilities)}${c.targetCoveragePct !== null && c.targetCoveragePct !== undefined ? ` <span class="small muted">(${E.fmtPct(c.targetCoveragePct)})</span>` : ''}</td><td>${c.facilitiesVisited}</td><td>${bar(c.coveragePct)}</td><td>${c.targetAchievedPct === null ? '—' : bar(Math.min(c.targetAchievedPct, 1)) + (c.targetAchievedPct > 1 ? ' ✓' : '')}</td><td>${c.visits}</td><td>${c.mentees} / ${n0(c.targetMentees)}${c.menteesAchievedPct !== null ? ` <span class="small muted">(${E.fmtPct(c.menteesAchievedPct)})</span>` : ''}</td></tr>`
+    : `<tr class="${cls}"><td>${label}</td><td>${c.facilities}</td><td>${c.facilitiesVisited}</td><td>${c.visits}</td><td>${bar(c.coveragePct)}</td></tr>`;
+  const head = r
+    ? '<tr><th>District</th><th>Facilities</th><th>Target facilities (coverage)</th><th>Visited</th><th>Coverage</th><th>Target achieved</th><th>Visits</th><th>Staff mentored / target</th></tr>'
+    : '<tr><th>District</th><th>Facilities</th><th>Visited</th><th>Visits</th><th>Coverage</th></tr>';
+  const noTargets = r && !d.coverage.some((c) => c.targetFacilities !== null || c.targetMentees !== null);
+  return `<h3>Visit coverage — ${esc(r ? r.name : d.quarter)}</h3>${r ? `<p class="small muted">${esc(r.startDate)} to ${esc(r.endDate)}. Completed visits (submitted, returned or approved) with a visit date in the round.${r.notes ? ` ${esc(r.notes)}` : ''}</p>` : ''}
+    ${noTargets ? `<p class="warn-text">No targets set for this round yet.${isAdmin ? ` <a href="#/dashboard/rounds?edit=${encodeURIComponent(r.id)}">Set targets</a>` : ''}</p>` : ''}
+    <div class="table-wrap"><table class="list pin1"><thead>${head}</thead><tbody>${d.coverage.map((c) => row(esc(c.district), c)).join('')}
+    ${d.coverageTotal && d.coverage.length > 1 ? row('<b>Total</b>', d.coverageTotal, 'total') : ''}</tbody></table></div>`;
+}
+
+// ---- Rounds and targets (national administrators) ---------------------------
+function quarterDates(qs) {
+  const m = /^(\d{4})-Q([1-4])$/.exec(qs); const y = Number(m[1]), first = (Number(m[2]) - 1) * 3 + 1;
+  return [`${y}-${String(first).padStart(2, '0')}-01`, new Date(Date.UTC(y, first + 2, 0)).toISOString().slice(0, 10)];
+}
+const nextQuarter = (qs) => { const [y, n] = qs.split('-Q').map(Number); return n === 4 ? `${y + 1}-Q1` : `${y}-Q${n + 1}`; };
+async function renderRounds(q) {
+  if (S.session.user.role !== 'national_admin') { app.innerHTML = '<section class="card"><p>Only national administrators set rounds and targets.</p></section>'; return; }
+  app.innerHTML = '<section class="card"><h2>Rounds &amp; targets</h2><p role="status">Loading…</p></section>';
+  let data;
+  try { data = await api('/api/rounds'); } catch (e) { app.innerHTML = `<section class="card"><p class="err">${esc(e instanceof NetworkError ? 'Setting targets needs a connection.' : e.message)}</p></section>`; return; }
+  if (!location.hash.startsWith('#/dashboard/rounds')) return;
+  const { rounds, facilitiesByDistrict: fc } = data;
+  const districts = data.districts.filter((x) => fc[x]);
+  const cur = rounds.find((r) => r.id === q.edit) || null;
+  const qn = quarterNow(), [qs, qe] = quarterDates(qn), [nqs, nqe] = quarterDates(nextQuarter(qn));
+  const totalT = (r) => Object.values(r.targets).reduce((a, t) => a + (t.targetFacilities || 0), 0);
+  const tv = (d, k) => cur?.targets[d]?.[k] ?? '';
+  app.innerHTML = `<section class="card"><div class="row-between"><h2>Rounds &amp; targets</h2><a class="btn secondary" href="#/dashboard${cur ? `?round=${encodeURIComponent(cur.id)}` : ''}">Back to dashboard</a></div>
+    <p class="small muted">A round is a period of coaching and mentorship visits (for example one quarter). For each district, set how many facilities should be visited (the coverage target) and how many staff should be mentored. The dashboard compares completed visits in the round with these targets.</p>
+    ${rounds.length ? `<div class="table-wrap"><table class="list"><thead><tr><th>Round</th><th>From</th><th>To</th><th>Districts with targets</th><th>Target facilities</th><th></th></tr></thead><tbody>
+    ${rounds.map((r) => `<tr class="${r.id === cur?.id ? 'subhead' : ''}"><td>${esc(r.name)}</td><td>${esc(r.startDate)}</td><td>${esc(r.endDate)}</td><td>${Object.keys(r.targets).length}</td><td>${totalT(r)}</td>
+      <td><a href="#/dashboard/rounds?edit=${encodeURIComponent(r.id)}">Edit</a> · <a href="#/dashboard?round=${encodeURIComponent(r.id)}">View</a> · <button type="button" class="linklike" data-del="${esc(r.id)}" data-name="${esc(r.name)}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No rounds yet.</p>'}
+    ${cur ? '<p><a href="#/dashboard/rounds">+ New round</a></p>' : ''}</section>
+    <section class="card"><h2>${cur ? `Edit ${esc(cur.name)}` : 'New round'}</h2>
+    <form id="round-form"><div class="grid">
+      <label>Round name<input name="name" required maxlength="80" value="${esc(cur?.name || '')}" placeholder="e.g. Round 1 — ${esc(qn)}"></label>
+      <label>Start date<input name="startDate" type="date" required value="${esc(cur?.startDate || '')}"></label>
+      <label>End date<input name="endDate" type="date" required value="${esc(cur?.endDate || '')}"></label></div>
+      <p class="inline small"><button type="button" class="secondary" data-period="${qs},${qe}">This quarter (${esc(qn)})</button> <button type="button" class="secondary" data-period="${nqs},${nqe}">Next quarter (${esc(nextQuarter(qn))})</button></p>
+      <label>Notes (optional)<input name="notes" maxlength="500" value="${esc(cur?.notes || '')}"></label>
+      <h3>Targets by district</h3>
+      <div class="inline export-added"><label>Coverage target for every district (%)<input id="all-pct" type="number" min="0" max="100" step="1" inputmode="numeric" size="5"></label>
+      <button type="button" class="secondary" id="apply-pct">Apply to all districts</button></div>
+      <div class="table-wrap"><table class="list targets pin1"><thead><tr><th>District</th><th>Facilities</th><th>Target facilities</th><th>Coverage target %</th><th>Target staff mentored</th></tr></thead><tbody>
+      ${districts.map((d) => `<tr data-d="${esc(d)}"><td>${esc(d)}</td><td>${fc[d]}</td>
+        <td><input type="number" min="0" max="${fc[d]}" step="1" inputmode="numeric" data-tf aria-label="${esc(d)} target facilities" value="${esc(tv(d, 'targetFacilities'))}"></td>
+        <td><input type="number" min="0" max="100" step="1" inputmode="numeric" data-tp aria-label="${esc(d)} coverage target percent" value="${tv(d, 'targetFacilities') === '' ? '' : Math.round(tv(d, 'targetFacilities') / fc[d] * 100)}"></td>
+        <td><input type="number" min="0" step="1" inputmode="numeric" data-tm aria-label="${esc(d)} target staff mentored" value="${esc(tv(d, 'targetMentees'))}"></td></tr>`).join('')}
+      <tr class="total"><td>Total</td><td>${districts.reduce((a, d) => a + fc[d], 0)}</td><td id="t-tf"></td><td id="t-tp"></td><td id="t-tm"></td></tr></tbody></table></div>
+      <p class="small muted">Leave a district blank for no target. Coverage target % and target facilities fill each other in.</p>
+      <button>${cur ? 'Save changes' : 'Create round'}</button> <span id="round-err" class="err" role="alert"></span></form></section>`;
+  const form = $('#round-form');
+  const rows = $$('tr[data-d]', form);
+  const totals = () => {
+    let tf = 0, tm = 0, any = false, anyM = false, fac = 0;
+    for (const tr of rows) {
+      const f = $('[data-tf]', tr).value, m = $('[data-tm]', tr).value;
+      if (f !== '') { tf += Number(f); any = true; fac += fc[tr.dataset.d]; }
+      if (m !== '') { tm += Number(m); anyM = true; }
+    }
+    const all = districts.reduce((a, d) => a + fc[d], 0);
+    $('#t-tf').textContent = any ? tf : '—'; $('#t-tp').textContent = any ? E.fmtPct(tf / all) : '—'; $('#t-tm').textContent = anyM ? tm : '—';
+  };
+  for (const tr of rows) {
+    const n = fc[tr.dataset.d], tf = $('[data-tf]', tr), tp = $('[data-tp]', tr);
+    tf.oninput = () => { tp.value = tf.value === '' ? '' : Math.round(Number(tf.value) / n * 100); totals(); };
+    tp.oninput = () => { tf.value = tp.value === '' ? '' : Math.min(n, Math.ceil(Number(tp.value) / 100 * n)); totals(); };
+    $('[data-tm]', tr).oninput = totals;
+  }
+  totals();
+  $('#apply-pct').onclick = () => {
+    const p = $('#all-pct').value; if (p === '') return;
+    for (const tr of rows) { const tp = $('[data-tp]', tr); tp.value = p; tp.oninput(); tp.value = p; }
+  };
+  $$('[data-period]', form).forEach((b) => b.onclick = () => { const [s, e] = b.dataset.period.split(','); form.elements.startDate.value = s; form.elements.endDate.value = e; });
+  $$('[data-del]').forEach((b) => b.onclick = async () => {
+    if (!confirm(`Delete the round "${b.dataset.name}" and its targets? Visits are not affected.`)) return;
+    try { await api(`/api/rounds/${encodeURIComponent(b.dataset.del)}`, { method: 'DELETE' }); toast('Round deleted'); location.hash = '#/dashboard/rounds'; renderRounds({}); } catch (e) { toast(e.message, 'warn'); }
+  });
+  form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(form);
+    const targets = {};
+    for (const tr of rows) {
+      const tf = $('[data-tf]', tr).value, tm = $('[data-tm]', tr).value;
+      if (tf !== '' || tm !== '') targets[tr.dataset.d] = { targetFacilities: tf === '' ? null : Number(tf), targetMentees: tm === '' ? null : Number(tm) };
+    }
+    const body = { name: f.get('name'), startDate: f.get('startDate'), endDate: f.get('endDate'), notes: f.get('notes'), targets };
+    const btn = form.querySelector('button:not([type])'); btn.disabled = true; $('#round-err').textContent = '';
+    try {
+      const r = await api(cur ? `/api/rounds/${encodeURIComponent(cur.id)}` : '/api/rounds', { method: cur ? 'PUT' : 'POST', body });
+      toast(cur ? 'Round saved' : 'Round created');
+      location.hash = `#/dashboard?round=${encodeURIComponent(r.id)}`;
+    } catch (e) { $('#round-err').textContent = e instanceof NetworkError ? 'Saving needs a connection.' : e.message; btn.disabled = false; }
+  };
+}
+
 async function renderDashboard(q) {
   const districts = [...new Set((S.boot?.facilities || []).map((f) => f.district))].sort();
   const quarter = q.quarter || quarterNow();
+  const isAdmin = S.session.user.role === 'national_admin';
+  let rounds = [];
+  try { rounds = (await api('/api/rounds')).rounds; } catch {}
+  if (!location.hash.startsWith('#/dashboard')) return;
+  const roundOpts = `<option value="">By quarter</option>${rounds.map((r) => `<option value="${esc(r.id)}" ${r.id === q.round ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}`;
   app.innerHTML = `<section class="card"><div class="row-between"><h2>Dashboard</h2>
     <span class="inline"><label>District<select id="d-dist">${opts(districts, q.district || '', 'All in my scope')}</select></label>
-    <label>Quarter<input id="d-q" value="${esc(quarter)}" pattern="\\d{4}-Q[1-4]" size="8"></label></span></div><div id="dash">Loading…</div></section>`;
-  const go = () => { location.hash = `#/dashboard?district=${encodeURIComponent($('#d-dist').value)}&quarter=${encodeURIComponent($('#d-q').value)}`; };
-  $('#d-dist').onchange = go; $('#d-q').onchange = go;
+    <label>Round<select id="d-round">${roundOpts}</select></label>
+    <label ${q.round ? 'hidden' : ''}>Quarter<input id="d-q" value="${esc(quarter)}" pattern="\\d{4}-Q[1-4]" size="8"></label>
+    ${isAdmin ? `<a class="btn secondary" href="#/dashboard/rounds${q.round ? `?edit=${encodeURIComponent(q.round)}` : ''}">Set rounds &amp; targets</a>` : ''}</span></div><div id="dash">Loading…</div></section>`;
+  const go = () => {
+    const r = $('#d-round').value;
+    location.hash = `#/dashboard?district=${encodeURIComponent($('#d-dist').value)}${r ? `&round=${encodeURIComponent(r)}` : `&quarter=${encodeURIComponent($('#d-q').value)}`}`;
+  };
+  $('#d-dist').onchange = go; $('#d-q').onchange = go; $('#d-round').onchange = go;
   try {
-    const d = await api(`/api/dashboard?district=${encodeURIComponent(q.district || '')}&quarter=${encodeURIComponent(quarter)}`);
+    const d = await api(`/api/dashboard?district=${encodeURIComponent(q.district || '')}${q.round ? `&round=${encodeURIComponent(q.round)}` : `&quarter=${encodeURIComponent(quarter)}`}`);
     const bar = (x) => `<span class="bar"><span style="width:${Math.round((x || 0) * 100)}%"></span></span> ${E.fmtPct(x)}`;
     const qs = `district=${encodeURIComponent(q.district || '')}`;
     $('#dash').innerHTML = `
-      <h3>Visit coverage — ${esc(d.quarter)}</h3><div class="table-wrap"><table class="list"><thead><tr><th>District</th><th>Facilities</th><th>Visited</th><th>Visits</th><th>Coverage</th></tr></thead><tbody>
-      ${d.coverage.map((c) => `<tr><td>${esc(c.district)}</td><td>${c.facilities}</td><td>${c.facilitiesVisited}</td><td>${c.visits}</td><td>${bar(c.coveragePct)}</td></tr>`).join('')}</tbody></table></div>
+      ${coverageTable(d, bar, isAdmin)}
       <div class="kpis"><div><span>Mentees reached</span><b>${d.mentees.total}</b><small>F ${d.mentees.female} · M ${d.mentees.male}</small></div>
       <div><span>Submitted on time</span><b>${d.submissionTimeliness.onTime}</b><small>late ${d.submissionTimeliness.late} · overdue unsubmitted ${d.submissionTimeliness.pendingOverdue}</small></div>
       <div><span>Workflow</span><b>${d.workflow.approved || 0} approved</b><small>${d.workflow.submitted || 0} awaiting review · ${d.workflow.returned || 0} returned · ${d.workflow.draft || 0} draft</small></div></div>

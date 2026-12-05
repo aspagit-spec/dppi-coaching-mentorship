@@ -8,6 +8,8 @@ The authoritative schema is `server/db.js` (SQLite through `node:sqlite`). The s
 |---|---|---|
 | `templates` | Versioned form definitions (`HMIS-CM@1.0`) | Full JSON stored. A template that any visit uses is never overwritten. `active` marks the version used for new visits. |
 | `twg_decisions` | HMIS TWG approval decisions per template version | Topic (thresholds, tracers, source registers, hospital ward module, other), decision, detail, meeting date, minutes reference, recorder |
+| `rounds` | Rounds of coaching and mentorship | `name` (unique), `start_date`, `end_date`, `notes`. Set by national administrators; every change is audited. |
+| `round_targets` | Targets per round and district | `target_facilities` (coverage target = this ÷ facilities in the district), `target_mentees`. Blank = no target. Deleted with the round. |
 | `users` | Accounts and scope | `role`, `level` (National, District or Chiefdom), `districts[]`, `facilities[]`. Passwords are hashed with scrypt. |
 | `auth_tokens` | Sign-in sessions | Only SHA-256 hashes of tokens are stored; tokens expire after 30 days so mentors can work offline between sign-ins. |
 | `facilities` | Facility directory | `mfl_code` and `dhis2_uid` are separate unique columns. Loaded from the MFL. |

@@ -115,6 +115,23 @@ CREATE TABLE IF NOT EXISTS dhis2_values (
   fetched_at  TEXT NOT NULL,
   PRIMARY KEY (facility_id, period, key)
 );
+CREATE TABLE IF NOT EXISTS rounds (           -- a round of coaching and mentorship visits, with targets per district
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL UNIQUE,
+  start_date  TEXT NOT NULL,
+  end_date    TEXT NOT NULL,
+  notes       TEXT,
+  created_by  TEXT,
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS round_targets (
+  round_id          TEXT NOT NULL REFERENCES rounds(id) ON DELETE CASCADE,
+  district          TEXT NOT NULL,
+  target_facilities INTEGER,                  -- facilities to visit in the round (coverage target = this ÷ facilities in district)
+  target_mentees    INTEGER,                  -- staff to mentor in the round
+  PRIMARY KEY (round_id, district)
+);
 CREATE TABLE IF NOT EXISTS audit_log (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   at          TEXT NOT NULL,

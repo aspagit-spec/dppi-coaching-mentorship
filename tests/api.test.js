@@ -260,3 +260,47 @@ test('an existing server with draft v1.0 active switches new visits to the valid
   assert.ok(kept.domains.flatMap((d) => d.items).some((i) => i.code === 'C2.4')); // items of a used template never change
   second.db.close?.();
 });
+
+test('rounds and targets: only national admins set them; the dashboard shows coverage against targets', async () => {
+  const body = { name: 'Round 1 — 2026-Q4', startDate: '2026-10-01', endDate: '2026-12-31', notes: 'Pilot round',
+    targets: { Bo: { targetFacilities: 2, targetMentees: 10 }, Kenema: { targetFacilities: 1, targetMentees: null } } };
+  for (const actor of ['mentor.bo', 'dmeo.bo', 'viewer', 'dppi']) assert.equal((await call(actor, 'POST', '/api/rounds', body)).status, 403);
+  for (const bad of [{ ...body, name: '' }, { ...body, endDate: '2026-09-01' }, { ...body, startDate: 'soon' },
+    { ...body, targets: { Atlantis: { targetFacilities: 1 } } }, { ...body, targets: { Bo: { targetFacilities: -1 } } },
+    { ...body, targets: { Bo: { targetFacilities: 1.5 } } }, { ...body, targets: { Bo: { targetFacilities: 99999 } } }])
+    assert.equal((await call('admin', 'POST', '/api/rounds', bad)).status, 400);
+  const created = await call('admin', 'POST', '/api/rounds', body);
+  assert.equal(created.status, 200);
+  const id = created.body.id;
+  assert.deepEqual(created.body.targets.Bo, { targetFacilities: 2, targetMentees: 10 });
+  assert.equal((await call('admin', 'POST', '/api/rounds', { ...body, name: 'round 1 — 2026-q4' })).status, 409);
+  // everyone can read rounds to pick one on the dashboard
+  const list = await call('mentor.bo', 'GET', '/api/rounds');
+  assert.equal(list.status, 200); assert.ok(list.body.rounds.some((r) => r.id === id)); assert.ok(list.body.facilitiesByDistrict.Bo > 0);
+  // dashboard for the round: visit counts from completed visits dated in the round, compared with targets
+  const d = (await call('dppi', 'GET', `/api/dashboard?round=${id}`)).body;
+  assert.equal(d.round.name, 'Round 1 — 2026-Q4'); assert.equal(d.period.start, '2026-10-01');
+  const bo = d.coverage.find((c) => c.district === 'Bo');
+  const expected = db.prepare("SELECT COUNT(DISTINCT v.facility_id) n FROM visits v JOIN facilities f ON f.id=v.facility_id WHERE f.district='Bo' AND v.status!='draft' AND v.visit_date BETWEEN '2026-10-01' AND '2026-12-31'").get().n;
+  assert.ok(expected > 0);
+  assert.equal(bo.facilitiesVisited, expected); assert.equal(bo.targetFacilities, 2);
+  assert.equal(bo.targetAchievedPct, expected / 2); assert.equal(bo.targetCoveragePct, 2 / bo.facilities);
+  assert.equal(bo.targetMentees, 10); assert.equal(bo.menteesAchievedPct, bo.mentees / 10);
+  assert.equal(d.coverage.find((c) => c.district === 'Kenema').targetMentees, null);
+  assert.equal(d.coverageTotal.targetFacilities, 3);
+  // a district user only sees their own district, with its target
+  const dk = (await call('dmeo.kenema', 'GET', `/api/dashboard?round=${id}`)).body;
+  assert.deepEqual(dk.coverage.map((c) => c.district), ['Kenema']); assert.equal(dk.coverage[0].targetFacilities, 1);
+  // edit replaces the targets; quarter view still works without targets
+  const edited = await call('admin', 'PUT', `/api/rounds/${id}`, { ...body, targets: { Bo: { targetFacilities: 1 } } });
+  assert.equal(edited.status, 200); assert.deepEqual(Object.keys(edited.body.targets), ['Bo']);
+  const dq = (await call('admin', 'GET', '/api/dashboard?quarter=2026-Q4')).body;
+  assert.equal(dq.round, null); assert.equal(dq.coverage[0].targetFacilities, null);
+  assert.equal((await call('admin', 'GET', '/api/dashboard?quarter=Q4')).status, 400);
+  assert.equal((await call('mentor.bo', 'DELETE', `/api/rounds/${id}`)).status, 403);
+  assert.equal((await call('admin', 'DELETE', `/api/rounds/${id}`)).status, 200);
+  assert.equal((await call('admin', 'GET', `/api/dashboard?round=${id}`)).status, 404);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM round_targets WHERE round_id=?').get(id).n, 0);
+  const events = db.prepare("SELECT event FROM audit_log WHERE entity='round' AND entity_id=? ORDER BY id").all(id).map((e) => e.event);
+  assert.deepEqual(events, ['created', 'updated', 'deleted']);
+});

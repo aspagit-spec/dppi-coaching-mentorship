@@ -49,6 +49,10 @@ Submit within **5 working days**; the deadline is shown on the Sign-off tab. If 
    - **Approve & sign**: sign or acknowledge as the DPPI HMIS Specialist / M&E Specialist. This is the final sign-off, and the visit becomes read-only.
 District M&E Officers (DHMT) can open their district's visits, reports and dashboard, but do not return or approve visits.
 
+**Rounds and targets.** On the **Dashboard**, pick a **Round** to see coverage for that round instead of a quarter. With a round selected, the coverage table shows each district's target facilities (and the coverage target %), the facilities visited, how much of the target is achieved, and staff mentored against the target. Only completed visits (submitted, returned or approved) dated within the round count.
+
+National administrators (including the superuser) set rounds with **Set rounds & targets** on the Dashboard: give the round a name and dates (or tap *This quarter* / *Next quarter*), then for each district enter the target number of facilities or the coverage target % (each fills in the other), and optionally a target number of staff to mentor. *Apply to all districts* sets the same coverage % everywhere. Rounds can be edited or deleted later; visits are never affected.
+
 4. **Dashboard** shows, for your district and the selected quarter: visit coverage, repeat-visit score trends, data discrepancies by indicator (the 5 tracers, every indicator added at visits, and a combined total that is the basis of C4.5 and C7.4), coaching topics, mentees reached, submission timeliness and overdue actions. Use the export buttons for CSV files that open in Excel. **Export added indicators** gives one row per month for every indicator added at visits; choose a district in the box beside it (it starts on the dashboard's district). Attendance export includes staff names and phone numbers: keep it within DPPI and the DHMT, and note that every export is logged.
 
 ## Known limitations and next steps

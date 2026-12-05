@@ -274,15 +274,102 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
       .all().filter((v) => canAccessFacility(user, { id: v.facility_id, district: v.district }))
       .filter((v) => (!q.district || v.district === q.district) && (!q.status || v.status === q.status));
   }
+  // ---- rounds of coaching and mentorship, with targets per district (set by national administrators)
+  const roundDto = (r) => r && ({
+    id: r.id, name: r.name, startDate: r.start_date, endDate: r.end_date, notes: r.notes || '', updatedAt: r.updated_at,
+    targets: Object.fromEntries(db.prepare('SELECT * FROM round_targets WHERE round_id=? ORDER BY district').all(r.id)
+      .map((t) => [t.district, { targetFacilities: t.target_facilities, targetMentees: t.target_mentees }])),
+  });
+  const listRounds = () => db.prepare('SELECT * FROM rounds ORDER BY start_date DESC, name').all().map(roundDto);
+  const facilityCounts = () => Object.fromEntries(db.prepare('SELECT district, COUNT(*) n FROM facilities GROUP BY district').all().map((r) => [r.district, r.n]));
+  function quarterRange(qs) {
+    const m = /^(\d{4})-Q([1-4])$/.exec(qs || '');
+    if (!m) throw new HttpError(400, 'Quarter must look like 2026-Q4');
+    const y = Number(m[1]), first = (Number(m[2]) - 1) * 3 + 1, last = first + 2;
+    const end = new Date(Date.UTC(y, last, 0)).toISOString().slice(0, 10);
+    return { start: `${y}-${String(first).padStart(2, '0')}-01`, end };
+  }
+  function validRound(body) {
+    const isDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
+    const name = typeof body?.name === 'string' ? body.name.trim().replace(/\s+/g, ' ') : '';
+    if (!name || name.length > 80) throw new HttpError(400, 'Enter a round name of up to 80 characters');
+    if (!isDate(body.startDate) || !isDate(body.endDate)) throw new HttpError(400, 'Enter valid start and end dates');
+    if (body.endDate < body.startDate) throw new HttpError(400, 'The end date must be on or after the start date');
+    const counts = facilityCounts(), targets = [];
+    const num = (v, label, district, max) => {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < 0) throw new HttpError(400, `${district}: ${label} must be a whole number of 0 or more`);
+      if (max !== undefined && n > max) throw new HttpError(400, `${district}: target of ${n} facilities is more than the ${max} facilities in the district`);
+      return n;
+    };
+    for (const [district, t] of Object.entries(body.targets || {})) {
+      if (!DISTRICTS.includes(district)) throw new HttpError(400, `Unknown district "${district}"`);
+      const tf = num(t?.targetFacilities, 'target facilities', district, counts[district] || 0), tm = num(t?.targetMentees, 'target staff mentored', district);
+      if (tf !== null || tm !== null) targets.push([district, tf, tm]);
+    }
+    return { name, startDate: body.startDate, endDate: body.endDate, notes: typeof body.notes === 'string' ? body.notes.trim().slice(0, 500) : '', targets };
+  }
+  function saveRound(user, id, body) {
+    if (user.role !== 'national_admin') throw new HttpError(403, 'Only national administrators set rounds and targets');
+    const r = validRound(body), ts = now();
+    const clash = db.prepare('SELECT id FROM rounds WHERE lower(name)=lower(?)').get(r.name);
+    if (clash && clash.id !== id) throw new HttpError(409, `A round called "${r.name}" already exists`);
+    tx(db, () => {
+      if (id) {
+        if (!db.prepare('SELECT 1 FROM rounds WHERE id=?').get(id)) throw new HttpError(404, 'Round not found');
+        db.prepare('UPDATE rounds SET name=?, start_date=?, end_date=?, notes=?, updated_at=? WHERE id=?').run(r.name, r.startDate, r.endDate, r.notes, ts, id);
+        db.prepare('DELETE FROM round_targets WHERE round_id=?').run(id);
+      } else {
+        id = uuid();
+        db.prepare('INSERT INTO rounds(id,name,start_date,end_date,notes,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(id, r.name, r.startDate, r.endDate, r.notes, user.id, ts, ts);
+      }
+      for (const [district, tf, tm] of r.targets) db.prepare('INSERT INTO round_targets(round_id,district,target_facilities,target_mentees) VALUES(?,?,?,?)').run(id, district, tf, tm);
+      audit(user, 'round', id, body.__existing ? 'updated' : 'created', { name: r.name, startDate: r.startDate, endDate: r.endDate, targets: r.targets.length });
+    });
+    return roundDto(db.prepare('SELECT * FROM rounds WHERE id=?').get(id));
+  }
+
   function dashboard(user, q) {
-    const quarter = q.quarter || quarterOf(today());
+    let quarter = null, round = null, period;
+    if (q.round) {
+      round = roundDto(db.prepare('SELECT * FROM rounds WHERE id=?').get(q.round));
+      if (!round) throw new HttpError(404, 'Round not found');
+      period = { label: `${round.name} (${round.startDate} to ${round.endDate})`, start: round.startDate, end: round.endDate };
+    } else {
+      quarter = q.quarter || quarterOf(today());
+      period = { label: quarter, ...quarterRange(quarter) };
+    }
     const facs = facilitiesInScope(user).filter((f) => !q.district || f.district === q.district);
     const visits = scopedVisits(user, q);
-    const inQ = visits.filter((v) => v.visit_date && quarterOf(v.visit_date) === quarter && v.status !== 'draft');
+    const inQ = visits.filter((v) => v.visit_date && v.visit_date >= period.start && v.visit_date <= period.end && v.status !== 'draft');
     const byDistrict = {};
-    for (const f of facs) (byDistrict[f.district] ||= { district: f.district, facilities: 0, visited: new Set(), visits: 0 }).facilities++;
-    for (const v of inQ) if (byDistrict[v.district]) { byDistrict[v.district].visited.add(v.facility_id); byDistrict[v.district].visits++; }
-    const coverage = Object.values(byDistrict).map((d) => ({ district: d.district, facilities: d.facilities, facilitiesVisited: d.visited.size, visits: d.visits, coveragePct: d.facilities ? d.visited.size / d.facilities : null }));
+    for (const f of facs) (byDistrict[f.district] ||= { district: f.district, facilities: 0, visited: new Set(), visits: 0, mentees: 0 }).facilities++;
+    for (const v of inQ) if (byDistrict[v.district]) {
+      const d = byDistrict[v.district]; d.visited.add(v.facility_id); d.visits++;
+      d.mentees += attendanceTotals(JSON.parse(v.data).attendance).total;
+    }
+    const coverage = Object.values(byDistrict).sort((a, b) => a.district.localeCompare(b.district)).map((d) => {
+      const t = round?.targets[d.district] || {};
+      const tf = t.targetFacilities ?? null, tm = t.targetMentees ?? null;
+      return { district: d.district, facilities: d.facilities, facilitiesVisited: d.visited.size, visits: d.visits, coveragePct: d.facilities ? d.visited.size / d.facilities : null,
+        mentees: d.mentees, targetFacilities: tf, targetCoveragePct: tf !== null && d.facilities ? tf / d.facilities : null,
+        targetAchievedPct: tf ? d.visited.size / tf : null, targetMentees: tm, menteesAchievedPct: tm ? d.mentees / tm : null };
+    });
+    const sum = (k) => coverage.reduce((a, c) => a + (c[k] ?? 0), 0);
+    const anyT = (k) => coverage.some((c) => c[k] !== null);
+    const coverageTotal = coverage.length ? {
+      facilities: sum('facilities'), facilitiesVisited: sum('facilitiesVisited'), visits: sum('visits'), mentees: sum('mentees'),
+      coveragePct: sum('facilities') ? sum('facilitiesVisited') / sum('facilities') : null,
+      targetFacilities: anyT('targetFacilities') ? sum('targetFacilities') : null, targetMentees: anyT('targetMentees') ? sum('targetMentees') : null,
+    } : null;
+    if (coverageTotal) {
+      // achievement counts visited facilities only in districts that have a target
+      const withT = coverage.filter((c) => c.targetFacilities !== null), withM = coverage.filter((c) => c.targetMentees !== null);
+      coverageTotal.targetCoveragePct = coverageTotal.targetFacilities !== null && coverageTotal.facilities ? coverageTotal.targetFacilities / coverageTotal.facilities : null;
+      coverageTotal.targetAchievedPct = coverageTotal.targetFacilities ? withT.reduce((a, c) => a + Math.min(c.facilitiesVisited, c.targetFacilities), 0) / coverageTotal.targetFacilities : null;
+      coverageTotal.menteesAchievedPct = coverageTotal.targetMentees ? withM.reduce((a, c) => a + c.mentees, 0) / coverageTotal.targetMentees : null;
+    }
 
     const trends = {};
     for (const v of visits.filter((x) => x.status !== 'draft' && x.overall_pct !== null)) (trends[v.facility_id] ||= { facilityId: v.facility_id, facility: v.facility_name, district: v.district, points: [] }).points.push({ date: v.visit_date, pct: v.overall_pct, rating: v.overall_rating, templateKey: v.template_key });
@@ -337,7 +424,7 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     })).sort((a, b) => b.facilities - a.facilities || a.name.localeCompare(b.name));
     const total = blank();
     for (const d of [...Object.values(disc), ...addedRows]) for (const k of Object.keys(total)) total[k] += d[k];
-    return { quarter, coverage, repeatVisitTrends: repeat, discrepancies: Object.values(disc), addedIndicators: addedRows, discrepancyTotal: total, coachingTopics: Object.values(topics).sort((a, b) => b.sessions - a.sessions), mentees, overdueActions: overdue, submissionTimeliness: timeliness, workflow };
+    return { quarter, round, period, coverage, coverageTotal, repeatVisitTrends: repeat, discrepancies: Object.values(disc), addedIndicators: addedRows, discrepancyTotal: total, coachingTopics: Object.values(topics).sort((a, b) => b.sessions - a.sessions), mentees, overdueActions: overdue, submissionTimeliness: timeliness, workflow };
   }
 
   const csvCell = (v) => { let s = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -496,6 +583,16 @@ export function createApp({ dbFile = process.env.DB_FILE || path.join(ROOT, 'dat
     return facilityHistory(p.id);
   });
   route('GET', '/api/dashboard', (req, user, p, q) => dashboard(user, q));
+  route('GET', '/api/rounds', () => ({ rounds: listRounds(), facilitiesByDistrict: facilityCounts(), districts: DISTRICTS }));
+  route('POST', '/api/rounds', async (req, user) => saveRound(user, null, await readBody(req)));
+  route('PUT', '/api/rounds/:id', async (req, user, p) => saveRound(user, p.id, { ...(await readBody(req)), __existing: true }));
+  route('DELETE', '/api/rounds/:id', (req, user, p) => {
+    if (user.role !== 'national_admin') throw new HttpError(403, 'Only national administrators set rounds and targets');
+    const r = db.prepare('SELECT * FROM rounds WHERE id=?').get(p.id);
+    if (!r) throw new HttpError(404, 'Round not found');
+    tx(db, () => { db.prepare('DELETE FROM rounds WHERE id=?').run(p.id); audit(user, 'round', p.id, 'deleted', { name: r.name }); });
+    return { deleted: true };
+  });
   route('GET', '/api/export/:kind', (req, user, p, q) => {
     if (user.role === 'national_viewer' && p.kind.replace(/\.csv$/, '') === 'attendance') throw new HttpError(403, 'Attendance export is restricted');
     return exportCsv(user, p.kind.replace(/\.csv$/, ''), q);
