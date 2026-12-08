@@ -12,7 +12,7 @@ const tplOf = (rec) => S.boot?.templates?.[rec.templateKey];
 const list = (tpl, name) => tpl.lists[name].values;
 const editable = (rec) => ['draft', 'returned'].includes(rec.status || 'draft') && !rec.redacted && rec.sync?.state !== 'conflict';
 const canMentor = () => ['mentor', 'national_mentor', 'national_admin'].includes(S.session?.user.role);
-export const APP_VERSION = '1.10.0';
+export const APP_VERSION = '1.11.0';
 const canReview = () => ['dppi_reviewer', 'national_admin'].includes(S.session?.user.role);
 const canSetTargets = () => ['dppi_reviewer', 'national_admin'].includes(S.session?.user.role);
 const REVIEWER = 'DPPI HMIS Specialist / M&E Specialist';
@@ -259,16 +259,21 @@ async function openVisit(id, tab) {
 }
 
 /** A visit still in draft (never submitted) on a superseded, unapproved template moves to the active approved one.
- *  Answers to items that no longer exist (e.g. C2.4 in v1.1) are dropped; submitted, returned and approved visits keep their template. */
+ *  Answers to items that no longer exist (e.g. C2.4 in v1.1, DV5 in v1.2) are dropped and new indicators added; submitted, returned and approved visits keep their template. */
 function upgradeDraftTemplate(rec) {
   const key = S.boot?.activeTemplateKey, act = S.boot?.templates?.[key], cur = tplOf(rec);
   if (!act || !cur || rec.templateKey === key || cur.status === 'approved' || act.status !== 'approved') return;
   if ((rec.status || 'draft') !== 'draft' || rec.submittedAt || !editable(rec)) return;
   const codes = new Set(act.domains.flatMap((d) => d.items.map((i) => i.code)));
   for (const k of Object.keys(rec.assessment || {})) if (!codes.has(k)) delete rec.assessment[k];
+  // data verification: drop indicators no longer in the tool, add the new ones using the visit's reporting months
+  const rows = new Set(act.tracers.flatMap((t) => t.rows.map((r) => r.code))), months = rec.header?.reportingMonths || [];
+  rec.verification ||= {};
+  for (const k of Object.keys(rec.verification)) if (!rows.has(k)) delete rec.verification[k];
+  for (const t of act.tracers) t.rows.forEach((r, i) => { rec.verification[r.code] ||= { month: months[i] || '', a: '', b: '', c: '', reason: '' }; });
   rec.templateKey = key;
   markChanged();
-  toast(`This draft now uses ${act.versionLabel}. Items removed from the tool were dropped${Object.values(rec.signoff || {}).some(Boolean) ? '; please sign again' : ''}.`);
+  toast(`This draft now uses ${act.versionLabel}. Items and indicators removed from the tool were dropped and new indicators added${Object.values(rec.signoff || {}).some(Boolean) ? '; please sign again' : ''}.`);
 }
 
 function renderVisitChrome() {

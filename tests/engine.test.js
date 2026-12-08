@@ -155,7 +155,7 @@ test('added indicators: a name is required, bad numbers block submission, empty 
 
 test('template v1.1 (validated): C2.4 and tally sheets removed, C1.2 reworded, item codes otherwise unchanged', () => {
   const t11 = JSON.parse(fs.readFileSync(new URL('../shared/templates/HMIS-CM-1.1.json', import.meta.url)));
-  assert.equal(t11.status, 'approved');
+  assert.equal(t11.status, 'retired'); // superseded by v1.2
   const raw = JSON.stringify(t11).toLowerCase();
   assert.ok(!raw.includes('tally') && !raw.includes('draft'));
   const items = t11.domains.flatMap((d) => d.items);
@@ -167,4 +167,22 @@ test('template v1.1 (validated): C2.4 and tally sheets removed, C1.2 reworded, i
   const s = E.computeScores({ assessment: { 'C2.1': { response: 'Yes' }, 'C2.2': { response: 'Yes' }, 'C2.3': { response: 'Yes' }, 'C2.4': { response: 'No' } } }, t11);
   const c2 = s.domains.find((d) => d.code === 'C2');
   assert.equal(c2.max, 6); assert.equal(c2.pct, 1);
+});
+
+test('template v1.2: data verification has DV1–DV4, DV6 Maternal deaths and DV7 ANC 1st visit tested for HIV; DV5 removed', () => {
+  const t12 = JSON.parse(fs.readFileSync(new URL('../shared/templates/HMIS-CM-1.2.json', import.meta.url)));
+  assert.equal(t12.status, 'approved');
+  assert.deepEqual(t12.tracers.map((t) => [t.code, t.name]), [['DV1', 'ANC 1st visit'], ['DV2', 'Penta 3 given to children < 1 year'],
+    ['DV3', 'Malaria cases confirmed (RDT/microscopy)'], ['DV4', 'Deliveries in facility'], ['DV6', 'Maternal deaths'], ['DV7', 'ANC 1st visit tested for HIV']]);
+  assert.ok(t12.tracers.every((t) => t.rows.length === 3));
+  assert.equal(t12.domains.flatMap((d) => d.items).length, 38);
+  // 18 indicator-months; a DV5 row from an older draft is ignored
+  const rows = {};
+  for (const t of t12.tracers) t.rows.forEach((r) => { rows[r.code] = { month: '2026-09', a: 10, b: 10, c: 10 }; });
+  rows['DV5.1'] = { month: '2026-09', a: 1, b: 50, c: 50 };
+  rows['DV6.1'] = { month: '2026-09', a: 0, b: 0, c: 0 }; // maternal deaths often zero: not a valid A÷B comparison
+  const sm = E.computeVerification(rows, t12).summary;
+  assert.equal(sm.totalIndicatorMonths, 18);
+  assert.equal(sm.abValid, 17); assert.equal(sm.abAccurate, 17);
+  assert.equal(sm.bcCompared, 18); assert.equal(sm.bcMatch, 18);
 });

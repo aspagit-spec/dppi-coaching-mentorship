@@ -1,9 +1,14 @@
 {
-  "ranAt": "2026-12-05T01:24:43.619Z",
+  "ranAt": "2026-12-08T17:26:06.756Z",
   "results": [
     {
       "scenario": 1,
       "claim": "App shell installed for offline use (service worker controls the page)",
+      "ok": true
+    },
+    {
+      "scenario": 4,
+      "claim": "Template v1.2 indicators: Maternal deaths and ANC 1st visit tested for HIV added, Under-five OPD removed",
       "ok": true
     },
     {
@@ -15,7 +20,7 @@
       "scenario": 4,
       "claim": "Coverage is shown with percentages (register vs summary)",
       "ok": true,
-      "evidence": "Register vs summary form (A vs B)83.3%5 accurate of 6 valid · 6 of 15 indicator-months evaluatedC4.5 → Partial Summary form vs DHIS2 (B = C)87.5%7 match of 8 co"
+      "evidence": "Register vs summary form (A vs B)83.3%5 accurate of 6 valid · 6 of 18 indicator-months evaluatedC4.5 → Partial Summary form vs DHIS2 (B = C)87.5%7 match of 8 co"
     },
     {
       "scenario": 4,
@@ -33,7 +38,7 @@
       "claim": "Visit completed and submitted while offline (queued on device)",
       "ok": true,
       "evidence": {
-        "submitRequested": "2026-12-05T01:24:27.989Z",
+        "submitRequested": "2026-12-08T17:25:50.344Z",
         "dirty": true
       }
     },
@@ -79,7 +84,7 @@
       "ok": true,
       "evidence": {
         "pending": true,
-        "mutationId": "e5ef51db-7793-418c-b8c7-3b488556e192"
+        "mutationId": "88cf85be-5d7d-43a0-b21f-478c62240c80"
       }
     },
     {
@@ -90,7 +95,7 @@
         "status": "submitted",
         "dirty": false,
         "replayed": true,
-        "lastMutationId": "e5ef51db-7793-418c-b8c7-3b488556e192"
+        "lastMutationId": "88cf85be-5d7d-43a0-b21f-478c62240c80"
       }
     },
     {
@@ -111,7 +116,7 @@
       "ok": true,
       "evidence": {
         "status": "submitted",
-        "submitted_at": "2026-12-05T01:24:27.989Z",
+        "submitted_at": "2026-12-08T17:25:50.344Z",
         "submission_due": "2026-12-01",
         "overall_pct": 0.5,
         "overall_rating": "Fair"

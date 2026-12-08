@@ -4,13 +4,13 @@
 
 Everything the HMIS TWG is asked to validate lives in the template file `shared/templates/HMIS-CM-<version>.json`, not in code:
 
-| Setting | Template key | v1.1 value (active) |
+| Setting | Template key | v1.2 value (active) |
 |---|---|---|
 | Response points | `scoring.responsePoints`, `excludedResponses` | Yes 2, Partial 1, No 0; N/A excluded |
 | Rating thresholds | `scoring.ratingThresholds` | Good ≥ 0.80, Fair ≥ 0.50, Poor below 0.50 |
 | Accuracy band for the verification factor | `verification.vfAccurateMin` / `vfAccurateMax` | 0.90 to 1.10, inclusive |
 | Auto-item rule for C4.5 and C7.4 | `verification.autoItemRules` | Yes at 100%, Partial from 80% |
-| Tracer indicators and source registers | `tracers[]` (`code`, `name`, `sourceRegister`, `rows[]`) | DV1 to DV5, each with three months |
+| Tracer indicators and source registers | `tracers[]` (`code`, `name`, `sourceRegister`, `rows[]`) | DV1 ANC 1st visit, DV2 Penta 3, DV3 Malaria confirmed, DV4 Deliveries, DV6 Maternal deaths, DV7 ANC 1st visit tested for HIV; each with three months (18 indicator-months). DV5 Under-five OPD was removed in v1.2; its code is not reused. |
 | DHIS2 mapping per tracer | `tracers[].dhis2.dataElement`, `categoryOptionCombo` | Not yet mapped (null) |
 | Items, wording, means of verification | `domains[].items[]` | 38 items, C1.1 to C8.4 (C2.4 removed in v1.1; v1.0 had 39) |
 | Dropdown lists | `lists` | Imported from the Lists sheet |
@@ -24,10 +24,11 @@ Public holidays for the working-day calculation are in `config/holidays.json`. T
 
 | Version | Status | Changes |
 |---|---|---|
-| 1.1 (December 2026) | **Approved** — validated by the HMIS TWG; active for new visits | C2.4 "Tally sheets used and totals correctly transferred to summary form" removed (tally sheets are not in use). C1.2 now reads "No stock-out of HMIS Tools (Registers, Summary Forms) in the last 3 months". C1 title and the coaching topic "Use of revised registers" no longer mention tally sheets. "Draft" wording removed. |
+| 1.2 (December 2026) | **Approved** — active for new visits | Data verification: DV5 "Under-five OPD new consultations" removed; DV6 "Maternal deaths" (maternity register, maternal death notification forms) and DV7 "ANC 1st visit tested for HIV" (ANC register) added. 18 indicator-months instead of 15. Assessment items unchanged from 1.1. |
+| 1.1 (December 2026) | Retired (validated by the HMIS TWG) | C2.4 "Tally sheets used and totals correctly transferred to summary form" removed (tally sheets are not in use). C1.2 now reads "No stock-out of HMIS Tools (Registers, Summary Forms) in the last 3 months". C1 title and the coaching topic "Use of revised registers" no longer mention tally sheets. "Draft" wording removed. |
 | 1.0 (December 2026) | Retired | Original standardised workbook (39 items). Visits completed under it keep its items and scores. |
 
-When the server starts and the active template is not approved, it switches new visits to the newest approved version (logged in the audit trail). A visit still in draft on v1.0 moves to v1.1 the next time it is opened: its C2.4 answer is dropped, and any signatures must be given again. Submitted, returned and approved visits stay on v1.0.
+When the server starts and the active template is not approved, it switches new visits to the newest approved version (logged in the audit trail). A visit still in draft on an older version moves to the active one the next time it is opened: answers to removed items (C2.4) and removed indicators (DV5) are dropped, new indicators are added for the visit's reporting months, and any signatures must be given again. Submitted, returned and approved visits keep the version they were completed under.
 
 ## How historical visits keep their rules
 

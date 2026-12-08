@@ -58,7 +58,7 @@ md.push('');
 
 md.push('## Data Verification sheet', '');
 head('Code', 'Tracer indicator', 'Source document', 'Cells (A / B / C)', 'Visit JSON path');
-for (const tr of t.tracers) for (const r of tr.rows) row(r.code, tr.name, tr.sourceRegister, `${r.cells.recountA.split('!')[1]} / ${r.cells.summaryB.split('!')[1]} / ${r.cells.dhis2C.split('!')[1]}`, `verification["${r.code}"].{month, a, b, c, cSource, reason}`);
+for (const tr of t.tracers) for (const r of tr.rows) row(r.code, tr.name, tr.sourceRegister, r.cells ? `${r.cells.recountA.split('!')[1]} / ${r.cells.summaryB.split('!')[1]} / ${r.cells.dhis2C.split('!')[1]}` : `Not in the workbook (added in v${t.version})`, `verification["${r.code}"].{month, a, b, c, cSource, reason}`);
 md.push('');
 head('Workbook formula', 'Digital rule');
 row('H = IF(OR(E="",F="",F=0),"",E/F)', 'vfAB = A ÷ B only when A and B present and B > 0; explicit 0 ≠ missing');

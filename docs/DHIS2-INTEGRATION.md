@@ -29,7 +29,7 @@ Mentors can fetch while they still have a connection, before travelling, from Se
 
 ## Options for implementing in DHIS2 itself
 
-The workbook was designed to be DHIS2-ready: stable item codes and fixed option lists. `dhis2/hmis-cm-event-program.draft.json` is generated from the template. It contains 7 option sets, 127 data elements (39 responses and 39 findings, 45 tracer A/B/C values, and visit fields) and a single-stage event program with one section per domain. It is a starting point for TWG discussion and has not been imported into a DHIS2 instance.
+The workbook was designed to be DHIS2-ready: stable item codes and fixed option lists. `dhis2/hmis-cm-event-program.draft.json` is generated from the template. It contains 7 option sets, 134 data elements (38 responses and 38 findings, 54 indicator A/B/C values for the 6 v1.2 indicators, and visit fields) and a single-stage event program with one section per domain. It is a starting point for TWG discussion and has not been imported into a DHIS2 instance.
 
 ### Option A — DHIS2 event program (Capture or Android Capture)
 

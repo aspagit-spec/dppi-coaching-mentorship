@@ -1,5 +1,5 @@
 {
-  "_comment": "DRAFT generated from HMIS-CM v1.1 for HMIS TWG discussion. Item and option codes are stable; UIDs are deterministic placeholders. Scoring needs program rules / program indicators (see docs/DHIS2-INTEGRATION.md). Not validated against a DHIS2 instance.",
+  "_comment": "DRAFT generated from HMIS-CM v1.2 for HMIS TWG discussion. Item and option codes are stable; UIDs are deterministic placeholders. Scoring needs program rules / program indicators (see docs/DHIS2-INTEGRATION.md). Not validated against a DHIS2 instance.",
   "optionSets": [
     {
       "id": "H6l5uxGGMQJ",
@@ -1640,82 +1640,163 @@
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
     },
     {
-      "id": "H9nz74eICEr",
-      "code": "HMIS_CM_DV5_1_A",
-      "name": "HMIS-CM DV5.1.A Under-five OPD new consultations register recount",
-      "shortName": "HMIS-CM DV5.1.A",
+      "id": "HbRAfaFWHqL",
+      "code": "HMIS_CM_DV6_1_A",
+      "name": "HMIS-CM DV6.1.A Maternal deaths register recount",
+      "shortName": "HMIS-CM DV6.1.A",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
     },
     {
-      "id": "HqpuCxXnMW0",
-      "code": "HMIS_CM_DV5_1_B",
-      "name": "HMIS-CM DV5.1.B Under-five OPD new consultations summary form value",
-      "shortName": "HMIS-CM DV5.1.B",
+      "id": "H8nNbwXlH8J",
+      "code": "HMIS_CM_DV6_1_B",
+      "name": "HMIS-CM DV6.1.B Maternal deaths summary form value",
+      "shortName": "HMIS-CM DV6.1.B",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
     },
     {
-      "id": "Hv3CxMGtaBh",
-      "code": "HMIS_CM_DV5_1_C",
-      "name": "HMIS-CM DV5.1.C Under-five OPD new consultations DHIS2 value",
-      "shortName": "HMIS-CM DV5.1.C",
+      "id": "HW4yZzfzy25",
+      "code": "HMIS_CM_DV6_1_C",
+      "name": "HMIS-CM DV6.1.C Maternal deaths DHIS2 value",
+      "shortName": "HMIS-CM DV6.1.C",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
     },
     {
-      "id": "HbDuVszsq75",
-      "code": "HMIS_CM_DV5_2_A",
-      "name": "HMIS-CM DV5.2.A Under-five OPD new consultations register recount",
-      "shortName": "HMIS-CM DV5.2.A",
+      "id": "HnliQ6NDdV2",
+      "code": "HMIS_CM_DV6_2_A",
+      "name": "HMIS-CM DV6.2.A Maternal deaths register recount",
+      "shortName": "HMIS-CM DV6.2.A",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
     },
     {
-      "id": "Ha00fWmcypd",
-      "code": "HMIS_CM_DV5_2_B",
-      "name": "HMIS-CM DV5.2.B Under-five OPD new consultations summary form value",
-      "shortName": "HMIS-CM DV5.2.B",
+      "id": "HxF3gYQrmaa",
+      "code": "HMIS_CM_DV6_2_B",
+      "name": "HMIS-CM DV6.2.B Maternal deaths summary form value",
+      "shortName": "HMIS-CM DV6.2.B",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
     },
     {
-      "id": "Hnr89SStJtt",
-      "code": "HMIS_CM_DV5_2_C",
-      "name": "HMIS-CM DV5.2.C Under-five OPD new consultations DHIS2 value",
-      "shortName": "HMIS-CM DV5.2.C",
+      "id": "HE2YjTEdoKF",
+      "code": "HMIS_CM_DV6_2_C",
+      "name": "HMIS-CM DV6.2.C Maternal deaths DHIS2 value",
+      "shortName": "HMIS-CM DV6.2.C",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
     },
     {
-      "id": "H8mqdFsjr97",
-      "code": "HMIS_CM_DV5_3_A",
-      "name": "HMIS-CM DV5.3.A Under-five OPD new consultations register recount",
-      "shortName": "HMIS-CM DV5.3.A",
+      "id": "H600aRadsBX",
+      "code": "HMIS_CM_DV6_3_A",
+      "name": "HMIS-CM DV6.3.A Maternal deaths register recount",
+      "shortName": "HMIS-CM DV6.3.A",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
     },
     {
-      "id": "HBCZlPAGprt",
-      "code": "HMIS_CM_DV5_3_B",
-      "name": "HMIS-CM DV5.3.B Under-five OPD new consultations summary form value",
-      "shortName": "HMIS-CM DV5.3.B",
+      "id": "H1zNBrJEOB9",
+      "code": "HMIS_CM_DV6_3_B",
+      "name": "HMIS-CM DV6.3.B Maternal deaths summary form value",
+      "shortName": "HMIS-CM DV6.3.B",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
     },
     {
-      "id": "H4Uoq2NkrK5",
-      "code": "HMIS_CM_DV5_3_C",
-      "name": "HMIS-CM DV5.3.C Under-five OPD new consultations DHIS2 value",
-      "shortName": "HMIS-CM DV5.3.C",
+      "id": "HcRWdqnNBAr",
+      "code": "HMIS_CM_DV6_3_C",
+      "name": "HMIS-CM DV6.3.C Maternal deaths DHIS2 value",
+      "shortName": "HMIS-CM DV6.3.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "H9wTb8QdYgu",
+      "code": "HMIS_CM_DV7_1_A",
+      "name": "HMIS-CM DV7.1.A ANC 1st visit tested for HIV register recount",
+      "shortName": "HMIS-CM DV7.1.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HwT5XP67hLd",
+      "code": "HMIS_CM_DV7_1_B",
+      "name": "HMIS-CM DV7.1.B ANC 1st visit tested for HIV summary form value",
+      "shortName": "HMIS-CM DV7.1.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HXCL4XFDRvD",
+      "code": "HMIS_CM_DV7_1_C",
+      "name": "HMIS-CM DV7.1.C ANC 1st visit tested for HIV DHIS2 value",
+      "shortName": "HMIS-CM DV7.1.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HvtArH4d8Vu",
+      "code": "HMIS_CM_DV7_2_A",
+      "name": "HMIS-CM DV7.2.A ANC 1st visit tested for HIV register recount",
+      "shortName": "HMIS-CM DV7.2.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HckvXkuIO5G",
+      "code": "HMIS_CM_DV7_2_B",
+      "name": "HMIS-CM DV7.2.B ANC 1st visit tested for HIV summary form value",
+      "shortName": "HMIS-CM DV7.2.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "Hs2J3UACzqW",
+      "code": "HMIS_CM_DV7_2_C",
+      "name": "HMIS-CM DV7.2.C ANC 1st visit tested for HIV DHIS2 value",
+      "shortName": "HMIS-CM DV7.2.C",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HxCV4xCHEh6",
+      "code": "HMIS_CM_DV7_3_A",
+      "name": "HMIS-CM DV7.3.A ANC 1st visit tested for HIV register recount",
+      "shortName": "HMIS-CM DV7.3.A",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HhrkJmKE3kZ",
+      "code": "HMIS_CM_DV7_3_B",
+      "name": "HMIS-CM DV7.3.B ANC 1st visit tested for HIV summary form value",
+      "shortName": "HMIS-CM DV7.3.B",
+      "domainType": "TRACKER",
+      "aggregationType": "NONE",
+      "valueType": "INTEGER_ZERO_OR_POSITIVE"
+    },
+    {
+      "id": "HLkNDUKhdg7",
+      "code": "HMIS_CM_DV7_3_C",
+      "name": "HMIS-CM DV7.3.C ANC 1st visit tested for HIV DHIS2 value",
+      "shortName": "HMIS-CM DV7.3.C",
       "domainType": "TRACKER",
       "aggregationType": "NONE",
       "valueType": "INTEGER_ZERO_OR_POSITIVE"
@@ -2568,93 +2649,156 @@
         },
         {
           "dataElement": {
-            "id": "H9nz74eICEr"
+            "id": "HbRAfaFWHqL"
           },
           "sortOrder": 113,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HqpuCxXnMW0"
+            "id": "H8nNbwXlH8J"
           },
           "sortOrder": 114,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hv3CxMGtaBh"
+            "id": "HW4yZzfzy25"
           },
           "sortOrder": 115,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HbDuVszsq75"
+            "id": "HnliQ6NDdV2"
           },
           "sortOrder": 116,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Ha00fWmcypd"
+            "id": "HxF3gYQrmaa"
           },
           "sortOrder": 117,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hnr89SStJtt"
+            "id": "HE2YjTEdoKF"
           },
           "sortOrder": 118,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H8mqdFsjr97"
+            "id": "H600aRadsBX"
           },
           "sortOrder": 119,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HBCZlPAGprt"
+            "id": "H1zNBrJEOB9"
           },
           "sortOrder": 120,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "H4Uoq2NkrK5"
+            "id": "HcRWdqnNBAr"
           },
           "sortOrder": 121,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HHisjvhCQpk"
+            "id": "H9wTb8QdYgu"
           },
           "sortOrder": 122,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "Hnnf8dbJWQZ"
+            "id": "HwT5XP67hLd"
           },
           "sortOrder": 123,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HGqEpw9Oefh"
+            "id": "HXCL4XFDRvD"
           },
           "sortOrder": 124,
           "compulsory": false
         },
         {
           "dataElement": {
-            "id": "HbWMwXeSvbI"
+            "id": "HvtArH4d8Vu"
           },
           "sortOrder": 125,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HckvXkuIO5G"
+          },
+          "sortOrder": 126,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hs2J3UACzqW"
+          },
+          "sortOrder": 127,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HxCV4xCHEh6"
+          },
+          "sortOrder": 128,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HhrkJmKE3kZ"
+          },
+          "sortOrder": 129,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HLkNDUKhdg7"
+          },
+          "sortOrder": 130,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HHisjvhCQpk"
+          },
+          "sortOrder": 131,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "Hnnf8dbJWQZ"
+          },
+          "sortOrder": 132,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HGqEpw9Oefh"
+          },
+          "sortOrder": 133,
+          "compulsory": false
+        },
+        {
+          "dataElement": {
+            "id": "HbWMwXeSvbI"
+          },
+          "sortOrder": 134,
           "compulsory": false
         }
       ],
@@ -3076,31 +3220,58 @@
               "id": "H8Qjb084gEp"
             },
             {
-              "id": "H9nz74eICEr"
+              "id": "HbRAfaFWHqL"
             },
             {
-              "id": "HqpuCxXnMW0"
+              "id": "H8nNbwXlH8J"
             },
             {
-              "id": "Hv3CxMGtaBh"
+              "id": "HW4yZzfzy25"
             },
             {
-              "id": "HbDuVszsq75"
+              "id": "HnliQ6NDdV2"
             },
             {
-              "id": "Ha00fWmcypd"
+              "id": "HxF3gYQrmaa"
             },
             {
-              "id": "Hnr89SStJtt"
+              "id": "HE2YjTEdoKF"
             },
             {
-              "id": "H8mqdFsjr97"
+              "id": "H600aRadsBX"
             },
             {
-              "id": "HBCZlPAGprt"
+              "id": "H1zNBrJEOB9"
             },
             {
-              "id": "H4Uoq2NkrK5"
+              "id": "HcRWdqnNBAr"
+            },
+            {
+              "id": "H9wTb8QdYgu"
+            },
+            {
+              "id": "HwT5XP67hLd"
+            },
+            {
+              "id": "HXCL4XFDRvD"
+            },
+            {
+              "id": "HvtArH4d8Vu"
+            },
+            {
+              "id": "HckvXkuIO5G"
+            },
+            {
+              "id": "Hs2J3UACzqW"
+            },
+            {
+              "id": "HxCV4xCHEh6"
+            },
+            {
+              "id": "HhrkJmKE3kZ"
+            },
+            {
+              "id": "HLkNDUKhdg7"
             }
           ]
         }

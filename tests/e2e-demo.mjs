@@ -112,6 +112,8 @@ await shot(page, '03-assessment-live-scores');
 
 // Data verification — exact boundaries, zeros, missing values, partial coverage
 await tab(page, 'Data verification');
+const dvPage = await page.textContent('#vbody');
+check(4, 'Template v1.2 indicators: Maternal deaths and ANC 1st visit tested for HIV added, Under-five OPD removed', dvPage.includes('Maternal deaths') && dvPage.includes('ANC 1st visit tested for HIV') && !dvPage.includes('Under-five OPD') && !dvPage.includes('DV5'));
 const dv = {
   'DV1.1': ['44', '50', '50'], 'DV1.2': ['55', '50', '50'], 'DV1.3': ['9', '10', '10'],
   'DV2.1': ['11', '10', '12'], 'DV2.2': ['5', '0', '0'], 'DV2.3': ['0', '0', '0'],
@@ -125,13 +127,13 @@ for (const [code, [a, b, c]] of Object.entries(dv)) {
 }
 await page.fill('[data-path="verification|DV1.2|reason"]', 'Two ANC1 clients from outreach not tallied; summary corrected with in-charge.');
 await page.fill('[data-path="verification|DV2.2|reason"]', 'Penta 3 recorded in register but summary form left blank/zero — re-submit correction.');
-await page.fill('[data-path="verification|DV5.1|a"]', '-3');
-const dvText = await page.textContent('[data-dvrow="DV5.1"]');
+await page.fill('[data-path="verification|DV6.1|a"]', '-3');
+const dvText = await page.textContent('[data-dvrow="DV6.1"]');
 check(4, 'Negative or non-whole counts are rejected with a message', /whole number/.test(dvText));
-await page.fill('[data-path="verification|DV5.1|a"]', '');
+await page.fill('[data-path="verification|DV6.1|a"]', '');
 const dvSummary = await page.textContent('#dv-summary');
 await shot(page, '04-data-verification');
-check(4, 'Coverage is shown with percentages (register vs summary)', /5 accurate of 6 valid/.test(dvSummary) && /6 of 15 indicator-months evaluated/.test(dvSummary) && /7 match of 8 compared/.test(dvSummary), dvSummary.replace(/\s+/g, ' ').slice(0, 160));
+check(4, 'Coverage is shown with percentages (register vs summary)', /5 accurate of 6 valid/.test(dvSummary) && /6 of 18 indicator-months evaluated/.test(dvSummary) && /7 match of 8 compared/.test(dvSummary), dvSummary.replace(/\s+/g, ' ').slice(0, 160));
 check(4, 'Positive recount against a reported zero is flagged for review', /Flagged for review: DV2.2/.test(dvSummary));
 
 // Attendance (3 people) and two coaching sessions; mentee 1 attends both
@@ -219,7 +221,7 @@ await shot(page, '09-reopened-offline');
 await page.click('table.list a:has-text("Open")');
 await tab(page, 'Assessment');
 const resumedScore = await page.textContent('#live-overall');
-const engineScore = computeScores({ assessment: Object.fromEntries(Object.entries(answers1).map(([k, v]) => [k, { response: v }])), verification: Object.fromEntries(Object.entries(dv).map(([k, [a, b, c]]) => [k, { a, b, c }])) }, JSON.parse(fs.readFileSync(path.join(ROOT, 'shared/templates/HMIS-CM-1.1.json'))));
+const engineScore = computeScores({ assessment: Object.fromEntries(Object.entries(answers1).map(([k, v]) => [k, { response: v }])), verification: Object.fromEntries(Object.entries(dv).map(([k, [a, b, c]]) => [k, { a, b, c }])) }, JSON.parse(fs.readFileSync(path.join(ROOT, 'shared/templates/HMIS-CM-1.2.json'))));
 const assessText = await page.textContent('#vbody');
 check(1, 'Validated template v1.1: no C2.4, no tally sheets, C1.2 reworded, no draft label', !assessText.includes('C2.4') && !/tally/i.test(assessText) && assessText.includes('No stock-out of HMIS Tools (Registers, Summary Forms) in the last 3 months') && !/draft for validation/i.test(await page.textContent('#vchrome')));
 check(1, 'Resumed draft shows the same answers and score', resumedScore.trim() === `${(engineScore.overall.pct * 100).toFixed(1)}%`, { shown: resumedScore.trim(), engine: engineScore.overall });
